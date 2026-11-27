@@ -6,11 +6,16 @@ $dsSnippet = static function (string $html): string {
 ?>
 <style>
   .ui-kit-tag {
-    float: right;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-family: ui-monospace, Consolas, "Andale Mono", monospace;
-    font-size: 0.7rem;
-    font-weight: 400;
-    padding: 0.15rem 0.45rem;
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    padding: 0.24rem 0.5rem;
     border: 1px solid var(--ds-color-border);
     background: var(--ds-color-surface-muted);
     color: var(--ds-color-content-muted);
@@ -62,11 +67,515 @@ $dsSnippet = static function (string $html): string {
   .ui-kit-tok-attr { color: var(--ds-color-accent-warm); }
   .ui-kit-tok-string { color: var(--ds-color-success); }
   .ui-kit-tok-punct { color: var(--ds-color-content-muted); }
+
+  .ui-kit-page {
+    padding-top: 1.5rem;
+  }
+  .ui-kit-page .ui-kit-tag {
+    flex-shrink: 0;
+  }
+  .ui-kit-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+    overflow: hidden;
+    padding: clamp(1.5rem, 3vw, 2.75rem);
+    border: 1px solid var(--ds-color-border);
+    border-top: 3px solid var(--ds-color-accent);
+    background:
+      radial-gradient(circle at 100% 0, rgba(222, 154, 70, 0.14), transparent 34%),
+      var(--ds-color-surface);
+  }
+  .ui-kit-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(rgba(17, 24, 39, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(17, 24, 39, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(90deg, transparent, black 55%);
+  }
+  .ui-kit-hero__copy,
+  .ui-kit-hero__visual {
+    position: relative;
+    z-index: 1;
+  }
+  .ui-kit-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: ui-monospace, Consolas, "Andale Mono", monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ds-color-accent-warm);
+  }
+  .ui-kit-eyebrow__dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    background: var(--ds-color-accent);
+  }
+  .ui-kit-version {
+    margin-left: 0.35rem;
+    padding-left: 0.6rem;
+    border-left: 1px solid var(--ds-color-border);
+    color: var(--ds-color-content-muted);
+  }
+  .ui-kit-hero__title {
+    max-width: 12ch;
+    margin: 1rem 0 1.1rem;
+    color: var(--ds-color-content);
+    font-size: clamp(2.15rem, 3.8vw, 3.35rem);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 1.02;
+  }
+  .ui-kit-hero__title span {
+    color: var(--ds-color-accent-warm);
+  }
+  .ui-kit-hero__lead {
+    max-width: 56ch;
+    margin: 0;
+    color: var(--ds-color-content-muted);
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+  .ui-kit-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+  .ui-kit-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+  }
+  .ui-kit-badges span {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--ds-color-border);
+    background: rgba(255, 255, 255, 0.65);
+    color: var(--ds-color-content-muted);
+    font-family: ui-monospace, Consolas, "Andale Mono", monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.03em;
+  }
+  .ui-kit-hero__visual {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+  }
+  .ui-kit-window {
+    width: 100%;
+    max-width: 430px;
+    border: 1px solid #1f2937;
+    background: var(--ds-color-code-surface);
+    color: #e5e7eb;
+    font-family: ui-monospace, Consolas, "Andale Mono", monospace;
+  }
+  .ui-kit-window__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid #3d3d3d;
+    background: #232323;
+  }
+  .ui-kit-window__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #6b7280;
+  }
+  .ui-kit-window__dot:first-child { background: #d97706; }
+  .ui-kit-window__bar em {
+    margin-left: auto;
+    color: #9ca3af;
+    font-size: 0.64rem;
+    font-style: normal;
+  }
+  .ui-kit-window pre {
+    margin: 0;
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.74rem;
+    line-height: 1.75;
+  }
+  .ui-kit-window code {
+    color: #e5e7eb;
+    font-family: inherit;
+  }
+  .ui-kit-code-tag { color: #f2cc7c; }
+  .ui-kit-code-attr { color: #7dd3c7; }
+  .ui-kit-code-string { color: #a7f3d0; }
+  .ui-kit-code-punct { color: #9ca3af; }
+  .ui-kit-window__footer {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.65rem 0.8rem;
+    border-top: 1px solid #3d3d3d;
+    color: #9ca3af;
+    font-size: 0.65rem;
+  }
+  .ui-kit-window__footer i { color: var(--ds-color-accent); }
+  .ui-kit-section {
+    margin-top: 3.25rem;
+  }
+  .ui-kit-section__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--ds-color-border);
+  }
+  .ui-kit-kicker {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--ds-color-accent-warm);
+    font-family: ui-monospace, Consolas, "Andale Mono", monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .ui-kit-section__head h2,
+  .ui-kit-components-head h2 {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    color: var(--ds-color-content);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .ui-kit-download {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+    gap: 1.25rem;
+  }
+  .ui-kit-download__copy {
+    padding: 1.25rem;
+    border: 1px solid var(--ds-color-border);
+    background: var(--ds-color-surface);
+  }
+  .ui-kit-download__copy p {
+    margin: 0 0 1rem;
+    color: var(--ds-color-content-muted);
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+  .ui-kit-download__copy .ds-btn { margin-bottom: 0.25rem; }
+  .ui-kit-download__note {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin-top: 1rem !important;
+    font-size: 0.8rem !important;
+  }
+  .ui-kit-download__note i {
+    margin-top: 0.2rem;
+    color: var(--ds-color-accent-warm);
+  }
+  .ui-kit-files {
+    border: 1px solid var(--ds-color-border);
+    background: var(--ds-color-surface);
+  }
+  .ui-kit-file {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 4rem;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--ds-color-border);
+  }
+  .ui-kit-file:last-child { border-bottom: 0; }
+  .ui-kit-file__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    background: var(--ds-color-surface-muted);
+    color: var(--ds-color-accent-warm);
+    font-size: 0.8rem;
+  }
+  .ui-kit-file code {
+    display: block;
+    color: var(--ds-color-content);
+    font-family: ui-monospace, Consolas, "Andale Mono", monospace;
+    font-size: 0.72rem;
+    overflow-wrap: anywhere;
+  }
+  .ui-kit-file small {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--ds-color-content-muted);
+    font-size: 0.72rem;
+  }
+  .ui-kit-file .ui-kit-tag {
+    margin-left: auto;
+    font-size: 0.58rem;
+    padding: 0.15rem 0.35rem;
+  }
+  .ui-kit-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--ds-color-border);
+    background: var(--ds-color-surface);
+  }
+  .ui-kit-step {
+    padding: 1.15rem;
+    border-right: 1px solid var(--ds-color-border);
+  }
+  .ui-kit-step:last-child { border-right: 0; }
+  .ui-kit-step__num {
+    display: block;
+    margin-bottom: 0.65rem;
+    color: var(--ds-color-accent-warm);
+    font-family: ui-monospace, Consolas, "Andale Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+  .ui-kit-step h3 {
+    margin: 0 0 0.4rem;
+    color: var(--ds-color-content);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .ui-kit-step p {
+    margin: 0;
+    color: var(--ds-color-content-muted);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+  .ui-kit-guide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr);
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .ui-kit-guide__code {
+    min-width: 0;
+  }
+  .ui-kit-guide__label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    color: var(--ds-color-content-muted);
+    font-family: ui-monospace, Consolas, "Andale Mono", monospace;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .ui-kit-guide .ui-kit-code { margin-top: 0; }
+  .ui-kit-note {
+    padding: 1.15rem;
+    border: 1px solid var(--ds-color-border);
+    background: var(--ds-color-surface-muted);
+  }
+  .ui-kit-note h3 {
+    margin: 0 0 0.5rem;
+    color: var(--ds-color-content);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .ui-kit-note p {
+    margin: 0;
+    color: var(--ds-color-content-muted);
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+  .ui-kit-note ul {
+    margin: 0.75rem 0 0;
+    padding-left: 1rem;
+    color: var(--ds-color-content-muted);
+    font-size: 0.78rem;
+    line-height: 1.7;
+  }
+  .ui-kit-components-head {
+    margin-top: 3.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--ds-color-border);
+  }
+  .ui-kit-components-head p {
+    max-width: 64ch;
+    margin: 0.45rem 0 0;
+    color: var(--ds-color-content-muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .ui-kit-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+  }
+  .ui-kit-index a {
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--ds-color-border);
+    background: var(--ds-color-surface);
+    color: var(--ds-color-content-muted);
+    font-size: 0.72rem;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: color var(--ds-transition-fast), border-color var(--ds-transition-fast), background var(--ds-transition-fast);
+  }
+  .ui-kit-index a:hover,
+  .ui-kit-index a:focus-visible {
+    border-color: var(--ds-color-accent);
+    background: rgba(222, 154, 70, 0.08);
+    color: var(--ds-color-accent-warm);
+  }
+  .ui-kit-page > h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    scroll-margin-top: 1.5rem;
+    margin: 3rem 0 0.85rem;
+    padding: 0 0 0.65rem;
+    border-bottom: 1px solid var(--ds-color-border);
+    color: var(--ds-color-content);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .ui-kit-page > h2 .ui-kit-tag { float: none; }
+  @media (max-width: 900px) {
+    .ui-kit-hero,
+    .ui-kit-download,
+    .ui-kit-guide {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ui-kit-hero__visual { justify-content: flex-start; }
+    .ui-kit-window { max-width: none; }
+    .ui-kit-steps { grid-template-columns: minmax(0, 1fr); }
+    .ui-kit-step {
+      border-right: 0;
+      border-bottom: 1px solid var(--ds-color-border);
+    }
+    .ui-kit-step:last-child { border-bottom: 0; }
+  }
+  @media (max-width: 640px) {
+    .ui-kit-page { padding-top: 1rem; }
+    .ui-kit-hero { padding: 1.25rem; }
+    .ui-kit-hero__title { font-size: 2.05rem; }
+    .ui-kit-section__head { align-items: flex-start; }
+    .ui-kit-download__copy { padding: 1rem; }
+    .ui-kit-page > h2 { margin-top: 2.25rem; }
+  }
 </style>
 
-<div class="internal-page">
-  <div class="ds-toolbar">
-    <?= ui_breadcrumbs([['label' => 'Home', 'href' => '/home.php'], ['label' => 'UI Kit']]) ?>
+<div class="internal-page ui-kit-page">
+  <section id="introduction" class="ui-kit-hero">
+    <div class="ui-kit-hero__copy">
+      <div class="ui-kit-eyebrow">
+        <span class="ui-kit-eyebrow__dot"></span> GMI design system <span class="ui-kit-version">v1.0.0</span>
+      </div>
+      <h2 class="ui-kit-hero__title">One kit.<br><span>Any stack.</span></h2>
+      <p class="ui-kit-hero__lead">
+        A small, framework-agnostic component library built from compiled CSS and standards-based custom elements.
+        Use the same markup in plain HTML, PHP, React, Vue, Svelte or any other stack.
+      </p>
+      <div class="ui-kit-hero__actions">
+        <a class="ds-btn ds-btn--primary ds-btn--md" href="/assets/ui-kit/dist/gmi-ui-kit-1.0.0.zip" download>
+          <i class="fas fa-download" aria-hidden="true"></i> Download UI Kit
+        </a>
+        <a class="ds-btn ds-btn--secondary ds-btn--md" href="#how-to-use">How to use</a>
+      </div>
+      <div class="ui-kit-badges" aria-label="Supported stacks">
+        <span>HTML</span><span>PHP</span><span>React</span><span>Vue</span><span>Svelte</span>
+      </div>
+    </div>
+    <div class="ui-kit-hero__visual" aria-hidden="true">
+      <div class="ui-kit-window">
+        <div class="ui-kit-window__bar">
+          <span class="ui-kit-window__dot"></span><span class="ui-kit-window__dot"></span><span class="ui-kit-window__dot"></span>
+          <em>example.html</em>
+        </div>
+        <pre><code><span class="ui-kit-code-tag">&lt;ds-button</span> <span class="ui-kit-code-attr">variant</span><span class="ui-kit-code-punct">=</span><span class="ui-kit-code-string">"primary"</span><span class="ui-kit-code-punct">&gt;</span>
+  Save
+<span class="ui-kit-code-tag">&lt;/ds-button&gt;</span>
+
+<span class="ui-kit-code-tag">&lt;ds-alert</span> <span class="ui-kit-code-attr">variant</span><span class="ui-kit-code-punct">=</span><span class="ui-kit-code-string">"info"</span><span class="ui-kit-code-punct">&gt;</span>
+  Your changes were saved.
+<span class="ui-kit-code-tag">&lt;/ds-alert&gt;</span></code></pre>
+        <div class="ui-kit-window__footer"><i class="fas fa-check-circle"></i> Plain CSS · Web components · No dependencies</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="ui-kit-section">
+    <div class="ui-kit-section__head">
+      <div><span class="ui-kit-kicker">Get the package</span><h2>Download</h2></div>
+      <span class="ui-kit-tag">v1.0.0</span>
+    </div>
+    <div class="ui-kit-download">
+      <div class="ui-kit-download__copy">
+        <p>Download the complete package and use it in any project. It contains the compiled CSS, all web components and a standalone example.</p>
+        <a class="ds-btn ds-btn--primary ds-btn--md" href="/assets/ui-kit/dist/gmi-ui-kit-1.0.0.zip" download>
+          <i class="fas fa-download" aria-hidden="true"></i> Download UI Kit
+        </a>
+        <p class="ui-kit-download__note"><i class="fas fa-info-circle" aria-hidden="true"></i><span>Icons use Font Awesome 5. Include it from a CDN, or swap the icon classes for your own icon set.</span></p>
+      </div>
+      <div class="ui-kit-files">
+        <div class="ui-kit-file"><span class="ui-kit-file__icon"><i class="fas fa-palette"></i></span><div><code>css/gmi-ui-kit.css</code><small>Design tokens, utilities and ds-* classes</small></div><span class="ui-kit-tag">CSS</span></div>
+        <div class="ui-kit-file"><span class="ui-kit-file__icon"><i class="fas fa-code"></i></span><div><code>js/components/</code><small>Vanilla custom elements imported by index.js</small></div><span class="ui-kit-tag">JS</span></div>
+        <div class="ui-kit-file"><span class="ui-kit-file__icon"><i class="fas fa-file-code"></i></span><div><code>example.html</code><small>Full gallery with every component</small></div><span class="ui-kit-tag">HTML</span></div>
+        <div class="ui-kit-file"><span class="ui-kit-file__icon"><i class="fas fa-image"></i></span><div><code>images/</code><small>Logo and empty-state illustration</small></div><span class="ui-kit-tag">ASSETS</span></div>
+        <div class="ui-kit-file"><span class="ui-kit-file__icon"><i class="fas fa-book-open"></i></span><div><code>README.md</code><small>Installation, usage and theming notes</small></div><span class="ui-kit-tag">DOC</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-to-use" class="ui-kit-section">
+    <div class="ui-kit-section__head">
+      <div><span class="ui-kit-kicker">Quick start</span><h2>How to use</h2></div>
+    </div>
+    <div class="ui-kit-steps">
+      <div class="ui-kit-step"><span class="ui-kit-step__num">01</span><h3>Load the styles</h3><p>Copy the package into your project and include the compiled stylesheet.</p></div>
+      <div class="ui-kit-step"><span class="ui-kit-step__num">02</span><h3>Import the module</h3><p>Load the component module once per page. ES modules need HTTP or HTTPS, not <code>file://</code>.</p></div>
+      <div class="ui-kit-step"><span class="ui-kit-step__num">03</span><h3>Use the tags</h3><p>Write the custom-element tags anywhere in your HTML and theme through CSS variables.</p></div>
+    </div>
+    <div class="ui-kit-guide">
+      <div class="ui-kit-guide__code">
+        <div class="ui-kit-guide__label"><span>Quick start</span><span>HTML</span></div>
+        <?= $dsSnippet(<<<'HTML'
+<link rel="stylesheet" href="css/gmi-ui-kit.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<script type="module" src="js/components/index.js"></script>
+
+<ds-button variant="primary" size="md">Save</ds-button>
+<ds-alert variant="info" title="Info">Your changes were saved.</ds-alert>
+HTML
+        ) ?>
+      </div>
+      <aside class="ui-kit-note">
+        <h3>Framework agnostic</h3>
+        <p>No PHP helper, runtime dependency or build step is required. The components use light DOM, so server-rendered markup remains visible before JavaScript upgrades it.</p>
+        <ul>
+          <li>Copy the package folder as-is.</li>
+          <li>Import the module once and reuse the tags.</li>
+          <li>Override the design tokens in <code>:root</code>.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <div id="components" class="ui-kit-components-head">
+    <span class="ui-kit-kicker">Reference</span>
+    <h2>Components</h2>
+    <p>Every component below is a plain custom element. Use the index to jump to a section or copy a snippet.</p>
+    <nav id="component-index" class="ui-kit-index" aria-label="Component sections"></nav>
   </div>
 
   <h2 class="mt-8 border-b border-default pb-2">Buttons <span class="ui-kit-tag">ds-button</span></h2>
@@ -486,5 +995,37 @@ HTML
       });
     });
   });
+})();
+</script>
+
+<script>
+(function () {
+  var page = document.querySelector('.ui-kit-page');
+  var index = document.getElementById('component-index');
+  var start = document.getElementById('components');
+  if (!page || !index || !start) return;
+
+  var headings = Array.from(page.children).filter(function (node) {
+    return node.tagName === 'H2' && (start.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  headings.forEach(function (heading) {
+    var clone = heading.cloneNode(true);
+    var tag = clone.querySelector('.ui-kit-tag');
+    if (tag) tag.remove();
+    var label = clone.textContent.replace(/\s+/g, ' ').trim();
+    var slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    var id = 'ui-kit-' + slug;
+    var suffix = 2;
+    while (document.getElementById(id)) id = 'ui-kit-' + slug + '-' + suffix++;
+    heading.id = id;
+
+    var link = document.createElement('a');
+    link.href = '#' + id;
+    link.textContent = label;
+    index.appendChild(link);
+  });
+
+  if (!headings.length) index.hidden = true;
 })();
 </script>
