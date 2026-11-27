@@ -9,9 +9,7 @@
       <ul class="ds-landing-header__nav-list">
         <li><a href="#come-funziona" class="ds-landing-header__link"><?= __('index_nav_how') ?></a></li>
         <li><a href="#servizi" class="ds-landing-header__link"><?= __('index_nav_services') ?></a></li>
-        <li><a href="#caratteristiche" class="ds-landing-header__link"><?= __('index_nav_features') ?></a></li>
-        <li><a href="#numeri" class="ds-landing-header__link"><?= __('index_nav_numbers') ?></a></li>
-        <li><a href="#faq" class="ds-landing-header__link"><?= __('index_nav_faq') ?></a></li>
+        <li class="ds-landing-header__nav-spacer"><a href="#caratteristiche" class="ds-landing-header__link"><?= __('index_nav_features') ?></a></li>
         <li>
           <?php if (isset($user)) { ?>
             <div class="ds-landing-header__user">
@@ -41,8 +39,6 @@
         <li><a href="#come-funziona" class="ds-landing-header__link" onclick="closeLandingMenu()"><?= __('index_nav_how') ?></a></li>
         <li><a href="#servizi" class="ds-landing-header__link" onclick="closeLandingMenu()"><?= __('index_nav_services') ?></a></li>
         <li><a href="#caratteristiche" class="ds-landing-header__link" onclick="closeLandingMenu()"><?= __('index_nav_features') ?></a></li>
-        <li><a href="#numeri" class="ds-landing-header__link" onclick="closeLandingMenu()"><?= __('index_nav_numbers') ?></a></li>
-        <li><a href="#faq" class="ds-landing-header__link" onclick="closeLandingMenu()"><?= __('index_nav_faq') ?></a></li>
         <li class="ds-landing-header__mobile-user">
           <?php if (isset($user)) { ?>
             <div class="ds-landing-header__user">
@@ -199,7 +195,7 @@
   <div class="ds-container">
     <h2 class="ds-section-title ds-section-title--left"><?= __('index_how_title') ?></h2>
     <p class="ds-section-subtitle ds-section-subtitle--left"><?= __('index_how_subtitle') ?></p>
-    <div class="ds-grid-4">
+    <div class="ds-how">
       <?php
       $howSteps = [
         ['icon' => 'fas fa-gamepad', 'title' => __('index_step1_title'), 'desc' => __('index_step1_desc')],
@@ -207,12 +203,14 @@
         ['icon' => 'fas fa-cloud', 'title' => __('index_step3_title'), 'desc' => __('index_step3_desc')],
         ['icon' => 'fas fa-chart-bar', 'title' => __('index_step4_title'), 'desc' => __('index_step4_desc')],
       ];
-      foreach ($howSteps as $step) {
-        echo ui_card(
-          '<h3>' . htmlspecialchars($step['title']) . '</h3><p>' . htmlspecialchars($step['desc']) . '</p>',
-          ['media' => '<div class="ds-card__media--icon"><i class="' . $step['icon'] . '" aria-hidden="true"></i></div>']
-        );
-      }
+      foreach ($howSteps as $index => $step) { ?>
+        <div class="ds-how__step">
+          <span class="ds-how__badge" aria-hidden="true"><?= $index + 1 ?></span>
+          <div class="ds-how__icon"><i class="<?= $step['icon'] ?>" aria-hidden="true"></i></div>
+          <h3><?= htmlspecialchars($step['title']) ?></h3>
+          <p><?= htmlspecialchars($step['desc']) ?></p>
+        </div>
+      <?php }
       ?>
     </div>
   </div>

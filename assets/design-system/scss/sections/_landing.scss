@@ -51,6 +51,10 @@
     gap: 1.25rem;
   }
 }
+/* A little more room between the last link and the account block */
+.ds-landing-header__nav-spacer {
+  margin-right: 0.5rem;
+}
 .ds-landing-header__link {
   display: block;
   padding: 0.75rem 0.5rem;

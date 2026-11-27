@@ -4500,6 +4500,11 @@ img.ds-card__media {
     gap: 1.25rem;
   }
 }
+/* A little more room between the last link and the account block */
+.ds-landing-header__nav-spacer {
+  margin-right: 0.5rem;
+}
+
 .ds-landing-header__link {
   display: block;
   padding: 0.75rem 0.5rem;
@@ -6213,6 +6218,88 @@ img.ds-card__media {
 /* Landing card grids follow the GMI Frontend rhythm (24px gaps). */
 .ds-section .ds-grid-4 {
   gap: 1.5rem;
+}
+
+/* ==========================================================================
+   How it works — numbered steps on a tinted band
+   ========================================================================== */
+.ds-how {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  padding: 2.25rem 1.25rem;
+  background: var(--ds-color-surface-muted);
+  border: 1px solid var(--ds-color-border);
+}
+
+@media (min-width: 640px) {
+  .ds-how {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .ds-how {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+}
+.ds-how__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 1.25rem 1.5rem;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+}
+
+/* Step number, half outside the card like the mockup */
+.ds-how__badge {
+  position: absolute;
+  top: -1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  border: 2px solid var(--ds-color-accent);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-accent-warm);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ds-how__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 1rem;
+  border-radius: 9999px;
+  background: rgba(222, 154, 70, 0.12);
+  border: 1px solid rgba(222, 154, 70, 0.35);
+  color: var(--ds-color-accent-warm);
+  font-size: 1.4rem;
+}
+
+.ds-how__step h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ds-color-content);
+}
+
+.ds-how__step p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--ds-color-content-muted);
 }
 
 .ds-cta-card {
