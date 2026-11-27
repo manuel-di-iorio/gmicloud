@@ -201,15 +201,15 @@
       <div class="ds-how__grid">
       <?php
       $howSteps = [
-        ['img' => '/assets/images/how-it-works/step-1.jpg', 'title' => __('index_step1_title'), 'desc' => __('index_step1_desc')],
-        ['img' => '/assets/images/how-it-works/step-2.jpg', 'title' => __('index_step2_title'), 'desc' => __('index_step2_desc')],
-        ['img' => '/assets/images/how-it-works/step-3.jpg', 'title' => __('index_step3_title'), 'desc' => __('index_step3_desc')],
-        ['img' => '/assets/images/how-it-works/step-4.jpg', 'title' => __('index_step4_title'), 'desc' => __('index_step4_desc')],
+        ['img' => '/assets/images/how-it-works/step-1.png', 'title' => __('index_step1_title'), 'desc' => __('index_step1_desc')],
+        ['img' => '/assets/images/how-it-works/step-2.png', 'title' => __('index_step2_title'), 'desc' => __('index_step2_desc')],
+        ['img' => '/assets/images/how-it-works/step-3.png', 'title' => __('index_step3_title'), 'desc' => __('index_step3_desc')],
+        ['img' => '/assets/images/how-it-works/step-4.png', 'title' => __('index_step4_title'), 'desc' => __('index_step4_desc')],
       ];
       foreach ($howSteps as $index => $step) { ?>
         <div class="ds-how__step">
           <span class="ds-how__badge" aria-hidden="true"><?= $index + 1 ?></span>
-          <img class="ds-how__img" src="<?= htmlspecialchars($step['img'], ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy" decoding="async">
+          <!-- <img class="ds-how__img" src="<?= htmlspecialchars($step['img'], ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy" decoding="async"> -->
           <h3><?= htmlspecialchars($step['title']) ?></h3>
           <p><?= htmlspecialchars($step['desc']) ?></p>
         </div>
