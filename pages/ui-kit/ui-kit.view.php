@@ -467,9 +467,6 @@ $dsSnippet = static function (string $html): string {
 <div class="internal-page ui-kit-page">
   <section id="introduction" class="ui-kit-hero">
     <div class="ui-kit-hero__copy">
-      <div class="ui-kit-eyebrow">
-        <span class="ui-kit-eyebrow__dot"></span> GMI design system <span class="ui-kit-version">v1.0.0</span>
-      </div>
       <h2 class="ui-kit-hero__title">One kit.<br><span>Any stack.</span></h2>
       <p class="ui-kit-hero__lead">
         A small, framework-agnostic component library built from compiled CSS and standards-based custom elements.
@@ -546,7 +543,7 @@ HTML
       </div>
       <aside class="ui-kit-note">
         <h3>Framework agnostic</h3>
-        <p>No PHP helper, runtime dependency or build step is required. The components use light DOM, so server-rendered markup remains visible before JavaScript upgrades it.</p>
+        <p>No runtime dependency or build step is required. The components use light DOM, so server-rendered markup remains visible before JavaScript upgrades it.</p>
         <ul>
           <li>Copy the package folder as-is.</li>
           <li>Import the module once and reuse the tags.</li>
