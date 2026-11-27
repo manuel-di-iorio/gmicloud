@@ -1,4 +1,4 @@
-<div class="internal-page">
+<div class="internal-page" id="scores-page">
   <?php if (!empty($lb['is_private'])) { ?>
     <?= ui_badge(__('scores_private_badge'), 'primary', ['icon' => 'fas fa-lock', 'class' => 'mb-4 border border-secondary/15 px-3.5 py-1.5']) ?>
   <?php } ?>
@@ -73,7 +73,9 @@
       [ 'name' => 'date_from', 'label' => __('scores_filter_date_from'), 'type' => 'date' ],
       [ 'name' => 'date_to', 'label' => __('scores_filter_date_to'), 'type' => 'date' ],
     ];
-    render_table_filters($scoreFilters, ['reset_preserve' => ['id', 'leaderboard_id', 'sort', 'dir']]);
+    render_table_filters($scoreFilters, ['reset_preserve' => ['id', 'leaderboard_id', 'sort', 'dir'], 'target' => '#scores-page', 'loading_target' => '#scores-results']);
+
+    echo '<div id="scores-results">';
 
     if (!empty($scores)) {
     $tableColumns = [
@@ -208,7 +210,7 @@
         'action' => ui_button(__('scores_empty_btn'), 'primary', 'md', ['icon' => 'fa fa-arrow-circle-right', 'href' => 'documentation.php']),
       ]) ?>
     <?php } } ?>
-  </div>
+    <?php echo '</div>'; ?>
 </div>
 
 <?= ui_modal('modal-delete-score', [

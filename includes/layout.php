@@ -84,6 +84,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
 
       <?php
         require_once(__DIR__ . "/../includes/table-filters.php");
+        render_table_filter_skeleton();
         require_once(__DIR__ . "/../pages/$view/$view.view.php");
       ?>
     </main>
@@ -101,6 +102,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
 
   <script>window.dsConfirmLabel = <?= json_encode(__("admin_confirm_confirm")) ?>;</script>
   <script src="/assets/js/main.js?v=<?= asset_version('assets/js/main.js') ?>"></script>
+  <script src="/assets/js/table-filters.js?v=<?= asset_version('assets/js/table-filters.js') ?>"></script>
   <?php if (!$isIndexPage): ?>
   <script src="/assets/ui-kit/Toast/toast.js?v=<?= asset_version('assets/ui-kit/Toast/toast.js') ?>"></script>
   <script>

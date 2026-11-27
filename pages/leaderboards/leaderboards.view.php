@@ -1,4 +1,4 @@
-<div class="internal-page">
+<div class="internal-page" id="leaderboards-page">
     <div class="mb-6 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">
         <?= ui_button(__('leaderboards_create_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-leaderboard.php?game_id=' . $game['game_id']]) ?>
     </div>
@@ -9,7 +9,9 @@
         // [ 'name' => 'score_min', 'label' => 'Punteggi min', 'type' => 'number', 'placeholder' => 'Min' ],
         // [ 'name' => 'score_max', 'label' => 'Punteggi max', 'type' => 'number', 'placeholder' => 'Max' ],
     ];
-    render_table_filters($lbFilters, ['reset_preserve' => ['game_id', 'sort', 'dir']]);
+    render_table_filters($lbFilters, ['reset_preserve' => ['game_id', 'sort', 'dir'], 'target' => '#leaderboards-page', 'loading_target' => '#leaderboards-results']);
+
+    echo '<div id="leaderboards-results">';
 
     if (!empty($leaderboards)) {
         $tableColumns = [
@@ -100,6 +102,7 @@
             'action' => ui_button(__('leaderboards_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-leaderboard.php?game_id=' . $game['game_id']]),
         ]) ?>
     <?php } ?>
+    <?php echo '</div>'; ?>
 </div>
 
 <?= ui_modal('modal-delete-leaderboard', [

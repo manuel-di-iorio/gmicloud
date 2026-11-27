@@ -102,7 +102,6 @@ switch ($activeTab) {
 
   case 'games':
     $html = '';
-    $nameValue = htmlspecialchars($_GET['name'] ?? '');
 
     if ($isTeamAdmin) {
       $html .= '<div class="mb-5 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">
@@ -110,20 +109,19 @@ switch ($activeTab) {
       </div>';
     }
 
-    $html .= '<form method="GET" action="/team.php" class="bg-surface border border-solid border-default rounded-sm p-3 mb-4">
-      <input type="hidden" name="id" value="' . $teamId . '">
-      <input type="hidden" name="tab" value="games">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div>
-          <label class="font-semibold text-sm text-[var(--ds-color-content)] block mb-1.5">' . __('games_filter_name') . '</label>
-          <input type="text" name="name" value="' . $nameValue . '" placeholder="' . __('games_filter_placeholder') . '" class="w-full px-3.5 py-2 border border-solid border-default rounded-sm text-[0.95rem] leading-normal bg-surface-solid text-content placeholder:text-content-muted transition-colors duration-200 box-border focus:border-content/40 focus:outline-none h-10">
-        </div>
-        <div class="flex items-end gap-5">
-          ' . ui_button(__('filter_apply'), 'primary', 'md', ['type' => 'submit']) . '
-          ' . ($nameValue ? ui_button(__('filter_reset'), 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/team.php?id=' . $teamId . '&tab=games']) : '') . '
-        </div>
-      </div>
-    </form>';
+    ob_start();
+    render_table_filters([
+      ['name' => 'name', 'label' => __('games_filter_name'), 'type' => 'text', 'placeholder' => __('games_filter_placeholder')],
+    ], [
+      'reset_preserve' => ['id', 'tab', 'sort', 'dir'],
+      'target' => '#panel-games',
+      'mode' => 'content',
+      'loading_target' => '#team-games-results',
+      'ajax_params' => ['ajax' => '1'],
+    ]);
+    $html .= ob_get_clean();
+
+    $html .= '<div id="team-games-results">';
 
     if (!empty($games)) {
       $tableColumns = [
@@ -181,6 +179,7 @@ switch ($activeTab) {
         $html .= ui_empty_state(__('team_games_empty'), ['icon' => 'fas fa-gamepad']);
       }
     }
+    $html .= '</div>';
 
     echo $html;
     break;

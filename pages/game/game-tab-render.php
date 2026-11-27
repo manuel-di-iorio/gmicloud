@@ -19,7 +19,7 @@ switch ($activeTab) {
       $playersData[] = $row;
     }
 
-    $baseUrl = "game.php?id=$gameId&tab=players&ajax=1";
+    $baseUrl = "game.php?id=$gameId&tab=players";
 
     echo '<div class="internal-page">';
 
@@ -27,7 +27,15 @@ switch ($activeTab) {
       ['name' => 'player', 'label' => __('bans_filter_player'), 'type' => 'text', 'placeholder' => __('bans_filter_player_placeholder')],
       ['name' => 'banned', 'label' => __('game_players_filter_banned'), 'type' => 'select', 'options' => ['0' => __('game_players_filter_banned_no'), '1' => __('game_players_filter_banned_yes')]],
     ];
-    render_table_filters($playerFilters, ['reset_preserve' => ['id', 'tab', 'sort', 'dir']]);
+    render_table_filters($playerFilters, [
+      'reset_preserve' => ['id', 'tab', 'sort', 'dir'],
+      'target' => '#panel-players',
+      'mode' => 'content',
+      'loading_target' => '#players-results',
+      'ajax_params' => ['ajax' => '1'],
+    ]);
+
+    echo '<div id="players-results">';
 
     if (!empty($playersData)) {
       $tableColumns = [
@@ -93,37 +101,7 @@ switch ($activeTab) {
     }
 
     echo '</div>';
-
-    echo '<script>
-(function() {
-  var filterForm = document.querySelector("#panel-players form");
-  if (!filterForm) return;
-  filterForm.addEventListener("submit", function(e) {
-    e.preventDefault();
-    var params = new URLSearchParams(new FormData(filterForm));
-    params.set("id", "' . $gameId . '");
-    params.set("tab", "players");
-    params.set("ajax", "1");
-    var panel = document.getElementById("panel-players");
-    if (panel) {
-      panel.setAttribute("data-url", "game.php?" + params.toString());
-      panel.setAttribute("data-loaded", "false");
-      panel.innerHTML = "";
-      var url = "game.php?" + params.toString();
-      fetch(url).then(function(r){ return r.text(); }).then(function(html) {
-        panel.innerHTML = html;
-        panel.setAttribute("data-loaded", "true");
-        panel.querySelectorAll("script").forEach(function(s) {
-          var ns = document.createElement("script");
-          if (s.src) { ns.src = s.src; } else { ns.textContent = s.textContent; }
-          s.parentNode.replaceChild(ns, s);
-        });
-        if (typeof tippy === "function") tippy(panel.querySelectorAll("[data-tippy-content]"));
-      });
-    }
-  });
-})();
-</script>';
+    echo '</div>';
 
     echo ui_modal('modal-player-action', [
       'title' => __('game_players_modal_ban_title'),
@@ -190,8 +168,16 @@ function performPlayerAction() {
     $lbFilters = [
       ['name' => 'name', 'label' => __('leaderboards_filter_name'), 'type' => 'text', 'placeholder' => __('leaderboards_filter_placeholder')],
     ];
-    $lbBaseUrl = "game.php?id=$gameId&tab=leaderboards&ajax=1";
-    render_table_filters($lbFilters, ['reset_preserve' => ['id', 'tab', 'sort', 'dir']]);
+    $lbBaseUrl = "game.php?id=$gameId&tab=leaderboards";
+    render_table_filters($lbFilters, [
+      'reset_preserve' => ['id', 'tab', 'sort', 'dir'],
+      'target' => '#panel-leaderboards',
+      'mode' => 'content',
+      'loading_target' => '#leaderboards-results',
+      'ajax_params' => ['ajax' => '1'],
+    ]);
+
+    echo '<div id="leaderboards-results">';
 
     if (!empty($leaderboards)) {
       foreach ($leaderboards as &$row) {
@@ -297,37 +283,7 @@ function performPlayerAction() {
       <?php }
     }
     echo '</div>';
-
-    echo '<script>
-(function() {
-  var filterForm = document.querySelector("#panel-leaderboards form");
-  if (!filterForm) return;
-  filterForm.addEventListener("submit", function(e) {
-    e.preventDefault();
-    var params = new URLSearchParams(new FormData(filterForm));
-    params.set("id", "' . $gameId . '");
-    params.set("tab", "leaderboards");
-    params.set("ajax", "1");
-    var panel = document.getElementById("panel-leaderboards");
-    if (panel) {
-      panel.setAttribute("data-url", "game.php?" + params.toString());
-      panel.setAttribute("data-loaded", "false");
-      panel.innerHTML = "";
-      var url = "game.php?" + params.toString();
-      fetch(url).then(function(r){ return r.text(); }).then(function(html) {
-        panel.innerHTML = html;
-        panel.setAttribute("data-loaded", "true");
-        panel.querySelectorAll("script").forEach(function(s) {
-          var ns = document.createElement("script");
-          if (s.src) { ns.src = s.src; } else { ns.textContent = s.textContent; }
-          s.parentNode.replaceChild(ns, s);
-        });
-        if (typeof tippy === "function") tippy(panel.querySelectorAll("[data-tippy-content]"));
-      });
-    }
-  });
-})();
-</script>';
+    echo '</div>';
 
     echo ui_modal('modal-delete-leaderboard', [
       'title' => __('leaderboards_modal_delete_title'),

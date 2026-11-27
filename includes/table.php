@@ -46,6 +46,8 @@ function render_table(array $data, array $columns, array $actions = [], array $o
     $defaultSortDirection = $options["default_sort_direction"] ?? 'asc';
     $paginationSettings = $options["pagination"] ?? null;
     $baseUrl = $options["base_url"] ?? '';
+    $queryBase = $_GET;
+    unset($queryBase['ajax']);
     $primaryKey = $options["primary_key"] ?? 'id';
     $selectable = $options["selectable"] ?? false;
 
@@ -139,7 +141,7 @@ function render_table(array $data, array $columns, array $actions = [], array $o
                 parse_str($urlParts['query'], $queryParams);
             }
 
-            $mergedQueryParams = array_merge($_GET, $queryParams); 
+            $mergedQueryParams = array_merge($queryBase, $queryParams); 
             $mergedQueryParams['sort'] = $column["key"];
             $mergedQueryParams['dir'] = $newDirection;
             // Reset to page 0 when sorting for 0-indexed pagination
@@ -243,7 +245,7 @@ function render_table(array $data, array $columns, array $actions = [], array $o
 
         // Previous button (for 0-indexed)
         if ($currentPage > 0) {
-            $prevPageParams = http_build_query(array_merge($_GET, ['page' => $currentPage - 1]));
+            $prevPageParams = http_build_query(array_merge($queryBase, ['page' => $currentPage - 1]));
             echo '<a href="' . htmlspecialchars($baseUrl . (strpos($baseUrl, '?') === false ? '?' : '&') . $prevPageParams) . '" class="' . $paginationButtonClasses . '">&laquo; ' . __('table_prev') . '</a>';
         }
 
@@ -270,7 +272,7 @@ function render_table(array $data, array $columns, array $actions = [], array $o
         
         // Ellipsis for first page if needed (for 0-indexed)
         if ($startPage > 0) {
-            $firstPageParams = http_build_query(array_merge($_GET, ['page' => 0]));
+            $firstPageParams = http_build_query(array_merge($queryBase, ['page' => 0]));
               echo '<a href="' . htmlspecialchars($baseUrl . (strpos($baseUrl, '?') === false ? '?' : '&') . $firstPageParams) . '" class="' . $paginationButtonClasses . '">0</a>';
             if ($startPage > 1) { 
                   echo '<span class="' . $paginationButtonClasses . ' ' . $paginationDisabledClasses . '">...</span>';
@@ -278,7 +280,7 @@ function render_table(array $data, array $columns, array $actions = [], array $o
         }
 
         for ($i = $startPage; $i <= $endPage; $i++) {
-            $pageParams = http_build_query(array_merge($_GET, ['page' => $i]));
+            $pageParams = http_build_query(array_merge($queryBase, ['page' => $i]));
             if ($i == $currentPage) {
                 echo '<button class="' . $paginationButtonClasses . ' ' . $paginationActiveClasses . '"> ' . $i . '</button>';
             } else {
@@ -291,13 +293,13 @@ function render_table(array $data, array $columns, array $actions = [], array $o
             if ($endPage < $totalPages - 1 ) { 
                 echo '<span class="' . $paginationButtonClasses . ' ' . $paginationDisabledClasses . '">...</span>';
             }
-            $lastPageParams = http_build_query(array_merge($_GET, ['page' => $totalPages]));
+            $lastPageParams = http_build_query(array_merge($queryBase, ['page' => $totalPages]));
             echo '<a href="' . htmlspecialchars($baseUrl . (strpos($baseUrl, '?') === false ? '?' : '&') . $lastPageParams) . '" class="' . $paginationButtonClasses . '">' . $totalPages . '</a>';
         }
 
         // Next button (for 0-indexed)
         if ($currentPage < $totalPages) {
-            $nextPageParams = http_build_query(array_merge($_GET, ['page' => $currentPage + 1]));
+            $nextPageParams = http_build_query(array_merge($queryBase, ['page' => $currentPage + 1]));
             echo '<a href="' . htmlspecialchars($baseUrl . (strpos($baseUrl, '?') === false ? '?' : '&') . $nextPageParams) . '" class="' . $paginationButtonClasses . '">' . __('table_next') . ' &raquo;</a>';
         }
 

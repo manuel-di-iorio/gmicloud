@@ -1,4 +1,4 @@
-<div class="internal-page">
+<div class="internal-page" id="games-page">
   <?php if (!empty($games)) { ?>
     <div class="mb-6 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">
       <?= ui_button(__('games_add_button'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-game.php']) ?>
@@ -10,7 +10,9 @@
     $filters = [
       [ 'name' => 'name', 'label' => __('games_filter_name'), 'type' => 'text', 'placeholder' => __('games_filter_placeholder') ]
     ];
-    render_table_filters($filters);
+    render_table_filters($filters, ['target' => '#games-page', 'loading_target' => '#games-results']);
+
+    echo '<div id="games-results">';
 
     if (!empty($games)) {
     $tableColumns = [
@@ -82,6 +84,7 @@
           'action' => ui_button(__('games_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-game.php']),
         ]) ?>
       <?php } }
+    echo '</div>';
   ?>
 </div>
 

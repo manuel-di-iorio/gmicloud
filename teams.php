@@ -5,7 +5,8 @@ require_once("models/Team.php");
 
 $userId = $user["id"];
 $teams = [];
-$result = Team::listByUser($userId);
+$nameFilter = isset($_GET['name']) ? trim($_GET['name']) : null;
+$result = Team::listByUser($userId, $nameFilter);
 while ($row = $result->fetch_assoc()) {
   $teams[] = $row;
 }

@@ -10,13 +10,13 @@ switch ($activeTab) {
 
     $html = '
 <div class="mb-4 flex flex-wrap items-center gap-2">
-  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2">
+  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-users" data-ajax-mode="content" data-ajax-loading-target="#admin-users-results" data-ajax-params="ajax=1">
     <input type="hidden" name="tab" value="users">
     ' . ($pendingOnly ? '<input type="hidden" name="pending" value="1">' : '') . '
     <input type="text" name="search" class="h-10 w-full max-w-[220px] rounded-sm border border-solid border-default bg-surface-solid px-3.5 py-2 text-[0.95rem] leading-normal text-content transition-colors placeholder:text-content-muted focus:border-content/40 focus:outline-none" placeholder="' . 'Search by username...' . '" value="' . $searchValue . '">
     ' . ui_button('Apply filters', 'primary', 'md', ['icon' => 'fas fa-search', 'type' => 'submit']) . '
-    ' . (($search || $pendingOnly) ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=users']) : '') . '
-    <a href="/admin.php?tab=users' . ($pendingOnly ? '' : '&pending=1') . ($search ? '&search=' . urlencode($search) : '') . '" class="inline-flex h-[38px] min-w-20 items-center gap-1.5 whitespace-nowrap rounded-sm border border-solid px-3.5 text-[0.85rem] font-semibold no-underline transition-colors ' . ($pendingOnly ? 'border-amber-500/30 bg-amber-500/15 text-amber-500' : 'border-default bg-surface-muted text-content-muted hover:bg-surface hover:text-content') . '">
+    ' . (($search || $pendingOnly) ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=users', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
+    <a href="/admin.php?tab=users' . ($pendingOnly ? '' : '&pending=1') . ($search ? '&search=' . urlencode($search) : '') . '" class="inline-flex h-[38px] min-w-20 items-center gap-1.5 whitespace-nowrap rounded-sm border border-solid px-3.5 text-[0.85rem] font-semibold no-underline transition-colors ' . ($pendingOnly ? 'border-amber-500/30 bg-amber-500/15 text-amber-500' : 'border-default bg-surface-muted text-content-muted hover:bg-surface hover:text-content') . '" data-ajax-filter-link="1">
       <i class="fas fa-clock"></i> ' . 'Pending only' . '
       ' . ($unapprovedCount > 0 ? ui_badge((string)$unapprovedCount, 'warning', ['pill' => true]) : '') . '
     </a>
@@ -26,6 +26,8 @@ switch ($activeTab) {
     ' . ($unapprovedCount > 0 && !$pendingOnly ? '<span class="ml-2 text-red-500">(' . $unapprovedCount . ' ' . 'pending approval' . ')</span>' : '') . '
   </div>
 </div>';
+
+    $html .= '<div id="admin-users-results">';
 
     if (empty($users)) {
       $html .= ui_empty_state('No data available.', ['icon' => 'fas fa-users']);
@@ -83,6 +85,8 @@ switch ($activeTab) {
       }
     }
 
+    $html .= '</div>';
+
     echo $html;
     break;
 
@@ -116,12 +120,12 @@ switch ($activeTab) {
 
     $html = '
 <div class="mb-4 flex flex-wrap items-center gap-2">
-  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2">
+  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-players" data-ajax-mode="content" data-ajax-loading-target="#admin-players-results" data-ajax-params="ajax=1">
     <input type="hidden" name="tab" value="players">
     <input type="text" name="players_search" class="h-10 w-full max-w-[220px] rounded-sm border border-solid border-default bg-surface-solid px-3.5 py-2 text-[0.95rem] leading-normal text-content transition-colors placeholder:text-content-muted focus:border-content/40 focus:outline-none" placeholder="' . 'Search by username...' . '" value="' . $playersSearchValue . '">
     ' . ui_button('Apply filters', 'primary', 'md', ['icon' => 'fas fa-search', 'type' => 'submit']) . '
-    ' . ($playersSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=players']) : '') . '
-    <a href="' . htmlspecialchars($bannedFilterUrl) . '" class="inline-flex h-[38px] min-w-20 items-center gap-1.5 whitespace-nowrap rounded-sm border border-solid px-3.5 text-[0.85rem] font-semibold no-underline transition-colors ' . ($bannedFilterActive ? 'border-amber-500/30 bg-amber-500/15 text-amber-500' : 'border-default bg-surface-muted text-content-muted hover:bg-surface hover:text-content') . '">
+    ' . ($playersSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=players', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
+    <a href="' . htmlspecialchars($bannedFilterUrl) . '" class="inline-flex h-[38px] min-w-20 items-center gap-1.5 whitespace-nowrap rounded-sm border border-solid px-3.5 text-[0.85rem] font-semibold no-underline transition-colors ' . ($bannedFilterActive ? 'border-amber-500/30 bg-amber-500/15 text-amber-500' : 'border-default bg-surface-muted text-content-muted hover:bg-surface hover:text-content') . '" data-ajax-filter-link="1">
       <i class="fas fa-ban"></i> ' . 'Banned' . '
     </a>
   </form>
@@ -129,6 +133,8 @@ switch ($activeTab) {
     ' . 'Total players' . ': ' . $totalPlayers . '
   </div>
 </div>';
+
+    $html .= '<div id="admin-players-results">';
 
     if (empty($players)) {
       $html .= ui_empty_state('No data available.', ['icon' => 'fas fa-user-friends']);
@@ -184,6 +190,8 @@ switch ($activeTab) {
       }
     }
 
+    $html .= '</div>';
+
     echo $html;
     break;
 
@@ -210,16 +218,18 @@ switch ($activeTab) {
 
     $html = '
 <div class="mb-4 flex flex-wrap items-center gap-2">
-  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2">
+  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-scores" data-ajax-mode="content" data-ajax-loading-target="#admin-scores-results" data-ajax-params="ajax=1">
     <input type="hidden" name="tab" value="scores">
     <input type="text" name="scores_search" class="h-10 w-full max-w-[220px] rounded-sm border border-solid border-default bg-surface-solid px-3.5 py-2 text-[0.95rem] leading-normal text-content transition-colors placeholder:text-content-muted focus:border-content/40 focus:outline-none" placeholder="' . 'Search by username...' . '" value="' . $scoresSearchValue . '">
     ' . ui_button('Apply filters', 'primary', 'md', ['icon' => 'fas fa-search', 'type' => 'submit']) . '
-    ' . ($scoresSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=scores']) : '') . '
+    ' . ($scoresSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=scores', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
   </form>
   <div class="whitespace-nowrap text-[0.85rem] text-content-muted">
     ' . 'Total scores' . ': ' . number_format($totalScores) . '
   </div>
 </div>';
+
+    $html .= '<div id="admin-scores-results">';
 
     if (empty($scores)) {
       $html .= ui_empty_state('No data available.', ['icon' => 'fas fa-star']);
@@ -286,6 +296,8 @@ switch ($activeTab) {
           ]) . '</div>';
       }
     }
+
+    $html .= '</div>';
 
     echo $html;
     break;

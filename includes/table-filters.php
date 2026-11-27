@@ -7,18 +7,77 @@
  *    [ 'name' => 'player', 'label' => 'Giocatore', 'type' => 'text', 'placeholder' => 'Nome giocatore' ],
  *    [ 'name' => 'date_from', 'label' => 'Da', 'type' => 'date' ],
  *  ];
- *  render_table_filters($fields);
+ *  render_table_filters($fields, [
+ *    'target' => '#players-results', // AJAX: selector of the element to replace
+ *    'mode' => 'extract',            // 'extract' = full page response, 'content' = partial response
+ *  ]);
  *
  * Supported field types: text, number, date, select
+ *
+ * AJAX options:
+ *  - target: CSS selector of the element whose content is replaced with the response.
+ *  - mode: 'extract' (default) extracts the same selector from a full page response,
+ *          'content' uses the whole response as partial content.
+ *  - loading_target: optional selector for the element that shows the skeleton while loading.
+ *  - ajax_params: extra hidden fields to append to the request (e.g. ['ajax' => '1']).
+ *  - ajax: set to false to force a standard GET submit.
  */
+
+/**
+ * Outputs the skeleton template used by table-filters.js while a filtered table
+ * is loading. It is rendered once per request (usually by the layout) so every
+ * AJAX filter form on the page can reuse it.
+ */
+function render_table_filter_skeleton() {
+    if (!empty($GLOBALS['ds_table_filter_skeleton_rendered'])) return;
+    $GLOBALS['ds_table_filter_skeleton_rendered'] = true;
+    echo '<template id="ds-filter-skeleton">' . ui_skeleton('table-row', 6) . '</template>';
+}
+
 function render_table_filters(array $fields, array $options = []) {
     $filterNames = array_map(function($f){ return $f['name']; }, $fields);
-    $exclude = array_merge($filterNames, ['page']);
     $resetPreserve = $options['reset_preserve'] ?? ['id', 'sort', 'dir'];
     $formAction = $options['action'] ?? '';
 
-    echo '<form method="GET"' . ($formAction ? ' action="' . htmlspecialchars($formAction) . '"' : '') . ' class="ds-table-filters">';
+    $ajax = $options['ajax'] ?? true;
+    $ajaxTarget = $options['target'] ?? null;
+    $ajaxMode = $options['mode'] ?? 'extract';
+    $ajaxLoadingTarget = $options['loading_target'] ?? null;
+    $ajaxParams = $options['ajax_params'] ?? [];
+    $isAjax = $ajax && $ajaxTarget;
+
+    $exclude = array_merge($filterNames, ['page'], array_keys($ajaxParams));
+
+    if ($isAjax) {
+        render_table_filter_skeleton();
+    }
+
+    echo '<form method="GET"' . ($formAction ? ' action="' . htmlspecialchars($formAction) . '"' : '');
+    if ($isAjax) {
+        echo ' data-ajax-filter="1"';
+        echo ' data-ajax-target="' . htmlspecialchars($ajaxTarget) . '"';
+        echo ' data-ajax-mode="' . htmlspecialchars($ajaxMode) . '"';
+        if ($ajaxLoadingTarget) {
+            echo ' data-ajax-loading-target="' . htmlspecialchars($ajaxLoadingTarget) . '"';
+        }
+        if (!empty($ajaxParams)) {
+            // Also used by data-ajax-filter-link triggers (toggles, reset), whose
+            // href does not carry the ajax flag.
+            echo ' data-ajax-params="' . htmlspecialchars(http_build_query($ajaxParams)) . '"';
+        }
+    }
+    echo ' class="ds-table-filters">';
     echo '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">';
+
+    foreach ($ajaxParams as $k => $v) {
+        if (is_array($v)) {
+            foreach ($v as $sub) {
+                echo '<input type="hidden" name="' . htmlspecialchars($k) . '[]" value="' . htmlspecialchars($sub) . '">';
+            }
+            continue;
+        }
+        echo '<input type="hidden" name="' . htmlspecialchars($k) . '" value="' . htmlspecialchars($v) . '">';
+    }
 
     foreach ($_GET as $k => $v) {
         if (in_array($k, $exclude, true)) continue;
@@ -81,7 +140,7 @@ function render_table_filters(array $fields, array $options = []) {
             }
         }
         $resetUrl = ($formAction ?: $_SERVER['PHP_SELF']) . (count($resetParams) ? ('?' . http_build_query($resetParams)) : '');
-        echo ui_button(__('filter_reset'), 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => $resetUrl]);
+        echo ui_button(__('filter_reset'), 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => $resetUrl, 'attrs' => $isAjax ? ['data-ajax-filter-reset' => '1'] : []]);
     }
 
     echo '</div>';
@@ -90,5 +149,3 @@ function render_table_filters(array $fields, array $options = []) {
     echo '</div>'; // close grid
     echo '</form>';
 }
-
-?>

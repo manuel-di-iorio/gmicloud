@@ -63,7 +63,7 @@ class Team {
     return $teamId;
   }
 
-  public static function listByUser(int $userId) {
+  public static function listByUser(int $userId, ?string $nameFilter = null) {
     global $dbTableTeams;
     global $dbTableTeamMembers;
 
@@ -71,10 +71,19 @@ class Team {
                    (SELECT COUNT(*) FROM $dbTableTeamMembers WHERE team_id = t.team_id) AS member_count
             FROM $dbTableTeams t
             INNER JOIN $dbTableTeamMembers tm ON t.team_id = tm.team_id
-            WHERE tm.user_id = ?
-            ORDER BY t.name ASC";
+            WHERE tm.user_id = ?";
 
-    return exec_query($sql, ["i", $userId]);
+    $params = ["i", $userId];
+
+    if (!is_null($nameFilter) && $nameFilter !== '') {
+      $sql .= " AND t.name LIKE ?";
+      $params[0] .= "s";
+      $params[] = "%" . $nameFilter . "%";
+    }
+
+    $sql .= " ORDER BY t.name ASC";
+
+    return exec_query($sql, $params);
   }
 
   public static function getById(int $teamId) {

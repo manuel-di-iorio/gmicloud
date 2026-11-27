@@ -1,9 +1,11 @@
-<div class="internal-page">
+<div class="internal-page" id="bans-page">
   <?php
     $filters = [
       [ 'name' => 'player', 'label' => __('bans_filter_player'), 'type' => 'text', 'placeholder' => __('bans_filter_player_placeholder') ]
     ];
-    render_table_filters($filters);
+    render_table_filters($filters, ['target' => '#bans-page', 'loading_target' => '#bans-results']);
+
+    echo '<div id="bans-results">';
 
     if (!empty($records)) {
       $tableColumns = [
@@ -51,6 +53,7 @@
         ]) ?>
       <?php }
     } ?>
+    <?php echo '</div>'; ?>
 </div>
 
 <?= ui_modal('modal-delete-ban', [

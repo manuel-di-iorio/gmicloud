@@ -794,7 +794,6 @@
           </div>
         </div>
       </div>
-    </div>
 
   <?php
   $docContent = ob_get_clean();
@@ -866,7 +865,6 @@
           </div>
         </div>
       </div>
-    </div>
 
   <?php
   $docContent = ob_get_clean();
@@ -959,7 +957,6 @@
           </div>
         </div>
       </div>
-    </div>
 
   <?php
   $docContent = ob_get_clean();

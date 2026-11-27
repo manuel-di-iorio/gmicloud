@@ -1,8 +1,21 @@
-<div class="internal-page">
+<div class="internal-page" id="teams-page">
   <?php if (!empty($teams)) { ?>
     <div class="mb-6 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">
       <?= ui_button(__('teams_create_button'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-team.php']) ?>
     </div>
+  <?php } ?>
+
+  <?php
+    // Filters for the teams table (always shown)
+    $filters = [
+      [ 'name' => 'name', 'label' => __('teams_filter_name'), 'type' => 'text', 'placeholder' => __('teams_filter_placeholder') ]
+    ];
+    render_table_filters($filters, ['target' => '#teams-page', 'loading_target' => '#teams-results']);
+
+    echo '<div id="teams-results">';
+
+    if (!empty($teams)) {
+  ?>
     <div class="ds-table-wrap">
       <table class="ds-table">
         <thead class="ds-table__head">
@@ -40,10 +53,23 @@
       </table>
     </div>
   <?php } else { ?>
-    <?= ui_empty_state(__('teams_empty_title'), [
-      'icon' => 'fas fa-users',
-      'description' => __('teams_empty_desc'),
-      'action' => ui_button(__('teams_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-team.php']),
-    ]) ?>
-  <?php } ?>
+    <?php
+      // Se è stato applicato un filtro, mostra messaggio specifico
+      $hasFilter = isset($_GET['name']) && trim($_GET['name']) !== '';
+      if ($hasFilter) { ?>
+        <?= ui_empty_state(__('teams_empty_filter_title'), [
+          'icon' => 'fas fa-search',
+          'description' => __('teams_empty_filter_desc'),
+          'action' => ui_button(__('teams_empty_filter_btn'), 'primary', 'md', ['href' => htmlspecialchars($_SERVER['PHP_SELF'])]),
+        ]) ?>
+      <?php } else { ?>
+        <?= ui_empty_state(__('teams_empty_title'), [
+          'icon' => 'fas fa-users',
+          'description' => __('teams_empty_desc'),
+          'action' => ui_button(__('teams_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-team.php']),
+        ]) ?>
+      <?php } ?>
+  <?php }
+    echo '</div>';
+  ?>
 </div>
