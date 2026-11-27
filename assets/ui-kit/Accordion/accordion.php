@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * ds-accordion — web component (one panel open at a time).
+ * Client-side usage nests <ds-accordion-item title="…"> children.
+ */
 function ui_accordion(array $items, array $options = []): string {
     $class = $options['class'] ?? '';
     $openIndex = $options['open'] ?? null;
@@ -29,5 +32,8 @@ function ui_accordion(array $items, array $options = []): string {
 
     $html .= '</div>';
 
-    return $html;
+    return ui_component('ds-accordion', [
+        'open' => $openIndex !== null ? (int) $openIndex : null,
+        'class' => null,
+    ], $html);
 }

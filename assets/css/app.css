@@ -982,6 +982,9 @@ video {
 .static {
   position: static;
 }
+.fixed {
+  position: fixed;
+}
 .absolute {
   position: absolute;
 }
@@ -1900,6 +1903,11 @@ video {
 }
 .filter {
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
+}
+.transition {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
 }
 .transition-all {
   transition-property: all;
@@ -3759,6 +3767,42 @@ img.ds-card__media {
 .ds-social:hover {
   color: var(--ds-color-content);
   background: var(--ds-color-surface-muted);
+}
+
+/* Web component hosts.
+   Each component wraps the element PHP already prints (or builds it on upgrade),
+   so the host must not create a box of its own: display:contents keeps the
+   child in the parent layout exactly where the plain markup used to sit. */
+ds-button,
+ds-badge,
+ds-category-label,
+ds-alert,
+ds-card,
+ds-stat,
+ds-spinner,
+ds-skeleton,
+ds-empty-state,
+ds-icon,
+ds-input,
+ds-checkbox,
+ds-search,
+ds-file-upload,
+ds-area-title,
+ds-social,
+ds-prose,
+ds-code,
+ds-toggle,
+ds-paginator,
+ds-breadcrumbs,
+ds-breadcrumb,
+ds-page-header,
+ds-tabs,
+ds-tab,
+ds-accordion,
+ds-accordion-item,
+ds-modal,
+ds-actions-menu {
+  display: contents;
 }
 
 /* Tutorial coachmark — flat DS port */
@@ -6221,26 +6265,60 @@ img.ds-card__media {
 }
 
 /* ==========================================================================
-   How it works — numbered steps on a tinted band
+   How it works — blue band with the heading, cards crossing its bottom edge
    ========================================================================== */
 .ds-how {
+  position: relative;
+}
+
+.ds-how__band {
+  padding: 2.5rem 1.25rem;
+  background: var(--ds-color-surface-muted);
+  text-align: center;
+}
+
+.ds-how__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--ds-color-content);
+}
+
+.ds-how__subtitle {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--ds-color-content-muted);
+}
+
+.ds-how__grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.75rem;
-  padding: 2.25rem 1.25rem;
-  background: var(--ds-color-surface-muted);
-  border: 1px solid var(--ds-color-border);
+  padding: 2.5rem 1.25rem 0;
 }
 
 @media (min-width: 640px) {
-  .ds-how {
+  .ds-how__grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+@media (min-width: 768px) {
+  .ds-how__title {
+    font-size: 2.25rem;
+  }
+}
+/* The band keeps room at the bottom so the cards can overlap its edge. */
 @media (min-width: 1024px) {
-  .ds-how {
+  .ds-how__band {
+    padding: 3.5rem 2rem 9rem;
+  }
+  .ds-how__grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 1.25rem;
+    margin-top: -9rem;
+    padding: 0 2rem;
   }
 }
 .ds-how__step {
@@ -6249,9 +6327,10 @@ img.ds-card__media {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 2rem 1.25rem 1.5rem;
+  padding: 2.25rem 1.25rem 1.5rem;
   background: var(--ds-color-surface);
   border: 1px solid var(--ds-color-border);
+  border-radius: 12px;
 }
 
 /* Step number, half outside the card like the mockup */
@@ -6266,26 +6345,20 @@ img.ds-card__media {
   width: 2rem;
   height: 2rem;
   border-radius: 9999px;
-  border: 2px solid var(--ds-color-accent);
+  border: 2px solid var(--ds-color-border);
   background: var(--ds-color-surface);
-  color: var(--ds-color-accent-warm);
+  color: var(--ds-color-border);
   font-size: 0.85rem;
   font-weight: 700;
   line-height: 1;
 }
 
-.ds-how__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
+.ds-how__img {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  object-fit: contain;
   margin-bottom: 1rem;
-  border-radius: 9999px;
-  background: rgba(222, 154, 70, 0.12);
-  border: 1px solid rgba(222, 154, 70, 0.35);
-  color: var(--ds-color-accent-warm);
-  font-size: 1.4rem;
 }
 
 .ds-how__step h3 {

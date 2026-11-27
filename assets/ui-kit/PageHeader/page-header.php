@@ -1,7 +1,9 @@
 <?php
 /**
- * ui_page_header($title, $options) — flat editorial header, bottom border only.
+ * ds-page-header / ds-breadcrumbs / ds-area-title / ds-social / ds-prose —
+ * the header cluster of the design system, as web components.
  */
+
 function ui_page_header(string $title, array $options = []): string {
   $desc       = $options['desc']        ?? '';
   $badge      = $options['badge']       ?? '';
@@ -28,7 +30,7 @@ function ui_page_header(string $title, array $options = []): string {
     $descHtml = '<p class="ds-page-header__desc">' . htmlspecialchars((string) $desc, ENT_QUOTES, 'UTF-8') . '</p>';
   }
 
-  return '<div class="ds-page-header ui-page-header ' . htmlspecialchars($extraClass, ENT_QUOTES, 'UTF-8') . '">'
+  $inner = '<div class="ds-page-header ui-page-header ' . htmlspecialchars($extraClass, ENT_QUOTES, 'UTF-8') . '">'
     . '<div class="ds-page-header__row">'
     . $backHtml
     . '<div class="min-w-0">' . $badgeHtml
@@ -36,6 +38,15 @@ function ui_page_header(string $title, array $options = []): string {
     . $descHtml . '</div>'
     . '<div class="ds-page-header__slot ui-page-header__slot" id="page-header-slot"></div>'
     . '</div></div>';
+
+  return ui_component('ds-page-header', [
+    'title' => $title,
+    'desc' => $desc ?: null,
+    'badge' => $badge ?: null,
+    'badge-variant' => $badgeColor ?: null,
+    'back-url' => $backUrl ?: null,
+    'back-label' => $backLabel ?: null,
+  ], $inner);
 }
 
 function ui_breadcrumbs(array $items, array $options = []): string {
@@ -71,19 +82,21 @@ function ui_breadcrumbs(array $items, array $options = []): string {
     $html .= '</li>';
   }
   $html .= '</ol></nav>';
-  return $html;
+  return ui_component('ds-breadcrumbs', [], $html);
 }
 
 function ui_area_title(string $title, array $options = []): string {
   $inverted = $options['inverted'] ?? false;
   $class = $options['class'] ?? '';
-  return '<h3 class="ds-area-title' . ($inverted ? ' ds-area-title--inverted' : '') . ' ' . htmlspecialchars($class) . '">' . htmlspecialchars($title) . '</h3>';
+  $inner = '<h3 class="ds-area-title' . ($inverted ? ' ds-area-title--inverted' : '') . ' ' . htmlspecialchars($class) . '">' . htmlspecialchars($title) . '</h3>';
+  return ui_component('ds-area-title', ['inverted' => $inverted ? true : null], $inner);
 }
 
 function ui_social_icon(string $href, string $icon, array $options = []): string {
   $label = $options['label'] ?? '';
   $class = $options['class'] ?? '';
-  return '<a href="' . htmlspecialchars($href) . '" class="ds-social ' . htmlspecialchars($class) . '" target="_blank" rel="noopener noreferrer"' . ($label ? ' aria-label="' . htmlspecialchars($label) . '"' : '') . '><i class="' . htmlspecialchars($icon) . '"></i></a>';
+  $inner = '<a href="' . htmlspecialchars($href) . '" class="ds-social ' . htmlspecialchars($class) . '" target="_blank" rel="noopener noreferrer"' . ($label ? ' aria-label="' . htmlspecialchars($label) . '"' : '') . '><i class="' . htmlspecialchars($icon) . '"></i></a>';
+  return ui_component('ds-social', ['href' => $href, 'icon' => $icon, 'label' => $label ?: null], $inner);
 }
 
 function ui_logo(array $options = []): string {
@@ -93,5 +106,6 @@ function ui_logo(array $options = []): string {
 
 function ui_prose(string $html, array $options = []): string {
   $class = $options['class'] ?? '';
-  return '<div class="ds-prose prose max-w-none ' . htmlspecialchars($class) . '">' . $html . '</div>';
+  $inner = '<div class="ds-prose prose max-w-none ' . htmlspecialchars($class) . '">' . $html . '</div>';
+  return ui_component('ds-prose', [], $inner);
 }

@@ -1,5 +1,7 @@
 <?php
-
+/**
+ * ds-checkbox — web component for checkbox rows with label and description.
+ */
 function ui_checkbox($name, $checked, $options = []) {
   $label = $options['label'] ?? '';
   $description = $options['description'] ?? '';
@@ -21,5 +23,14 @@ function ui_checkbox($name, $checked, $options = []) {
     $html .= '</span>';
   }
   $html .= '</label></div>';
-  return $html;
+
+  return ui_component('ds-checkbox', [
+    'name' => $name,
+    'value' => (string) $value,
+    'checked' => $checked ? true : null,
+    'disabled' => $disabled ? true : null,
+    'label' => $label ?: null,
+    'description' => $description ?: null,
+    'icon' => $icon ?: null,
+  ], $html);
 }

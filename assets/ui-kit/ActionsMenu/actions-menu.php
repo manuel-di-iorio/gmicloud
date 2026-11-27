@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * ds-actions-menu — web component for the row dropdown.
+ * Client-side usage nests <button>/<a> children plus <hr data-divider>.
+ */
 function ui_actions_menu($actions, $options = []) {
   $id = $options['id'] ?? 'actions-menu-' . uniqid();
   $class = $options['class'] ?? '';
@@ -44,5 +47,9 @@ function ui_actions_menu($actions, $options = []) {
   }
 
   $html .= '</div></div>';
-  return $html;
+
+  return ui_component('ds-actions-menu', [
+    'trigger-icon' => $triggerIcon,
+    'trigger-label' => $triggerLabel ?: null,
+  ], $html);
 }

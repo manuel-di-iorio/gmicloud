@@ -37,6 +37,14 @@
     }
   }
 
+  // The ajax flag is an internal transport detail: keeping it in the address
+  // bar would make a refresh render the raw partial instead of the page.
+  function displayUrl(url) {
+    var clean = new URL(url.toString());
+    clean.searchParams.delete('ajax');
+    return clean.toString();
+  }
+
   function initTippy(root) {
     if (typeof window.tippy === 'function') {
       window.tippy(root.querySelectorAll('[data-tippy-content]'));
@@ -105,11 +113,10 @@
         target.removeAttribute('aria-busy');
         loadingTarget.classList.remove('is-loading');
 
+        replaceUrl(displayUrl(url));
         if (mode === 'content') {
           target.setAttribute('data-url', url.toString());
           target.setAttribute('data-loaded', 'true');
-        } else {
-          replaceUrl(url.toString());
         }
 
         initTippy(target);

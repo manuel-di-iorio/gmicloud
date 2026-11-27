@@ -1778,6 +1778,108 @@ $hud-rivet: radial-gradient(circle at 40% 35%, #fff2c8 0 0.6px, #d6a250 1.4px, #
 }
 /* Landing card grids follow the GMI Frontend rhythm (24px gaps). */
 .ds-section .ds-grid-4 { gap: 1.5rem; }
+
+/* ==========================================================================
+   How it works — blue band with the heading, cards crossing its bottom edge
+   ========================================================================== */
+.ds-how {
+  position: relative;
+}
+.ds-how__band {
+  padding: 2.5rem 1.25rem;
+  background: var(--ds-color-surface-muted);
+  text-align: center;
+}
+.ds-how__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--ds-color-content);
+}
+.ds-how__subtitle {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--ds-color-content-muted);
+}
+.ds-how__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  padding: 2.5rem 1.25rem 0;
+}
+@media (min-width: 640px) {
+  .ds-how__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 768px) {
+  .ds-how__title {
+    font-size: 2.25rem;
+  }
+}
+/* The band keeps room at the bottom so the cards can overlap its edge. */
+@media (min-width: 1024px) {
+  .ds-how__band {
+    padding: 3.5rem 2rem 9rem;
+  }
+  .ds-how__grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    margin-top: -9rem;
+    padding: 0 2rem;
+  }
+}
+.ds-how__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2.25rem 1.25rem 1.5rem;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 12px;
+}
+/* Step number, half outside the card like the mockup */
+.ds-how__badge {
+  position: absolute;
+  top: -1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  border: 2px solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-border);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.ds-how__img {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  object-fit: contain;
+  margin-bottom: 1rem;
+}
+.ds-how__step h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ds-color-content);
+}
+.ds-how__step p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--ds-color-content-muted);
+}
 .ds-cta-card {
   background: var(--ds-color-surface);
   border: 1px solid var(--ds-color-border);

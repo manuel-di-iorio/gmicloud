@@ -1,5 +1,7 @@
 <?php
-
+/**
+ * ds-icon — web component around a Font Awesome glyph.
+ */
 function ui_icon($name, $options = []) {
   $size = $options['size'] ?? null;
   $color = $options['color'] ?? null;
@@ -29,5 +31,7 @@ function ui_icon($name, $options = []) {
   }
 
   $classStr = htmlspecialchars(implode(' ', array_filter($classes)));
-  return "<i class=\"$name $classStr\"$attrStr></i>";
+  $inner = "<i class=\"$name $classStr\"$attrStr></i>";
+
+  return ui_component('ds-icon', ['name' => $name, 'size' => $size, 'color' => $color], $inner);
 }

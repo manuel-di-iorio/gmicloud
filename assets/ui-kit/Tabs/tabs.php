@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * ds-tabs — web component. server markup keeps the nav/panels structure;
+ * client-side usage nests <ds-tab label="…"> children instead.
+ */
 function ui_tabs($tabs, $options = []) {
   $class = $options['class'] ?? '';
   $activeTab = $options['active'] ?? ($tabs[0]['id'] ?? '');
@@ -41,5 +44,5 @@ function ui_tabs($tabs, $options = []) {
   $html .= '</div>';
   $html .= '</div>';
 
-  return $html;
+  return ui_component('ds-tabs', ['active' => $activeTab, 'url-param' => 'tab'], $html);
 }

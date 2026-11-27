@@ -17,6 +17,13 @@ function w3_close() {
 function openModal(modalId, onOpen, ctx) {
   var el = document.getElementById(modalId);
   if (!el) return;
+  // <ds-modal> hosts expose their own API (the dashed overlay keeps the id on
+  // server rendered modals, so both shapes are supported here).
+  if (el.tagName === 'DS-MODAL') {
+    if (typeof el.show === 'function') el.show();
+    if (onOpen) onOpen(ctx);
+    return;
+  }
   el.classList.remove('hidden');
   el.removeAttribute('data-armed');
   var btn = el.querySelector('.ui-destructive');
@@ -30,6 +37,11 @@ function openModal(modalId, onOpen, ctx) {
 function closeModal(modalId, onClose, ctx) {
   var el = document.getElementById(modalId);
   if (!el) return;
+  if (el.tagName === 'DS-MODAL') {
+    if (typeof el.close === 'function') el.close();
+    if (onClose) onClose(ctx);
+    return;
+  }
   el.classList.add('hidden');
   if (onClose) onClose(ctx);
 }
@@ -78,6 +90,8 @@ function toggleAccordion(el) {
 // FAQ accordion (flat, no animation library)
 (function initFAQ() {
   document.querySelectorAll('.ds-faq__q').forEach(function(q) {
+    // Accordions rendered by the <ds-accordion> web component handle this.
+    if (q.closest('ds-accordion')) return;
     q.addEventListener('click', function () {
       var item = this.parentElement;
       var isOpen = item.classList.contains('is-open');
@@ -120,6 +134,8 @@ document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
 document.addEventListener('click', function (e) {
   var btn = e.target.closest('.ds-tabs__btn, .ui-tabs__btn');
   if (!btn) return;
+  // <ds-tabs> owns selection, lazy panels and breadcrumb sync.
+  if (btn.closest('ds-tabs')) return;
   var tabsEl = btn.closest('.ds-tabs, .ui-tabs');
   if (!tabsEl) return;
   var tabId = btn.getAttribute('data-tab');
@@ -195,6 +211,8 @@ document.addEventListener('click', function(e) {
   var trigger = e.target.closest('.ds-actions__trigger, .ui-actions-menu__trigger');
   if (trigger) {
     e.stopPropagation();
+    // <ds-actions-menu> owns open/close and outside clicks.
+    if (trigger.closest('ds-actions-menu')) return;
     var menu = trigger.closest('.ds-actions, .ui-actions-menu');
     var dropdown = menu.querySelector('.ds-actions__dropdown, .ui-actions-menu__dropdown');
     var isOpen = !dropdown.classList.contains('hidden');

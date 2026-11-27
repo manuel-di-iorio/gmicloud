@@ -1,5 +1,9 @@
 <?php
-
+/**
+ * ds-modal — web component. The overlay keeps its id so the existing
+ * openModal('id') / closeModal('id') helpers (and the inline dismiss handlers)
+ * keep addressing it exactly as before.
+ */
 function ui_modal($id, $options = []) {
   $title = $options['title'] ?? '';
   $content = $options['content'] ?? '';
@@ -33,5 +37,10 @@ function ui_modal($id, $options = []) {
   $html .= '</div>';
   $html .= '</div>';
 
-  return $html;
+  return ui_component('ds-modal', [
+    'title' => $title ?: null,
+    'size' => $size,
+    'close-button' => $closeButton ? true : null,
+    'footer-right' => !empty($options['footer_right']) ? true : null,
+  ], $html);
 }

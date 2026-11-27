@@ -39,6 +39,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $view = "add-leaderboard";
 $pageName = __('add_lb_page_title', ['game' => htmlspecialchars($game['name'])]);
+$breadcrumbs = [
+    ['label' => __('breadcrumb_home'), 'href' => 'home.php'],
+    ['label' => __('breadcrumb_games'), 'href' => 'games.php'],
+    ['label' => $game['name'], 'href' => 'game.php?id=' . $game_id],
+    ['label' => __('breadcrumb_leaderboards'), 'href' => 'leaderboards.php?game_id=' . $game_id],
+    ['label' => __('add_lb_title')],
+];
 $backUrl = "leaderboards.php?game_id=$game_id";
 require_once("includes/layout.php");
 ?>

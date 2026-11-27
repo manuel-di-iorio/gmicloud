@@ -1,0 +1,7 @@
+# The component modules are imported without a ?v= query, so they must be
+# revalidated instead of being cached for a year by the root .htaccess rule.
+<IfModule mod_headers.c>
+  <FilesMatch "\.js$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>

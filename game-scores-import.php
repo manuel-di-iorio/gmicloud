@@ -201,6 +201,16 @@ if (isset($_POST["action"]) && $_POST["action"] === "import") {
 }
 
 $pageName = __('scores_import_page_title', ['game' => htmlspecialchars($game["name"])]);
+$breadcrumbs = [
+  ['label' => __('breadcrumb_home'), 'href' => 'home.php'],
+  ['label' => __('breadcrumb_games'), 'href' => 'games.php'],
+  ['label' => $game['name'], 'href' => 'game.php?id=' . $gameId],
+  ['label' => __('breadcrumb_leaderboards'), 'href' => 'leaderboards.php?game_id=' . $gameId],
+];
+if ($leaderboardId && !empty($lb)) {
+  $breadcrumbs[] = ['label' => $lb['name']];
+}
+$breadcrumbs[] = ['label' => __('breadcrumb_import_scores')];
 $backUrl = "game-scores.php?id=" . $gameId . ($leaderboardId ? "&leaderboard_id=" . $leaderboardId : "");
 $view = "game-scores-import";
 require_once("includes/layout.php");

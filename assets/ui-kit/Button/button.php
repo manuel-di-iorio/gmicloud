@@ -1,4 +1,9 @@
 <?php
+/**
+ * ds-button — renders the <ds-button> web component.
+ * The inner <a>/<button> is printed on the server, so links and forms keep
+ * working before the component upgrade (and without JavaScript).
+ */
 function ui_button($label, $variant = 'primary', $size = 'md', $options = []) {
   $icon = $options['icon'] ?? null;
   $iconRight = $options['iconRight'] ?? null;
@@ -36,8 +41,22 @@ function ui_button($label, $variant = 'primary', $size = 'md', $options = []) {
   }
   if ($disabled) $attrStr .= ' disabled';
 
-  if ($href && !$disabled) {
-    return "<a href=\"" . htmlspecialchars($href) . "\" class=\"$classes\"$attrStr>$content</a>";
+  $isLink = $href && !$disabled;
+  if ($isLink) {
+    $inner = "<a href=\"" . htmlspecialchars($href) . "\" class=\"$classes\"$attrStr>$content</a>";
+  } else {
+    $inner = "<button type=\"" . htmlspecialchars($type) . "\" class=\"$classes\"$attrStr>$content</button>";
   }
-  return "<button type=\"" . htmlspecialchars($type) . "\" class=\"$classes\"$attrStr>$content</button>";
+
+  return ui_component('ds-button', [
+    'variant' => $variant,
+    'size' => $size,
+    'href' => $isLink ? $href : null,
+    'type' => $isLink ? null : $type,
+    'disabled' => $disabled ? true : null,
+    'loading' => $loading ? true : null,
+    'full' => $full ? true : null,
+    'icon' => $icon,
+    'icon-right' => $iconRight,
+  ], $inner);
 }

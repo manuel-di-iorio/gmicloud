@@ -6,6 +6,7 @@ require_once("models/Team.php");
 require_once("models/Score.php");
 require_once("models/Leaderboard.php");
 require_once("includes/table.php");
+require_once("includes/table-filters.php");
 
 if (!isset($_GET["id"])) {
   header("Location: games.php");
@@ -71,5 +72,13 @@ while ($row = $result->fetch_assoc()) {
 
 $view = "game-scores";
 $pageName = __('scores_page_title', ['leaderboard' => htmlspecialchars($lb['name']), 'game' => htmlspecialchars($game["name"])]);
+$breadcrumbs = [
+  ['label' => __('breadcrumb_home'), 'href' => 'home.php'],
+  ['label' => __('breadcrumb_games'), 'href' => 'games.php'],
+  ['label' => $game['name'], 'href' => 'game.php?id=' . $gameId],
+  ['label' => __('breadcrumb_leaderboards'), 'href' => 'leaderboards.php?game_id=' . $gameId],
+  ['label' => $lb['name']],
+  ['label' => __('breadcrumb_scores')],
+];
 $backUrl = "leaderboards.php?game_id=$gameId";
 require_once("includes/layout.php");

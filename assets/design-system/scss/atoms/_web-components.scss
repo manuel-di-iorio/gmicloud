@@ -1,0 +1,35 @@
+/* Web component hosts.
+   Each component wraps the element PHP already prints (or builds it on upgrade),
+   so the host must not create a box of its own: display:contents keeps the
+   child in the parent layout exactly where the plain markup used to sit. */
+ds-button,
+ds-badge,
+ds-category-label,
+ds-alert,
+ds-card,
+ds-stat,
+ds-spinner,
+ds-skeleton,
+ds-empty-state,
+ds-icon,
+ds-input,
+ds-checkbox,
+ds-search,
+ds-file-upload,
+ds-area-title,
+ds-social,
+ds-prose,
+ds-code,
+ds-toggle,
+ds-paginator,
+ds-breadcrumbs,
+ds-breadcrumb,
+ds-page-header,
+ds-tabs,
+ds-tab,
+ds-accordion,
+ds-accordion-item,
+ds-modal,
+ds-actions-menu {
+  display: contents;
+}

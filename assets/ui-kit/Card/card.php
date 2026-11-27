@@ -1,4 +1,8 @@
 <?php
+/**
+ * ds-card — web component with header / body / footer parts.
+ * Extra sections in client-side usage go in with data-slot="header|footer|media".
+ */
 
 function ui_card_classes(array $options = []): string {
   $class = $options['class'] ?? '';
@@ -49,5 +53,9 @@ function ui_card($content, $options = []) {
     $html .= '<div class="ds-card__footer">' . $footer . '</div>';
   }
   $html .= '</div>';
-  return $html;
+
+  return ui_component('ds-card', [
+    'title' => ($title && !$header) ? $title : null,
+    'padding' => $padding,
+  ], $html);
 }

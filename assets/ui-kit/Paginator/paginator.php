@@ -1,5 +1,9 @@
 <?php
-
+/**
+ * ds-paginator — web component. server markup is kept as printed (custom
+ * labels and the exact window);
+ * client-side usage passes page/total/url attributes.
+ */
 function ui_paginator($currentPage, $totalPages, $options = []) {
   if ($totalPages <= 1) return '';
 
@@ -54,5 +58,12 @@ function ui_paginator($currentPage, $totalPages, $options = []) {
   }
 
   $html .= '</div></nav>';
-  return $html;
+
+  return ui_component('ds-paginator', [
+    'page' => (int) $currentPage,
+    'total' => (int) $totalPages,
+    'url' => $urlPattern,
+    'max-buttons' => (int) $maxButtons,
+    'first-last' => $showFirstLast ? 'true' : 'false',
+  ], $html);
 }

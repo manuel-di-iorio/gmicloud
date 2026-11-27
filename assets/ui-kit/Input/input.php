@@ -1,4 +1,9 @@
 <?php
+/**
+ * ds-input / ds-checkbox / ds-search — form controls as web components.
+ * The real <input>/<select>/<textarea> is printed on the server so forms keep
+ * submitting (and working without JavaScript).
+ */
 
 function ui_input($name, $options = []) {
   $type = $options['type'] ?? 'text';
@@ -58,7 +63,19 @@ function ui_input($name, $options = []) {
   if ($hint) $html .= '<div class="ds-hint">' . htmlspecialchars($hint) . '</div>';
   if ($error) $html .= '<div class="ds-error">' . htmlspecialchars($error) . '</div>';
   $html .= '</div>';
-  return $html;
+
+  return ui_component('ds-input', [
+    'type' => $type,
+    'name' => $name,
+    'id' => $id,
+    'label' => $label ?: null,
+    'value' => (!$isCheckbox && $value !== '') ? (string) $value : null,
+    'placeholder' => $placeholder ?: null,
+    'required' => $required ? true : null,
+    'disabled' => $disabled ? true : null,
+    'hint' => $hint ?: null,
+    'error' => $error ?: null,
+  ], $html);
 }
 
 function ui_search_bar($value = '', array $options = []): string {
@@ -72,8 +89,14 @@ function ui_search_bar($value = '', array $options = []): string {
   $html .= '<span class="ds-search__icon"><i class="fas fa-search"></i></span>';
   $html .= '<input id="' . htmlspecialchars($id) . '" type="text" name="' . htmlspecialchars($name) . '" value="' . htmlspecialchars($value) . '" placeholder="' . htmlspecialchars($placeholder) . '" aria-label="' . htmlspecialchars($ariaLabel) . '" class="ds-search__input" data-ds-search-input>';
   if ($clear) {
-    $html .= '<button type="button" class="ds-search__clear" aria-label="Cancella ricerca" onclick="var i=document.getElementById(\'' . htmlspecialchars($id) . '\');if(i){i.value=\'\';i.focus();i.form&&i.form.submit();}"><i class="fas fa-times"></i></button>';
+    $html .= '<button type="button" class="ds-search__clear" aria-label="Cancella ricerca"><i class="fas fa-times"></i></button>';
   }
   $html .= '</div>';
-  return $html;
+
+  return ui_component('ds-search', [
+    'name' => $name,
+    'value' => (string) $value,
+    'placeholder' => $placeholder,
+    'aria-label' => $ariaLabel,
+  ], $html);
 }

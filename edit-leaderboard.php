@@ -41,6 +41,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $view = "edit-leaderboard";
 $pageName = __('edit_lb_page_title', ['game' => htmlspecialchars($game['name'])]);
+$breadcrumbs = [
+    ['label' => __('breadcrumb_home'), 'href' => 'home.php'],
+    ['label' => __('breadcrumb_games'), 'href' => 'games.php'],
+    ['label' => $game['name'], 'href' => 'game.php?id=' . $lb['game_id']],
+    ['label' => __('breadcrumb_leaderboards'), 'href' => 'leaderboards.php?game_id=' . $lb['game_id']],
+    ['label' => $lb['name']],
+    ['label' => __('edit_lb_title')],
+];
 $backUrl = "leaderboards.php?game_id=" . $lb['game_id'];
 require_once("includes/layout.php");
 ?>

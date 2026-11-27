@@ -47,6 +47,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <meta property="og:site_name" content="<?= $config["platformTitle"] ?>">
 
     <link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_version('assets/css/app.css') ?>">
+    <script type="module" src="/assets/ui-kit/components/index.js?v=<?= asset_version('assets/ui-kit/components/index.js') ?>"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <?php if (!$isIndexPage): ?>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>

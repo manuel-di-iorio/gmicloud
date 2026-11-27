@@ -67,7 +67,7 @@ switch ($activeTab) {
       foreach ($members as $m) {
         $isSelf = (int)$m['user_id'] === $userId;
         $html .= '<tr class="ds-table__row">
-          <td class="ds-table__cell">' . htmlspecialchars($m['username']) . ($isSelf ? ' <span class="text-content-muted">(tu)</span>' : '') . '</td>
+          <td class="ds-table__cell">' . htmlspecialchars($m['username']) . ($isSelf ? ' <span class="text-content-muted">(' . __('team_members_you') . ')</span>' : '') . '</td>
           <td class="ds-table__cell">';
 
         if ($m['role'] === 'admin') {

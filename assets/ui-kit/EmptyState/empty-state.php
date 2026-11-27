@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * ds-empty-state — web component for empty lists.
+ * The action button is passed with data-slot="action" in client-side usage.
+ */
 function ui_empty_state(string $title, array $options = []): string {
   $icon = $options['icon'] ?? null;
   $description = $options['description'] ?? null;
@@ -23,8 +26,21 @@ function ui_empty_state(string $title, array $options = []): string {
   $descriptionBlock = $descriptionHtml ? '<p class="ds-empty__desc">' . $descriptionHtml . '</p>' : '';
   $actionHtml = $action ? '<div class="flex justify-center">' . $action . '</div>' : '';
 
-  return '<div class="' . htmlspecialchars(trim('ds-empty' . ($spacious ? ' ds-empty--spacious' : '') . ' ' . $class), ENT_QUOTES, 'UTF-8') . '">'
+  $inner = '<div class="' . htmlspecialchars(trim('ds-empty' . ($spacious ? ' ds-empty--spacious' : '') . ' ' . $class), ENT_QUOTES, 'UTF-8') . '">'
     . $iconHtml
     . '<h4 class="ds-empty__title">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h4>'
     . $descriptionBlock . $actionHtml . '</div>';
+
+  $flat = [];
+  foreach ($descriptions as $line) {
+    if ($line !== null && $line !== '') $flat[] = (string) $line;
+  }
+
+  return ui_component('ds-empty-state', [
+    'title' => $title,
+    'description' => $flat ? implode("\n", $flat) : null,
+    'icon' => $icon,
+    'image' => $icon ? null : $image,
+    'spacious' => $spacious ? true : null,
+  ], $inner);
 }

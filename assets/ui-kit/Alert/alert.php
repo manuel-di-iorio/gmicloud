@@ -1,5 +1,7 @@
 <?php
-
+/**
+ * ds-alert — web component for inline messages.
+ */
 function ui_alert(string $message, string $variant = 'info', array $options = []): string {
   $title = $options['title'] ?? '';
   $icon = $options['icon'] ?? null;
@@ -11,8 +13,14 @@ function ui_alert(string $message, string $variant = 'info', array $options = []
   $iconClass = $icon ?? $defaultIcons[$variantKey];
   $titleHtml = $title ? '<div class="ds-alert__title">' . htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8') . '</div>' : '';
 
-  return '<div class="' . htmlspecialchars(trim('ds-alert ds-alert--' . $variantKey . ' ' . $class), ENT_QUOTES, 'UTF-8') . '" role="alert">' .
+  $inner = '<div class="' . htmlspecialchars(trim('ds-alert ds-alert--' . $variantKey . ' ' . $class), ENT_QUOTES, 'UTF-8') . '" role="alert">' .
     '<i class="' . htmlspecialchars((string) $iconClass, ENT_QUOTES, 'UTF-8') . ' ds-alert__icon" aria-hidden="true"></i>' .
     '<div>' . $titleHtml . '<div>' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</div></div>' .
   '</div>';
+
+  return ui_component('ds-alert', [
+    'variant' => $variantKey,
+    'title' => $title !== '' ? (string) $title : null,
+    'icon' => $icon,
+  ], $inner);
 }

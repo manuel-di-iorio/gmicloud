@@ -46,5 +46,11 @@ unset($row);
 
 $view = "leaderboards";
 $pageName = __('leaderboards_page_title', ['game' => htmlspecialchars($game['name'])]);
+$breadcrumbs = [
+    ['label' => __('breadcrumb_home'), 'href' => 'home.php'],
+    ['label' => __('breadcrumb_games'), 'href' => 'games.php'],
+    ['label' => $game['name'], 'href' => 'game.php?id=' . $game_id],
+    ['label' => __('breadcrumb_leaderboards')],
+];
 require_once("includes/layout.php");
 ?>

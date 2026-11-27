@@ -1,5 +1,8 @@
 <?php
-
+/**
+ * ds-file-upload — web component with drag & drop, file info and clear.
+ * The hidden file input stays in the light DOM so it is submitted with the form.
+ */
 function ui_file_upload($name, $options = []) {
   $label = $options['label'] ?? '';
   $accept = $options['accept'] ?? '.csv';
@@ -30,18 +33,36 @@ function ui_file_upload($name, $options = []) {
   if (count($metaParts) > 0) $html .= '<p class="ds-hint">' . implode(' · ', $metaParts) . '</p>';
   $html .= '</div>';
   $html .= '<input type="file" id="' . $idAttr . '-input" name="' . $nameAttr . '" accept="' . htmlspecialchars($accept) . '" class="hidden" style="display:none"' . $disabledAttr . '>';
-  $html .= '<div id="' . $idAttr . '-file-info" class="ds-panel ds-panel--muted hidden" style="display:none;align-items:center;gap:0.75rem;margin-top:0.5rem">';
+  $html .= '<div id="' . $idAttr . '-file-info" class="ds-panel ds-panel--muted ds-file__info hidden" style="display:none;align-items:center;gap:0.75rem;margin-top:0.5rem">';
   $html .= '<i class="fas fa-file" style="color:var(--ds-color-secondary);font-size:1.25rem"></i>';
-  $html .= '<div style="flex:1;min-width:0"><p id="' . $idAttr . '-file-name" style="font-weight:500"></p><p id="' . $idAttr . '-file-size" class="ds-hint"></p></div>';
-  $html .= '<button type="button" class="ds-muted" style="background:none;border:0;cursor:pointer" onclick="uiFileUploadClear(\'' . $idAttr . '\')"><i class="fas fa-times"></i></button>';
+  $html .= '<div style="flex:1;min-width:0"><p id="' . $idAttr . '-file-name" class="ds-file__name" style="font-weight:500"></p><p id="' . $idAttr . '-file-size" class="ds-file__size ds-hint"></p></div>';
+  $html .= '<button type="button" class="ds-muted ds-file__clear" style="background:none;border:0;cursor:pointer"><i class="fas fa-times"></i></button>';
   $html .= '</div>';
   if ($info) $html .= '<div class="ds-hint"><i class="fas fa-info-circle"></i> ' . htmlspecialchars($info) . '</div>';
   if ($hint) $html .= '<div class="ds-hint">' . htmlspecialchars($hint) . '</div>';
   if ($error) $html .= '<div class="ds-error">' . htmlspecialchars($error) . '</div>';
   $html .= '</div>';
-  return $html;
+
+  return ui_component('ds-file-upload', [
+    'name' => $name,
+    'id' => $id,
+    'label' => $label ?: null,
+    'accept' => $accept,
+    'placeholder' => $placeholder,
+    'formats' => $formats ?: null,
+    'max-size' => $maxSize ?: null,
+    'info' => $info ?: null,
+    'hint' => $hint ?: null,
+    'error' => $error ?: null,
+    'required' => $required ? true : null,
+    'disabled' => $disabled ? true : null,
+  ], $html);
 }
 
+/**
+ * Legacy drag & drop wiring for markup rendered before the component existed.
+ * Dropzones owned by a <ds-file-upload> are skipped: the component handles them.
+ */
 function ui_file_upload_js() {
   static $loaded = false;
   if ($loaded) return '';
@@ -49,6 +70,7 @@ function ui_file_upload_js() {
   return '<script>
 document.addEventListener("DOMContentLoaded", function() {
   document.querySelectorAll("[data-file-upload]").forEach(function(dropzone) {
+    if (dropzone.closest("ds-file-upload")) return;
     var id = dropzone.getAttribute("data-file-upload");
     var input = document.getElementById(id + "-input");
     if (!input) return;

@@ -68,6 +68,16 @@ if (isset($_POST["action"]) && $_POST["action"] === "export") {
 }
 
 $pageName = __('scores_export_page_title', ['game' => htmlspecialchars($game["name"])]);
+$breadcrumbs = [
+  ['label' => __('breadcrumb_home'), 'href' => 'home.php'],
+  ['label' => __('breadcrumb_games'), 'href' => 'games.php'],
+  ['label' => $game['name'], 'href' => 'game.php?id=' . $gameId],
+  ['label' => __('breadcrumb_leaderboards'), 'href' => 'leaderboards.php?game_id=' . $gameId],
+];
+if ($leaderboardId && !empty($lb)) {
+  $breadcrumbs[] = ['label' => $lb['name']];
+}
+$breadcrumbs[] = ['label' => __('breadcrumb_export_scores')];
 $backUrl = "game-scores.php?id=" . $gameId . ($leaderboardId ? "&leaderboard_id=" . $leaderboardId : "");
 $view = "game-scores-export";
 require_once("includes/layout.php");

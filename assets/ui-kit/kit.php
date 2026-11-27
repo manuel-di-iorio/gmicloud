@@ -1,4 +1,35 @@
 <?php
+/**
+ * GMI UI Kit — web component entry point.
+ *
+ * Every helper below renders a `<ds-*>` custom element defined in
+ * /assets/ui-kit/components/. The element wraps the same `.ds-*` markup the
+ * helper used to print, so pages look and behave the same without JavaScript
+ * and the tag itself is what a future React/other app will use.
+ */
+
+/**
+ * Renders a web component host.
+ *
+ * @param string $tag    Custom element name, e.g. 'ds-button'.
+ * @param array  $attrs  Attributes: false/null are skipped, true prints a bare attribute.
+ * @param string $inner  Server-rendered light DOM used as progressive enhancement.
+ */
+function ui_component(string $tag, array $attrs = [], string $inner = ''): string {
+    $out = '<' . $tag;
+    foreach ($attrs as $name => $value) {
+        if ($value === null || $value === false || $value === '') {
+            continue;
+        }
+        if ($value === true) {
+            $out .= ' ' . $name;
+            continue;
+        }
+        $out .= ' ' . $name . '="' . htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') . '"';
+    }
+    return $out . '>' . $inner . '</' . $tag . '>';
+}
+
 require_once __DIR__ . '/Button/button.php';
 require_once __DIR__ . '/Card/card.php';
 require_once __DIR__ . '/Alert/alert.php';

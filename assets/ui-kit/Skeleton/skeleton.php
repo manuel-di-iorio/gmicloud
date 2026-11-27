@@ -1,4 +1,9 @@
 <?php
+/**
+ * ds-skeleton — web component for placeholder blocks.
+ * The generated bars are printed on the server; the component rebuilds them
+ * only when it is used client-side.
+ */
 
 function ui_skeleton($type = 'text', $count = 1, $options = []) {
   $variants = [
@@ -14,5 +19,6 @@ function ui_skeleton($type = 'text', $count = 1, $options = []) {
   $html = '<div style="display:flex;flex-direction:column;gap:0.75rem;padding:0.5rem 0" class="' . htmlspecialchars($class) . '">';
   for ($i = 0; $i < $count; $i++) $html .= $variants[$type];
   $html .= '</div>';
-  return $html;
+
+  return ui_component('ds-skeleton', ['type' => $type, 'count' => (int) $count], $html);
 }
