@@ -64,7 +64,7 @@ $dsSnippet = static function (string $html): string {
     border-color: var(--ds-color-success);
   }
   .ui-kit-tok-tag { color: var(--ds-color-category-game-jam); font-weight: 600; }
-  .ui-kit-tok-attr { color: var(--ds-color-accent-warm); }
+  .ui-kit-tok-attr { color: var(--ui-kit-brand); }
   .ui-kit-tok-string { color: var(--ds-color-success); }
   .ui-kit-tok-punct { color: var(--ds-color-content-muted); }
 
@@ -83,10 +83,14 @@ $dsSnippet = static function (string $html): string {
     overflow: hidden;
     padding: clamp(1.5rem, 3vw, 2.75rem);
     border: 1px solid var(--ds-color-border);
-    border-top: 3px solid var(--ds-color-accent);
+    border-top: 3px solid var(--ui-kit-brand);
     background:
       radial-gradient(circle at 100% 0, rgba(222, 154, 70, 0.14), transparent 34%),
       var(--ds-color-surface);
+  }
+  .ui-kit-page {
+    --ui-kit-brand: #0389ed;
+    --ui-kit-brand-deep: #06183d;
   }
   .ui-kit-hero::before {
     content: "";
@@ -111,12 +115,12 @@ $dsSnippet = static function (string $html): string {
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--ds-color-accent-warm);
+    color: var(--ui-kit-brand);
   }
   .ui-kit-eyebrow__dot {
     width: 0.42rem;
     height: 0.42rem;
-    background: var(--ds-color-accent);
+    background: var(--ui-kit-brand);
   }
   .ui-kit-version {
     margin-left: 0.35rem;
@@ -134,7 +138,7 @@ $dsSnippet = static function (string $html): string {
     line-height: 1.02;
   }
   .ui-kit-hero__title span {
-    color: var(--ds-color-accent-warm);
+    color: var(--ui-kit-brand);
   }
   .ui-kit-hero__lead {
     max-width: 56ch;
@@ -148,21 +152,6 @@ $dsSnippet = static function (string $html): string {
     flex-wrap: wrap;
     gap: 0.6rem;
     margin-top: 1.5rem;
-  }
-  .ui-kit-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 1.5rem;
-  }
-  .ui-kit-badges span {
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--ds-color-border);
-    background: rgba(255, 255, 255, 0.65);
-    color: var(--ds-color-content-muted);
-    font-family: ui-monospace, Consolas, "Andale Mono", monospace;
-    font-size: 0.64rem;
-    letter-spacing: 0.03em;
   }
   .ui-kit-hero__visual {
     display: flex;
@@ -222,7 +211,7 @@ $dsSnippet = static function (string $html): string {
     color: #9ca3af;
     font-size: 0.65rem;
   }
-  .ui-kit-window__footer i { color: var(--ds-color-accent); }
+  .ui-kit-window__footer i { color: var(--ui-kit-brand); }
   .ui-kit-section {
     margin-top: 3.25rem;
   }
@@ -238,7 +227,7 @@ $dsSnippet = static function (string $html): string {
   .ui-kit-kicker {
     display: block;
     margin-bottom: 0.3rem;
-    color: var(--ds-color-accent-warm);
+    color: var(--ui-kit-brand);
     font-family: ui-monospace, Consolas, "Andale Mono", monospace;
     font-size: 0.64rem;
     letter-spacing: 0.1em;
@@ -280,7 +269,7 @@ $dsSnippet = static function (string $html): string {
   }
   .ui-kit-download__note i {
     margin-top: 0.2rem;
-    color: var(--ds-color-accent-warm);
+    color: var(--ui-kit-brand);
   }
   .ui-kit-files {
     border: 1px solid var(--ds-color-border);
@@ -303,7 +292,7 @@ $dsSnippet = static function (string $html): string {
     height: 2rem;
     flex: 0 0 2rem;
     background: var(--ds-color-surface-muted);
-    color: var(--ds-color-accent-warm);
+    color: var(--ui-kit-brand);
     font-size: 0.8rem;
   }
   .ui-kit-file code {
@@ -338,7 +327,7 @@ $dsSnippet = static function (string $html): string {
   .ui-kit-step__num {
     display: block;
     margin-bottom: 0.65rem;
-    color: var(--ds-color-accent-warm);
+    color: var(--ui-kit-brand);
     font-family: ui-monospace, Consolas, "Andale Mono", monospace;
     font-size: 0.68rem;
     letter-spacing: 0.08em;
@@ -431,9 +420,9 @@ $dsSnippet = static function (string $html): string {
   }
   .ui-kit-index a:hover,
   .ui-kit-index a:focus-visible {
-    border-color: var(--ds-color-accent);
+    border-color: var(--ui-kit-brand);
     background: rgba(222, 154, 70, 0.08);
-    color: var(--ds-color-accent-warm);
+    color: var(--ui-kit-brand);
   }
   .ui-kit-page > h2 {
     display: flex;
@@ -492,9 +481,6 @@ $dsSnippet = static function (string $html): string {
         </a>
         <a class="ds-btn ds-btn--secondary ds-btn--md" href="#how-to-use">How to use</a>
       </div>
-      <div class="ui-kit-badges" aria-label="Supported stacks">
-        <span>HTML</span><span>PHP</span><span>React</span><span>Vue</span><span>Svelte</span>
-      </div>
     </div>
     <div class="ui-kit-hero__visual" aria-hidden="true">
       <div class="ui-kit-window">
@@ -509,7 +495,6 @@ $dsSnippet = static function (string $html): string {
 <span class="ui-kit-code-tag">&lt;ds-alert</span> <span class="ui-kit-code-attr">variant</span><span class="ui-kit-code-punct">=</span><span class="ui-kit-code-string">"info"</span><span class="ui-kit-code-punct">&gt;</span>
   Your changes were saved.
 <span class="ui-kit-code-tag">&lt;/ds-alert&gt;</span></code></pre>
-        <div class="ui-kit-window__footer"><i class="fas fa-check-circle"></i> Plain CSS · Web components · No dependencies</div>
       </div>
     </div>
   </section>
