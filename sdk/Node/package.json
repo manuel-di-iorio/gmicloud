@@ -1,0 +1,25 @@
+{
+  "name": "gmi-cloud",
+  "version": "1.0.0",
+  "description": "GMI Cloud SDK for Node.js: leaderboards, Discord login and score sync",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node test/protocol.test.js"
+  },
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "keywords": [
+    "gmicloud",
+    "leaderboard",
+    "games",
+    "sdk"
+  ],
+  "license": "MIT"
+}

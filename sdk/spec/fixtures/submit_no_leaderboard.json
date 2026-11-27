@@ -1,0 +1,20 @@
+{
+  "kind": "score.submit",
+  "name": "submission without leaderboard id",
+  "secret": "test-secret",
+  "params": {
+    "game": 1,
+    "score": 900,
+    "player": "Player One",
+    "player_base64": "UGxheWVyIE9uZQ=="
+  },
+  "canonical": "game=1&score=900&player=UGxheWVyIE9uZQ==",
+  "hash": "114b4f5416ebfec5100f79ef874a8e253b3af397",
+  "body": "game=1&score=900&player=UGxheWVyIE9uZQ%3D%3D&hash=114b4f5416ebfec5100f79ef874a8e253b3af397",
+  "response": {
+    "status": 200,
+    "score": 900,
+    "scoreAction": "inserted",
+    "position": 1
+  }
+}

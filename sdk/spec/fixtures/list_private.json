@@ -1,0 +1,23 @@
+{
+  "kind": "score.list",
+  "name": "private leaderboard read",
+  "secret": "test-secret",
+  "params": {
+    "game": 1,
+    "leaderboard_id": 42,
+    "limit": 10
+  },
+  "canonical": "game=1&leaderboard_id=42",
+  "hash": "da2b50c191ddce85c1793d60ca3423b52db5205c",
+  "query": "game=1&leaderboard_id=42&limit=10&hash=da2b50c191ddce85c1793d60ca3423b52db5205c",
+  "response": {
+    "status": 200,
+    "scores": [
+      { "player_id": 130, "username": "Freank", "score": 2000, "created_at": "2020-05-03 08:58:12" }
+    ],
+    "limit": 10,
+    "page": 0,
+    "count": 1,
+    "pages": 1
+  }
+}

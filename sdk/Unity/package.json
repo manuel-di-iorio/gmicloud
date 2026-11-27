@@ -1,0 +1,23 @@
+{
+  "name": "cloud.gmi.sdk",
+  "version": "1.0.0",
+  "displayName": "GMI Cloud SDK",
+  "description": "Leaderboards, Discord player login, AES-encrypted session storage and score sync for GMI Cloud games.",
+  "unity": "2021.3",
+  "keywords": [
+    "leaderboard",
+    "scores",
+    "gmi",
+    "online"
+  ],
+  "author": {
+    "name": "GameMaker Italia"
+  },
+  "samples": [
+    {
+      "displayName": "Leaderboard",
+      "description": "Minimal IMGUI scene with send, list, login and logout buttons.",
+      "path": "Samples~/Leaderboard"
+    }
+  ]
+}

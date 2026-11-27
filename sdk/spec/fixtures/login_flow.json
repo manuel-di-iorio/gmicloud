@@ -1,0 +1,39 @@
+{
+  "kind": "login.flow",
+  "name": "browser login and token restore",
+  "session_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "poll_interval_seconds": 3,
+  "max_polls": 60,
+  "login_start": {
+    "status": 200,
+    "session_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "check_session_pending": {
+    "status": 200,
+    "logged": false
+  },
+  "check_session_logged": {
+    "status": 200,
+    "logged": true,
+    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.example",
+    "username": "PlayerName",
+    "user_id": 42
+  },
+  "check_token_valid": {
+    "status": 200,
+    "valid": true,
+    "approved": true,
+    "is_banned": false,
+    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.example",
+    "username": "PlayerName",
+    "user_id": 42
+  },
+  "check_token_invalid": {
+    "status": 200,
+    "valid": false
+  },
+  "logout": {
+    "status": 200,
+    "message": "Logged out"
+  }
+}

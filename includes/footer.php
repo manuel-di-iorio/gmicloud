@@ -10,7 +10,7 @@ $footerFlush = $footerMarginLeft !== '' ? ' ds-footer--full' : '';
     <div class="ds-footer__col">
       <a href="/"><img src="/assets/images/logo.png" style="margin-bottom:0.75rem;max-width:120px;height:auto" alt="Logo" width="451" height="109"></a>
       <p style="font-size:0.9em;line-height:1.6"><?= __("footer_about") ?></p>
-      <p style="font-size:0.9em;line-height:1.6">&copy; <?= date("Y") ?> GameMaker Italia. <?= __("footer_copyright") ?></p>
+      <p style="font-size:0.9em;line-height:1.6">&copy; <?= date("Y") ?> <?= __("footer_company") ?>. <?= __("footer_copyright") ?></p>
     </div>
     <div class="ds-footer__col">
       <h5><?= __("footer_links_title") ?></h5>

@@ -1,0 +1,23 @@
+{
+  "name": "gmi-cloud-browser",
+  "version": "1.0.0",
+  "description": "GMI Cloud SDK for browsers: leaderboards, Discord login and score sync",
+  "main": "src/gmi-cloud.js",
+  "browser": "src/gmi-cloud.js",
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node test/protocol.test.js"
+  },
+  "keywords": [
+    "gmicloud",
+    "leaderboard",
+    "games",
+    "browser",
+    "sdk"
+  ],
+  "license": "MIT"
+}

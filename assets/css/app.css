@@ -6916,6 +6916,69 @@ ds-actions-menu {
   border: 1px solid var(--ds-color-border);
 }
 
+.engine-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ds-color-border);
+}
+
+.engine-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-content);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.engine-switch__btn:hover,
+.engine-switch__btn:focus-visible {
+  border-color: var(--ds-color-secondary);
+}
+
+.engine-switch__btn.is-active {
+  background: var(--ds-color-secondary);
+  border-color: var(--ds-color-secondary);
+  color: #fff;
+}
+
+.engine-panel[hidden] {
+  display: none;
+}
+
+.engine-code .tok-keyword {
+  color: #ff79c6;
+  font-weight: 600;
+}
+
+.engine-code .tok-string {
+  color: #50fa7b;
+}
+
+.engine-code .tok-comment {
+  color: #6272a4;
+}
+
+.engine-code .tok-number {
+  color: #bd93f9;
+}
+
+.engine-code .tok-function {
+  color: #8be9fd;
+}
+
+.engine-code .tok-type {
+  color: #f1fa8c;
+}
+
 /* Internal authenticated pages */
 .internal-page {
   padding: 1.75rem 0 2.5rem;

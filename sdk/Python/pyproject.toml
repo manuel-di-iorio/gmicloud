@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gmi-cloud"
+version = "1.0.0"
+description = "GMI Cloud SDK for Python: leaderboards, Discord login and score sync"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "GMI Cloud" }]
+keywords = ["gmicloud", "leaderboard", "games", "sdk"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+]
+
+[tool.setuptools.packages.find]
+include = ["gmi_cloud*"]

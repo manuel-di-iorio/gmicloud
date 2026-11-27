@@ -1,0 +1,19 @@
+; Engine configuration file.
+; Open this folder with a compatible Godot version (4.2 or newer).
+
+config_version=5
+
+[application]
+
+config/name="GMI Cloud Godot sample"
+run/main_scene="res://sample/main.tscn"
+config/features=PackedStringArray("4.2")
+
+[autoload]
+
+GmiCloud="*res://addons/gmi_cloud/gmi_cloud.gd"
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=640

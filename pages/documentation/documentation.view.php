@@ -28,6 +28,10 @@
   </div>
 
   <?php
+  // SDK engine selector: `?engine=` wins, then localStorage (client-side).
+  $sdkEngines = ['gamemaker', 'godot', 'unity', 'unreal', 'python', 'javascript', 'node', 'rust', 'go', 'csharp', 'cpp', 'java'];
+  $sdkEngine = (isset($_GET['engine']) && in_array($_GET['engine'], $sdkEngines, true)) ? $_GET['engine'] : 'gamemaker';
+
   // SECURITY TAB CONTENT
   ob_start();
   ?>
@@ -105,6 +109,31 @@
   // RESOURCES TAB CONTENT
   ob_start();
   ?>
+  <div class="engine-switch" role="tablist" aria-label="<?= __('docs_sdk_engine_label') ?>">
+    <?php
+    // Only GameMaker is visible until each remaining SDK tab is tested.
+    foreach ([
+      'gamemaker' => 'GameMaker',
+      // 'godot' => 'Godot',
+      // 'unity' => 'Unity',
+      // 'unreal' => 'Unreal Engine',
+      // 'python' => 'Python',
+      // 'javascript' => 'JavaScript',
+      // 'node' => 'Node.js',
+      // 'rust' => 'Rust',
+      // 'go' => 'Go',
+      // 'csharp' => 'C# / .NET',
+      // 'cpp' => 'C++',
+      // 'java' => 'Java',
+    ] as $engineId => $engineLabel): ?>
+      <button type="button" class="engine-switch__btn<?= $sdkEngine === $engineId ? ' is-active' : '' ?>" data-engine-btn="<?= $engineId ?>" aria-pressed="<?= $sdkEngine === $engineId ? 'true' : 'false' ?>">
+        <span><?= $engineLabel ?></span>
+      </button>
+    <?php endforeach; ?>
+  </div>
+
+  <div class="engine-panel" data-engine-panel="gamemaker"<?= $sdkEngine !== 'gamemaker' ? ' hidden' : '' ?>>
+  
   <div class="download-card mb-6">
     <div class="download-icon">
       <i class="fas fa-file-download"></i>
@@ -213,6 +242,299 @@
       </div>
     </div>
   </div>
+  </div>
+
+  <div class="engine-panel" data-engine-panel="godot"<?= $sdkEngine !== 'godot' ? ' hidden' : '' ?>>
+    <div class="download-card mb-6">
+      <div class="download-icon">
+        <i class="fas fa-cube"></i>
+      </div>
+      <h3 class="m-0 text-lg font-bold text-[var(--ds-color-content)]"><?= __('docs_sdk_godot_title') ?></h3>
+      <p class="documentation-text !m-0 !text-[0.9em]"><?= __('docs_sdk_godot_desc') ?></p>
+      <?= ui_button(__('docs_sdk_download_godot'), 'primary', 'md', ['icon' => 'fa fa-download', 'href' => '/sdk/Godot/dist/gmi-cloud-godot-1.0.0.zip', 'attrs' => ['download' => ''], 'class' => '']) ?>
+    </div>
+
+    <div class="resources-grid">
+      <div class="api-endpoint-left">
+        <h6 class="documentation-example-title"><?= __('docs_sdk_godot_install_title') ?></h6>
+        <p class="documentation-text"><?= __('docs_sdk_godot_install_steps') ?></p>
+        
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">project.godot</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="gdscript">[autoload]
+
+GmiCloud="*res://addons/gmi_cloud/gmi_cloud.gd"</pre>
+            </div>
+          </div>
+        <p class="documentation-text mt-4"><?= __('docs_sdk_godot_token_note') ?></p>
+        <p class="documentation-text"><?= __('docs_sdk_godot_offline_note') ?></p>
+      </div>
+
+      <div class="api-endpoint-right">
+        <h6 class="documentation-example-title"><?= __('docs_sdk_quickstart_title') ?></h6>
+        
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">Autoload</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="gdscript">func _ready() -> void:
+    GmiCloud.gmi_init(123, "YOUR_GAME_SECRET")
+    # Use "localhost" as third argument for local development</pre>
+            </div>
+          </div>
+        
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">GmiCloud.gmi_scores_send()</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="gdscript">var result := await GmiCloud.gmi_scores_send({
+    "leaderboard_id": 30,
+    "player": "Harry",
+    "score": 5000,
+})
+if result.ok:
+    print(result.data.position)</pre>
+            </div>
+          </div>
+
+        <h6 class="documentation-example-title mt-6"><?= __('docs_sdk_methods_title') ?></h6>
+        
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">GmiCloud.gmi_login()</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="gdscript">var session := await GmiCloud.gmi_login()
+if session.ok:
+    print(session.data.username)</pre>
+            </div>
+          </div>
+        
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">GmiCloud.gmi_scores_get_list()</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="gdscript">var result := await GmiCloud.gmi_scores_get_list({
+    "leaderboard_id": 30,
+    "limit": 10,
+})</pre>
+            </div>
+          </div>
+        
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">GmiCloud.gmi_sync_flush()</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="gdscript">var result := await GmiCloud.gmi_sync_flush()
+print(result.data.get("results", []))</pre>
+            </div>
+          </div>
+        
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">GmiCloud.player_logged_in</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="gdscript">if GmiCloud.player_logged_in:
+    print(GmiCloud.player_username)</pre>
+            </div>
+          </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="engine-panel" data-engine-panel="unity"<?= $sdkEngine !== 'unity' ? ' hidden' : '' ?>>
+    <div class="download-card mb-6">
+      <div class="download-icon">
+        <i class="fas fa-cube"></i>
+      </div>
+      <h3 class="m-0 text-lg font-bold text-[var(--ds-color-content)]"><?= __('docs_sdk_unity_title') ?></h3>
+      <p class="documentation-text !m-0 !text-[0.9em]"><?= __('docs_sdk_unity_desc') ?></p>
+      <?= ui_button(__('docs_sdk_download_unity'), 'primary', 'md', ['icon' => 'fa fa-download', 'href' => '/sdk/Unity/dist/gmi-cloud-unity-1.0.0.zip', 'attrs' => ['download' => ''], 'class' => '']) ?>
+    </div>
+
+    <div class="resources-grid">
+      <div class="api-endpoint-left">
+        <h6 class="documentation-example-title"><?= __('docs_sdk_install_title') ?></h6>
+        <p class="documentation-text"><?= __('docs_sdk_unity_install_steps') ?></p>
+        <p class="documentation-text mt-4"><?= __('docs_sdk_unity_token_note') ?></p>
+      </div>
+
+      <div class="api-endpoint-right">
+        <h6 class="documentation-example-title"><?= __('docs_sdk_quickstart_title') ?></h6>
+        <div class="terminal-mockup">
+          <div class="terminal-header"><span class="terminal-title">MonoBehaviour</span></div>
+          <div class="terminal-body code-block-wrapper">
+            <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice"><i class="far fa-copy"></i></button>
+            <pre class="code-block engine-code" data-lang="csharp">var client = gameObject.AddComponent&lt;GmiCloudClient&gt;();
+client.Initialize(123, "YOUR_GAME_SECRET");</pre>
+          </div>
+        </div>
+
+        <div class="terminal-mockup mt-3">
+          <div class="terminal-header"><span class="terminal-title">GmiCloudClient.SendScore()</span></div>
+          <div class="terminal-body code-block-wrapper">
+            <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice"><i class="far fa-copy"></i></button>
+            <pre class="code-block engine-code" data-lang="csharp">client.SendScore(new GmiScoreOptions {
+    LeaderboardId = 30,
+    Player = "Harry",
+    Score = 5000,
+}, response =&gt; {
+    if (response.Ok) Debug.Log(response.Data["position"]);
+});</pre>
+          </div>
+        </div>
+
+        <h6 class="documentation-example-title mt-6"><?= __('docs_sdk_methods_title') ?></h6>
+        <div class="terminal-mockup">
+          <div class="terminal-header"><span class="terminal-title">GmiCloudClient.GetScores()</span></div>
+          <div class="terminal-body code-block-wrapper">
+            <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice"><i class="far fa-copy"></i></button>
+            <pre class="code-block engine-code" data-lang="csharp">client.GetScores(new GmiListOptions {
+    LeaderboardId = 30,
+    Limit = 10,
+}, response =&gt; { /* response.Data["scores"] */ });</pre>
+          </div>
+        </div>
+
+        <div class="terminal-mockup mt-3">
+          <div class="terminal-header"><span class="terminal-title">GmiCloudClient.Login()</span></div>
+          <div class="terminal-body code-block-wrapper">
+            <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice"><i class="far fa-copy"></i></button>
+            <pre class="code-block engine-code" data-lang="csharp">client.Login(response =&gt; {
+    if (response.Ok) Debug.Log(client.Username);
+});</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="engine-panel" data-engine-panel="unreal"<?= $sdkEngine !== 'unreal' ? ' hidden' : '' ?>>
+    <div class="download-card mb-6">
+      <div class="download-icon">
+        <i class="fas fa-cube"></i>
+      </div>
+      <h3 class="m-0 text-lg font-bold text-[var(--ds-color-content)]"><?= __('docs_sdk_unreal_title') ?></h3>
+      <p class="documentation-text !m-0 !text-[0.9em]"><?= __('docs_sdk_unreal_desc') ?></p>
+      <?= ui_button(__('docs_sdk_download_unreal'), 'primary', 'md', ['icon' => 'fa fa-download', 'href' => '/sdk/Unreal/dist/gmi-cloud-unreal-1.0.0.zip', 'attrs' => ['download' => ''], 'class' => '']) ?>
+    </div>
+
+    <div class="resources-grid">
+      <div class="api-endpoint-left">
+        <h6 class="documentation-example-title"><?= __('docs_sdk_install_title') ?></h6>
+        <p class="documentation-text"><?= __('docs_sdk_unreal_install_steps') ?></p>
+        <p class="documentation-text mt-3"><?= __('docs_sdk_unreal_code_note') ?></p>
+        <p class="documentation-text mt-4"><?= __('docs_sdk_unreal_token_note') ?></p>
+      </div>
+
+      <div class="api-endpoint-right">
+        <h6 class="documentation-example-title"><?= __('docs_sdk_quickstart_title') ?></h6>
+        <div class="terminal-mockup">
+          <div class="terminal-header"><span class="terminal-title">GameMode BeginPlay</span></div>
+          <div class="terminal-body code-block-wrapper">
+            <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice"><i class="far fa-copy"></i></button>
+            <pre class="code-block engine-code" data-lang="cpp">UGMICloudSubsystem* Cloud = GetGameInstance()-&gt;GetSubsystem&lt;UGMICloudSubsystem&gt;();
+Cloud-&gt;ConfigureWithCredentials(123, TEXT("YOUR_GAME_SECRET"), TEXT("localhost"));</pre>
+          </div>
+        </div>
+
+        <div class="terminal-mockup mt-3">
+          <div class="terminal-header"><span class="terminal-title">SendScore()</span></div>
+          <div class="terminal-body code-block-wrapper">
+            <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice"><i class="far fa-copy"></i></button>
+            <pre class="code-block engine-code" data-lang="cpp">UFUNCTION()
+void AMyGameMode::OnScoreResponse(const FGMICloudResponse&amp; Response);
+
+FGMICloudResponseDelegate OnScore;
+OnScore.BindDynamic(this, &amp;AMyGameMode::OnScoreResponse);
+Cloud-&gt;SendScore(30, 5000.0f, TEXT("Harry"), TEXT(""), TEXT("higher"), OnScore);</pre>
+          </div>
+        </div>
+
+        <h6 class="documentation-example-title mt-6"><?= __('docs_sdk_methods_title') ?></h6>
+        <div class="terminal-mockup">
+          <div class="terminal-header"><span class="terminal-title">GetScores() / Login()</span></div>
+          <div class="terminal-body code-block-wrapper">
+            <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice"><i class="far fa-copy"></i></button>
+            <pre class="code-block engine-code" data-lang="cpp">FGMICloudResponseDelegate OnScores;
+OnScores.BindDynamic(this, &amp;AMyGameMode::OnScoresResponse);
+Cloud-&gt;GetScores(30, 10, 0, TEXT(""), OnScores);
+
+FGMICloudResponseDelegate OnLogin;
+OnLogin.BindDynamic(this, &amp;AMyGameMode::OnLoginResponse);
+Cloud-&gt;Login(OnLogin);</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <?php
+  $languageSdks = require __DIR__ . '/sdk-languages.php';
+  foreach ($languageSdks as $languageId => $languageSdk): ?>
+    <div class="engine-panel" data-engine-panel="<?= $languageId ?>"<?= $sdkEngine !== $languageId ? ' hidden' : '' ?>>
+      <div class="download-card mb-6">
+        <div class="download-icon">
+          <i class="fas fa-code"></i>
+        </div>
+        <h3 class="m-0 text-lg font-bold text-[var(--ds-color-content)]"><?= htmlspecialchars($languageSdk['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+        <p class="documentation-text !m-0 !text-[0.9em]"><?= htmlspecialchars($languageSdk['desc'], ENT_QUOTES, 'UTF-8') ?></p>
+        <?= ui_button(__('docs_sdk_download_lang'), 'primary', 'md', ['icon' => 'fa fa-download', 'href' => $languageSdk['zip'], 'attrs' => ['download' => ''], 'class' => '']) ?>
+      </div>
+
+      <div class="resources-grid">
+        <div class="api-endpoint-left">
+          <h6 class="documentation-example-title"><?= __('docs_sdk_install_title') ?></h6>
+          <p class="documentation-text"><?= htmlspecialchars($languageSdk['install'], ENT_QUOTES, 'UTF-8') ?></p>
+          <p class="documentation-text mt-4"><?= htmlspecialchars($languageSdk['token_note'] ?? __('docs_sdk_lang_token_note'), ENT_QUOTES, 'UTF-8') ?></p>
+          <p class="documentation-text"><?= __('docs_sdk_lang_offline_note') ?></p>
+        </div>
+
+        <div class="api-endpoint-right">
+          <h6 class="documentation-example-title"><?= __('docs_sdk_quickstart_title') ?></h6>
+          <?php foreach ($languageSdk['snippets'] as $snippetIndex => $snippet): ?>
+            <div class="terminal-mockup<?= $snippetIndex > 0 ? ' mt-3' : '' ?>">
+              <div class="terminal-header"><span class="terminal-title"><?= htmlspecialchars($snippet['title'], ENT_QUOTES, 'UTF-8') ?></span></div>
+              <div class="terminal-body code-block-wrapper">
+                <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice"><i class="far fa-copy"></i></button>
+                <pre class="code-block engine-code" data-lang="<?= $snippet['lang'] ?>"><?= htmlspecialchars($snippet['code'], ENT_QUOTES, 'UTF-8') ?></pre>
+              </div>
+            </div>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </div>
+  <?php endforeach; ?>
+
   <?php
   $resourcesContent = ob_get_clean();
 
@@ -370,6 +692,26 @@
             // <?= __('docs_comment_position') ?>
           </div>
 
+          
+          <h6 class="documentation-example-title">cURL</h6>
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">Shell</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="bash">curl -X POST "<?= $config["host"] ?>/api/v1/scores/add.php" \
+  --data-urlencode "game=123" \
+  --data-urlencode "leaderboard_id=30" \
+  --data-urlencode "score=5000" \
+  --data-urlencode "player=$(printf 'Harry' | base64)" \
+  --data-urlencode "hash=HASH"</pre>
+            </div>
+          </div>
+
+          <div data-engine-example="gamemaker"<?= $sdkEngine !== 'gamemaker' ? ' hidden' : '' ?>>
           <h6 class="documentation-example-title"><?= __('docs_example_gms') ?></h6>
           <div class="terminal-mockup">
             <div class="terminal-header">
@@ -381,6 +723,28 @@
               </button>
               <div class="code-block jsHigh">var points = 100; // <?= __('docs_code_points') ?><br/>var player = "Harry"; // <?= __('docs_code_player') ?><br/>var data = "game=ID&amp;leaderboard_id=ID_LEADERBOARD&amp;score=" + string(points) + "&amp;player=" + base64_encode(player);<br/>var secret = "SECRET_DEL_GIOCO"; // <?= __('docs_code_secret') ?><br/>var hash = "&amp;hash=" + sha1_string_utf8(data + secret);<br/>http_post_string("<?= $baseApiPath ?>/scores/add.php", data + hash);</div>
             </div>
+          </div>
+          </div>
+
+          <div data-engine-example="godot"<?= $sdkEngine !== 'godot' ? ' hidden' : '' ?>>
+          <h6 class="documentation-example-title mt-4"><?= __('docs_example_godot') ?></h6>
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">GDScript</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="gdscript">var result := await GmiCloud.gmi_scores_send({
+    "leaderboard_id": 30,
+    "player": "Harry",
+    "score": 5000,
+})
+if result.ok:
+    print(result.data.position)</pre>
+            </div>
+          </div>
           </div>
         </div>
       </div>
@@ -579,6 +943,25 @@
             // <?= __('docs_note_list_pagination') ?>
           </div>
 
+          
+          <h6 class="documentation-example-title">cURL</h6>
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">Shell</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="bash">curl -G "<?= $config["host"] ?>/api/v1/scores/list.php" \
+  --data-urlencode "game=123" \
+  --data-urlencode "leaderboard_id=30" \
+  --data-urlencode "limit=10" \
+  --data-urlencode "hash=HASH"</pre>
+            </div>
+          </div>
+
+          <div data-engine-example="gamemaker"<?= $sdkEngine !== 'gamemaker' ? ' hidden' : '' ?>>
           <h6 class="documentation-example-title"><?= __('docs_example_gms2') ?></h6>
           <div class="terminal-mockup">
             <div class="terminal-header">
@@ -602,6 +985,27 @@
               </button>
               <div class="code-block jsHigh">// <?= __('docs_code_async_comment') ?><br/>if (async_load[? "id"] == getScores &amp;&amp; async_load[? "status"] == 0) {<br/>&nbsp;&nbsp;var result = json_decode(async_load[? "result"]);<br/>&nbsp;&nbsp;scores = result[? "scores"];<br/>}</div>
             </div>
+          </div>
+          </div>
+
+          <div data-engine-example="godot"<?= $sdkEngine !== 'godot' ? ' hidden' : '' ?>>
+          <h6 class="documentation-example-title mt-4"><?= __('docs_example_godot') ?></h6>
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">GDScript</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="gdscript">var result := await GmiCloud.gmi_scores_get_list({
+    "leaderboard_id": 30,
+    "limit": 10,
+})
+for row in result.data.get("scores", []):
+    print(row.username, ": ", row.score)</pre>
+            </div>
+          </div>
           </div>
         </div>
       </div>
@@ -683,6 +1087,23 @@
             // <?= __('docs_sync_response_comment') ?>
           </div>
 
+          
+          <h6 class="documentation-example-title">cURL</h6>
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">Shell</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="bash">curl -X POST "<?= $config["host"] ?>/api/v1/sync.php" \
+  -H "Content-Type: application/json" \
+  -d '{"operations":[{"op_id":"op_1","type":"score.submit","payload":{"game":123,"leaderboard_id":30,"score":5000,"player":"SGFycnk=","hash":"HASH"}}]}'</pre>
+            </div>
+          </div>
+
+          <div data-engine-example="gamemaker"<?= $sdkEngine !== 'gamemaker' ? ' hidden' : '' ?>>
           <h6 class="documentation-example-title"><?= __('docs_example_gms') ?></h6>
           <div class="terminal-mockup">
             <div class="terminal-header">
@@ -694,6 +1115,23 @@
               </button>
               <div class="code-block jsHigh">// <?= __('docs_sync_sdk_example_comment') ?><br/>var _body = {<br/>&nbsp;&nbsp;operations: [{<br/>&nbsp;&nbsp;&nbsp;&nbsp;op_id: "a1b2c3d4-...",<br/>&nbsp;&nbsp;&nbsp;&nbsp;type: "score.submit",<br/>&nbsp;&nbsp;&nbsp;&nbsp;payload: {<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;game: GAME_ID,<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score: 5000,<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;player: base64_encode("Harry"),<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hash: "..."<br/>&nbsp;&nbsp;&nbsp;&nbsp;}<br/>&nbsp;&nbsp;}]<br/>};<br/>http_request("<?= $baseApiPath ?>/sync.php", "POST", json_stringify(_body));</div>
             </div>
+          </div>
+          </div>
+
+          <div data-engine-example="godot"<?= $sdkEngine !== 'godot' ? ' hidden' : '' ?>>
+          <h6 class="documentation-example-title mt-4"><?= __('docs_example_godot') ?></h6>
+          <div class="terminal-mockup">
+            <div class="terminal-header">
+              <span class="terminal-title">GDScript</span>
+            </div>
+            <div class="terminal-body code-block-wrapper">
+              <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+                <i class="far fa-copy"></i>
+              </button>
+              <pre class="code-block engine-code" data-lang="gdscript">var result := await GmiCloud.gmi_sync_flush()
+print(result.data.get("results", []))</pre>
+            </div>
+          </div>
           </div>
         </div>
       </div>
@@ -1035,6 +1473,134 @@
 <script src="https://www.w3schools.com/lib/w3codecolor.js"></script>
 <script>
   w3CodeColor();
+
+  // Engine selector: keeps ?engine= and localStorage in sync.
+  (function initEngineSwitch() {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-engine-btn]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-engine-panel]'));
+    var examples = Array.prototype.slice.call(document.querySelectorAll('[data-engine-example]'));
+    // Uncommenting a tab above automatically makes it selectable.
+    var supported = buttons.map(function (btn) {
+      return btn.getAttribute('data-engine-btn');
+    });
+
+    function normalize(value) {
+      return supported.indexOf(value) !== -1 ? value : 'gamemaker';
+    }
+
+    function setEngine(engine) {
+      engine = normalize(engine);
+      buttons.forEach(function (btn) {
+        var active = btn.getAttribute('data-engine-btn') === engine;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      panels.forEach(function (panel) {
+        panel.hidden = panel.getAttribute('data-engine-panel') !== engine;
+      });
+      examples.forEach(function (block) {
+        block.hidden = block.getAttribute('data-engine-example') !== engine;
+      });
+      try { localStorage.setItem('gmi_docs_engine', engine); } catch (error) {}
+      if (window.history && window.history.replaceState) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('engine', engine);
+        window.history.replaceState(null, '', url.toString());
+      }
+    }
+
+    var initial = '';
+    try { initial = new URLSearchParams(window.location.search).get('engine') || localStorage.getItem('gmi_docs_engine') || ''; } catch (error) {}
+    setEngine(initial || <?= json_encode($sdkEngine) ?>);
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setEngine(btn.getAttribute('data-engine-btn'));
+      });
+    });
+
+    // Lightweight highlighter for GDScript / GML / C# / C++ snippets.
+    var KEYWORDS = {
+      gdscript: 'func var const signal class extends class_name if elif else for while return await match break continue pass in is as and or not true false null self static enum preload load onready export tool super',
+      gml: 'function var globalvar if else for while do repeat switch case break continue return exit with self other true false undefined noone global',
+      csharp: 'using namespace class struct public private protected static void int float double bool string var new return if else for foreach while switch case break continue true false null async await override virtual',
+      cpp: 'class struct public private protected virtual void int float double bool char const static return if else for while switch case break continue true false nullptr auto namespace template typename',
+      python: 'from import def class return if elif else for while in is not and or pass try except with as None True False lambda yield async await print',
+      javascript: 'const let var function return if else for while switch case break continue true false null undefined new class async await require module exports',
+      go: 'package import func var const type struct interface return if else for range switch case break continue true false nil go defer map chan select',
+      rust: 'use fn let mut pub struct enum impl trait return if else for while loop match break continue true false None Some Ok Err self Self crate mod as where',
+      java: 'import package class interface extends implements public private protected static final void int long double float boolean String new return if else for while switch case break continue true false null this super try catch finally throws throw enum abstract',
+    };
+    var TYPES = {
+      gdscript: 'int float bool String Vector2 Vector3 Dictionary Array Node Node2D Control Timer HTTPRequest FileAccess JSON OS Marshalls Crypto',
+      csharp: 'UnityWebRequest ScriptableObject MonoBehaviour GameObject GmiCloudClient GmiResponse',
+      cpp: 'FString TArray TMap FHttpModule UGameInstanceSubsystem Client Response ScoreOptions ListOptions',
+      python: 'GmiCloud Response dict str int float bool',
+      javascript: 'GmiCloud Promise Buffer',
+      go: 'Client Response Config ScoreOptions ListOptions SyncOperation',
+      rust: 'Client Response ScoreOptions ListOptions LoginOptions',
+      java: 'GmiCloud Response ScoreOptions ListOptions Map List GmiError',
+    };
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlight(code, lang) {
+      var keywords = (KEYWORDS[lang] || '').split(' ');
+      var types = (TYPES[lang] || '').split(' ');
+      var out = '';
+      var index = 0;
+      while (index < code.length) {
+        var character = code[index];
+        var hashComment = lang === 'gdscript' || lang === 'python';
+        if ((hashComment && character === '#') || (!hashComment && code.startsWith('//', index))) {
+          var commentEnd = code.indexOf('\n', index);
+          if (commentEnd === -1) commentEnd = code.length;
+          out += '<span class="tok-comment">' + escapeHtml(code.slice(index, commentEnd)) + '</span>';
+          index = commentEnd;
+          continue;
+        }
+        if (character === '"' || character === "'") {
+          var cursor = index + 1;
+          while (cursor < code.length) {
+            if (code[cursor] === '\\') { cursor += 2; continue; }
+            if (code[cursor] === character) { cursor += 1; break; }
+            if (code[cursor] === '\n') break;
+            cursor += 1;
+          }
+          out += '<span class="tok-string">' + escapeHtml(code.slice(index, cursor)) + '</span>';
+          index = cursor;
+          continue;
+        }
+        if (/[0-9]/.test(character)) {
+          var numberEnd = index;
+          while (numberEnd < code.length && /[0-9a-fA-Fx._]/.test(code[numberEnd])) numberEnd += 1;
+          out += '<span class="tok-number">' + escapeHtml(code.slice(index, numberEnd)) + '</span>';
+          index = numberEnd;
+          continue;
+        }
+        if (/[A-Za-z_]/.test(character)) {
+          var wordEnd = index;
+          while (wordEnd < code.length && /[A-Za-z0-9_]/.test(code[wordEnd])) wordEnd += 1;
+          var word = code.slice(index, wordEnd);
+          if (keywords.indexOf(word) !== -1) out += '<span class="tok-keyword">' + word + '</span>';
+          else if (types.indexOf(word) !== -1) out += '<span class="tok-type">' + word + '</span>';
+          else if (/^\s*\(/.test(code.slice(wordEnd))) out += '<span class="tok-function">' + word + '</span>';
+          else out += escapeHtml(word);
+          index = wordEnd;
+          continue;
+        }
+        out += escapeHtml(character);
+        index += 1;
+      }
+      return out;
+    }
+
+    document.querySelectorAll('pre.engine-code').forEach(function (block) {
+      var language = block.getAttribute('data-lang') || 'gdscript';
+      block.innerHTML = highlight(block.textContent, language);
+    });
+  })();
 
 
   // Copy URL Helper

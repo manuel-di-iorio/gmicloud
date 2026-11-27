@@ -18,13 +18,21 @@ function gmi_scores_send(opts = {}) {
 		player = global.GMI_PLAYER_USERNAME;
 	}
 
-	var data = "game=" + string(global.GMI_GAME_CLIENT_ID);
-	data += "&leaderboard_id=" + string(leaderboard_id);
-	if (!is_undefined(tags)) data += "&tags=" + string(tags);
-	data += "&score=" + string(points) + "&player=" + base64_encode(is_undefined(player) ? "" : player);
+	// The hash is computed on the raw Base64 value, but the form body must carry it
+	// URL-encoded: a "+" in Base64 would otherwise be decoded as a space and the
+	// server would rebuild a different hash.
+	var player_b64 = base64_encode(is_undefined(player) ? "" : player);
+	var signed = "game=" + string(global.GMI_GAME_CLIENT_ID);
+	signed += "&leaderboard_id=" + string(leaderboard_id);
+	if (!is_undefined(tags)) signed += "&tags=" + string(tags);
+	signed += "&score=" + string(points) + "&player=" + player_b64;
 
-	var hash = sha1_string_utf8(data + global.GMI_GAME_CLIENT_SECRET);
-	var totalData = data + "&hash=" + hash;
+	var hash = sha1_string_utf8(signed + global.GMI_GAME_CLIENT_SECRET);
+	var player_encoded = string_replace_all(player_b64, "+", "%2B");
+	player_encoded = string_replace_all(player_encoded, "/", "%2F");
+	player_encoded = string_replace_all(player_encoded, "=", "%3D");
+	var totalData = string_replace(signed, "&player=" + player_b64, "&player=" + player_encoded);
+	totalData += "&hash=" + hash;
 
 	if (!is_undefined(insert_mode)) totalData += "&insertMode=" + insert_mode;
 	if (!is_undefined(scoreData)) totalData += "&data=" + scoreData;

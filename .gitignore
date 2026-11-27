@@ -12,3 +12,28 @@ node_modules/
 
 # Discord avatars cached at login
 assets/images/avatars/
+
+# Godot import cache (sample project)
+sdk/Godot/.godot/
+
+# Python
+__pycache__/
+*.pyc
+
+# Node
+sdk/Node/node_modules/
+
+# Rust
+sdk/Rust/target/
+
+# .NET test build output
+sdk/Unity/Tests~/bin/
+sdk/Unity/Tests~/obj/
+sdk/CSharp/**/bin/
+sdk/CSharp/**/obj/
+
+# C++ CMake
+sdk/Cpp/build/
+
+# Java / Maven
+sdk/Java/target/

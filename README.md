@@ -14,7 +14,7 @@ A server-side platform for managing game leaderboards, scores, and player data. 
 | Frontend JS | Vanilla JS, Chart.js, Tippy.js, Popper.js |
 | i18n | Custom JSON-based system with `__()` helper (EN, IT, ES, FR, DE) |
 | API | REST (JSON), rate-limited, hash-verified score submission (SHA-1 + secret) |
-| SDK | GameMaker Studio 2 package (GML) |
+| SDKs | GameMaker (GML), Godot (GDScript), Unity (C#), Unreal Engine (C++), Python, JavaScript (browser), Node.js, Go, Rust, C#/.NET, C++, Java; protocol shared by all |
 | Hosting | Altervista / XAMPP, Cloudflare-compatible |
 
 ## File Structure
@@ -29,7 +29,7 @@ A server-side platform for managing game leaderboards, scores, and player data. 
 ├── models/              Database entity classes with schema definitions
 ├── pages/               View templates organized per page
 ├── api/                 REST API endpoints (v1 + internal)
-├── sdk/                 GameMaker Studio 2 integration package
+├── sdk/                 SDK packages (GameMaker, Godot, Unity, Unreal, Python, JavaScript, Node.js, Go, Rust, C#, C++, Java) and shared protocol
 ├── locales/             Translation files (JSON)
 ├── migrations/          Database migration scripts
 ├── player-auth/         Player-side OAuth flow
@@ -101,9 +101,13 @@ Endpoints live under `/api/`. The public v1 API handles:
 
 Internal admin endpoints under `/api/internal/` require server-side authentication.
 
-## GameMaker SDK
+## Official SDKs
 
-The `/sdk/` directory contains a GameMaker Studio 2 package (`sdk.yymps`) with GML scripts:
+All SDKs implement the same contract, documented in [`sdk/PROTOCOL.md`](sdk/PROTOCOL.md): signing rules, Base64/URL encoding, player login, offline queue and error codes. Shared test vectors live in `sdk/spec/fixtures/` and are checked with `npm run test:sdk`.
+
+### GameMaker Studio 2
+
+The GameMaker package (`sdk/GameMaker/sdk.yymps`) contains GML scripts:
 
 - `gmi_init` -- Initialize SDK with game credentials
 - `gmi_scores_send` -- Submit a score
@@ -113,6 +117,42 @@ The `/sdk/` directory contains a GameMaker Studio 2 package (`sdk.yymps`) with G
 - `gmi_draw_debug` -- Debug overlay for development
 
 Import the `.yymps` file into your GameMaker project via Marketplace > Local Package.
+
+### Godot
+
+The GDScript addon lives in `sdk/Godot/addons/gmi_cloud/` and is distributed as `sdk/Godot/dist/gmi-cloud-godot-1.0.0.zip`. Copy the addon into your project, enable it (or register `GmiCloud` as an autoload) and call `GmiCloud.gmi_init()`. See `sdk/Godot/README.md` and the sample project in `sdk/Godot/sample/`.
+
+### Unity
+
+The UPM package lives in `sdk/Unity/` and is distributed as `sdk/Unity/dist/gmi-cloud-unity-1.0.0.zip`. Install it from Package Manager with **Add package from disk** (`sdk/Unity/package.json`), create a `GmiCloudConfig` asset and add `GmiCloudClient` to a GameObject. Player sessions are stored in an AES-encrypted JSON file in `Application.persistentDataPath`. See `sdk/Unity/README.md`.
+
+### Unreal Engine
+
+The C++ plugin lives in `sdk/Unreal/GMICloud/` and is distributed as `sdk/Unreal/dist/gmi-cloud-unreal-1.0.0.zip`. Copy `GMICloud` into your project's `Plugins/` folder, enable the plugin and configure `UGMICloudSubsystem` from C++. See `sdk/Unreal/README.md` and the C++ sample in `sdk/Unreal/Samples/`.
+
+### JavaScript (browser)
+
+The browser SDK lives in `sdk/JavaScript/` and is distributed as `sdk/JavaScript/dist/gmi-cloud-javascript-1.0.0.zip`. Include `gmi-cloud.js` with a `<script>` tag and use the global `GmiCloud` class; it uses `fetch`, Web Crypto SHA-1 and optional `localStorage`/`sessionStorage` sessions without dependencies. See `sdk/JavaScript/README.md`.
+
+### Language SDKs
+
+All packages implement the same signing rules, login flow and sync contract:
+
+| Language | Source | Download |
+| --- | --- | --- |
+| Python 3.9+ | `sdk/Python/` | `sdk/Python/dist/gmi-cloud-python-1.0.0.zip` |
+| JavaScript (browser) | `sdk/JavaScript/` | `sdk/JavaScript/dist/gmi-cloud-javascript-1.0.0.zip` |
+| Node.js 26.13.1+ | `sdk/Node/` | `sdk/Node/dist/gmi-cloud-node-1.0.0.zip` |
+| Go 1.21+ | `sdk/Go/` | `sdk/Go/dist/gmi-cloud-go-1.0.0.zip` |
+| Rust 1.70+ | `sdk/Rust/` | `sdk/Rust/dist/gmi-cloud-rust-1.0.0.zip` |
+| C# / .NET 8 | `sdk/CSharp/` | `sdk/CSharp/dist/gmi-cloud-csharp-1.0.0.zip` |
+| C++17 | `sdk/Cpp/` | `sdk/Cpp/dist/gmi-cloud-cpp-1.0.0.zip` |
+| Java 25 LTS+ | `sdk/Java/` | `sdk/Java/dist/gmi-cloud-java-1.0.0.zip` |
+
+JavaScript uses browser `fetch` and Web Crypto with no dependencies; Python and Node.js use only their standard library, Go uses the standard library,
+Rust keeps the signing layer dependency-free (the optional client uses `ureq`),
+C# uses `HttpClient` and `System.Text.Json`, and C++ ships a libcurl client with
+vendored nlohmann/json. See each `README.md` for install and API details.
 
 ## Database
 

@@ -1,0 +1,17 @@
+[package]
+name = "gmi-cloud"
+version = "1.0.0"
+edition = "2021"
+description = "GMI Cloud SDK for Rust: leaderboards, Discord login and score sync"
+license = "MIT"
+repository = "https://github.com/gmicloud/sdk-rust"
+keywords = ["gmicloud", "leaderboard", "games", "sdk"]
+categories = ["api-bindings", "game-development"]
+
+[dependencies]
+ureq = { version = "2.12", features = ["json"], optional = true }
+serde_json = { version = "1.0", optional = true }
+
+[features]
+default = ["http"]
+http = ["dep:ureq", "dep:serde_json"]

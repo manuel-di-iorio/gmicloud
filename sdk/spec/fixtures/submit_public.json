@@ -1,0 +1,22 @@
+{
+  "kind": "score.submit",
+  "name": "public score submission",
+  "secret": "test-secret",
+  "params": {
+    "game": 1,
+    "leaderboard_id": 42,
+    "tags": "weekly",
+    "score": 1337,
+    "player": "~~~",
+    "player_base64": "fn5+"
+  },
+  "canonical": "game=1&leaderboard_id=42&tags=weekly&score=1337&player=fn5+",
+  "hash": "14c813033498f4ec178c57e5cefb5feb6b69935a",
+  "body": "game=1&leaderboard_id=42&tags=weekly&score=1337&player=fn5%2B&hash=14c813033498f4ec178c57e5cefb5feb6b69935a",
+  "response": {
+    "status": 200,
+    "score": 1337,
+    "scoreAction": "inserted",
+    "position": 3
+  }
+}

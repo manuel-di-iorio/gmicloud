@@ -6,6 +6,7 @@
   "scripts": {
     "build:css": "node scripts/build-css.mjs",
     "dev": "node scripts/build-css.mjs --watch",
+    "test:sdk": "node scripts/sdk-conformance.mjs",
     "prepare": "node scripts/install-hooks.mjs"
   },
   "devDependencies": {

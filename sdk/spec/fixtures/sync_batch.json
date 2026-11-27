@@ -1,0 +1,39 @@
+{
+  "kind": "sync.batch",
+  "name": "two queued score submissions",
+  "secret": "test-secret",
+  "operations": [
+    {
+      "op_id": "op_2024_0001",
+      "type": "score.submit",
+      "payload": {
+        "game": 1,
+        "leaderboard_id": 42,
+        "score": 1337,
+        "player": "fn5+",
+        "hash": "114618ce57e015fe58591bfcd33514d3b8180c7f"
+      },
+      "canonical": "game=1&leaderboard_id=42&score=1337&player=fn5+"
+    },
+    {
+      "op_id": "op_2024_0002",
+      "type": "score.submit",
+      "payload": {
+        "game": 1,
+        "leaderboard_id": 42,
+        "score": 2500,
+        "player": "THVpZ2k=",
+        "hash": "34cae56556995db8662cb5fc7d6b2e214af678e3"
+      },
+      "canonical": "game=1&leaderboard_id=42&score=2500&player=THVpZ2k="
+    }
+  ],
+  "max_operations": 20,
+  "response": {
+    "status": 200,
+    "results": [
+      { "op_id": "op_2024_0001", "status": "applied", "score": 1337, "scoreAction": "updated", "position": 2 },
+      { "op_id": "op_2024_0002", "status": "duplicate", "score": 2500, "scoreAction": "inserted", "position": 1 }
+    ]
+  }
+}
