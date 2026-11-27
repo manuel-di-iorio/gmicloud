@@ -46,8 +46,12 @@ $discordUser = json_decode($response, true);
 $discordUserId = $discordUser["id"];
 
 // Upsert user
-User::upsert($discordUserId, $discordUser["username"], $discordUser["avatar"]);
+User::upsert($discordUserId, $discordUser["username"], $discordUser["avatar"] ?? null);
 $user = User::getByDiscordUserId($discordUserId)->fetch_assoc();
+
+// Cache the avatar locally and keep its url in the session
+cache_discord_avatar($discordUserId, $discordUser["avatar"] ?? null);
+$_SESSION["user_avatar_url"] = user_avatar_url($user);
 
 // Link session to user
 if (!empty($sessionToken) && strlen($sessionToken) === 64) {

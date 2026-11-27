@@ -8,6 +8,7 @@ class User {
     'columns'    => [
       'id'              => ['type' => 'int',    'auto' => true],
       'auth_discord_id' => ['type' => 'string', 'nullable' => true, 'unique' => true],
+      'auth_discord_avatar' => ['type' => 'string', 'nullable' => true],
       'username'        => ['type' => 'string'],
       'approved'        => ['type' => 'bool',   'default' => false],
       'admin'             => ['type' => 'bool',   'default' => false],
@@ -30,10 +31,10 @@ class User {
   public static function upsert(string $discordUserId, $username, $avatar) {
     global $dbTableUsers;
 
-    $sql = "INSERT INTO $dbTableUsers (auth_discord_id, username) VALUES (?, ?)
-    ON DUPLICATE KEY UPDATE username = ?";
+    $sql = "INSERT INTO $dbTableUsers (auth_discord_id, username, auth_discord_avatar) VALUES (?, ?, ?)
+    ON DUPLICATE KEY UPDATE username = ?, auth_discord_avatar = ?";
 
-    exec_query($sql, [ "sss", $discordUserId, $username, $username ]);
+    exec_query($sql, [ "sssss", $discordUserId, $username, $avatar, $username, $avatar ]);
   }
 
   /**
@@ -143,7 +144,7 @@ class User {
    */
   public static function getByDiscordUserId(string $discordUserId) {
     global $dbTableUsers;
-    $sql = "SELECT id, auth_discord_id, username FROM $dbTableUsers WHERE auth_discord_id = ?";
+    $sql = "SELECT id, auth_discord_id, auth_discord_avatar, username FROM $dbTableUsers WHERE auth_discord_id = ?";
     return exec_query($sql, [ "s", $discordUserId ]);
   }
 

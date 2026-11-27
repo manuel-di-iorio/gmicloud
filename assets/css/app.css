@@ -4249,6 +4249,7 @@ img.ds-card__media {
 }
 
 .ds-avatar {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4264,6 +4265,16 @@ img.ds-card__media {
 
 .ds-team-select {
   margin: 0.5rem;
+}
+
+/* Discord avatar layered over the fallback icon */
+.ds-avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
 }
 
 .ds-footer {
@@ -4540,6 +4551,7 @@ img.ds-card__media {
 }
 
 .ds-landing-header__avatar {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;

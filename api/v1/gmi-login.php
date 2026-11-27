@@ -46,8 +46,12 @@ if (isset($discordUser["avatar"])) {
 }
 
 // Store the user in the database
-User::upsert($discordUserId, $discordUser["username"], $discordUser["avatar"]);
+User::upsert($discordUserId, $discordUser["username"], $discordUser["avatar"] ?? null);
 $user = User::getByDiscordUserId($discordUserId)->fetch_assoc();
+
+// Cache the avatar locally and keep its url in the session
+cache_discord_avatar($discordUserId, $discordUser["avatar"] ?? null);
+$_SESSION["user_avatar_url"] = user_avatar_url($user);
 
 // Regenerate session ID to prevent session fixation
 session_regenerate_id(true);

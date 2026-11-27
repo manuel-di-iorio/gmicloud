@@ -9,3 +9,6 @@ lib/config.backup.php
 
 # NodeJS
 node_modules/
+
+# Discord avatars cached at login
+assets/images/avatars/

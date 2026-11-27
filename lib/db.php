@@ -6,6 +6,7 @@ require_once("getLang.php");
 require_once("apiReplyError.php");
 require_once("tables.php");
 require_once(__DIR__ . "/../models/User.php");
+require_once(__DIR__ . "/avatar.php");
 
 // Enable the MYSQL Error strict reporting
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
@@ -29,6 +30,12 @@ if (!isset($apiMode) && !isset($user) && isset($_COOKIE["user"])) {
         if (is_null($user)) {
             header("Location: /logout.php");
             exit;
+        }
+
+        // Avatar of the current user, kept in sync with the session
+        $user["avatar_url"] = user_avatar_url($user);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION["user_avatar_url"] = $user["avatar_url"];
         }
 
         // Approval check

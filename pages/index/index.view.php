@@ -16,7 +16,7 @@
           <?php if (isset($user)) { ?>
             <div class="ds-landing-header__user">
               <a href="./home.php" class="ds-landing-header__user-link">
-                <span class="ds-landing-header__avatar"><i class="fab fa-discord"></i></span>
+                <span class="ds-landing-header__avatar"><?= render_user_avatar($user) ?></span>
                 <span class="ds-landing-header__user-name"><?= htmlspecialchars($user["username"]) ?></span>
               </a>
               <a href="logout.php" class="ds-landing-header__logout"><?= __('nav_logout') ?></a>
@@ -47,7 +47,7 @@
           <?php if (isset($user)) { ?>
             <div class="ds-landing-header__user">
               <a href="./home.php" class="ds-landing-header__user-link" onclick="closeLandingMenu()">
-                <span class="ds-landing-header__avatar"><i class="fab fa-discord"></i></span>
+                <span class="ds-landing-header__avatar"><?= render_user_avatar($user) ?></span>
                 <span class="ds-landing-header__user-name"><?= htmlspecialchars($user["username"]) ?></span>
               </a>
               <a href="logout.php" class="ds-landing-header__logout" onclick="closeLandingMenu()"><?= __('nav_logout') ?></a>

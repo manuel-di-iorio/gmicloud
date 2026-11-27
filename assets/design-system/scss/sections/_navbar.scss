@@ -136,6 +136,7 @@
   background: rgba(220, 38, 38, 0.06);
 }
 .ds-avatar {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -150,4 +151,13 @@
 }
 .ds-team-select {
   margin: 0.5rem;
+}
+/* Discord avatar layered over the fallback icon */
+.ds-avatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
 }
