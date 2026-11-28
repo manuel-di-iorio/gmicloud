@@ -201,10 +201,10 @@
       <div class="ds-how__grid">
       <?php
       $howSteps = [
-        ['img' => '/assets/images/how-it-works/step-1.png', 'title' => __('index_step1_title'), 'desc' => __('index_step1_desc')],
-        ['img' => '/assets/images/how-it-works/step-2.png', 'title' => __('index_step2_title'), 'desc' => __('index_step2_desc')],
-        ['img' => '/assets/images/how-it-works/step-3.png', 'title' => __('index_step3_title'), 'desc' => __('index_step3_desc')],
-        ['img' => '/assets/images/how-it-works/step-4.png', 'title' => __('index_step4_title'), 'desc' => __('index_step4_desc')],
+        ['img' => '/assets/images/how-it-works/step-1.webp', 'title' => __('index_step1_title'), 'desc' => __('index_step1_desc')],
+        ['img' => '/assets/images/how-it-works/step-2.webp', 'title' => __('index_step2_title'), 'desc' => __('index_step2_desc')],
+        ['img' => '/assets/images/how-it-works/step-3.webp', 'title' => __('index_step3_title'), 'desc' => __('index_step3_desc')],
+        ['img' => '/assets/images/how-it-works/step-4.webp', 'title' => __('index_step4_title'), 'desc' => __('index_step4_desc')],
       ];
       foreach ($howSteps as $index => $step) { ?>
         <div class="ds-how__step">
