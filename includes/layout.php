@@ -5,6 +5,9 @@ $consentAnalytics = consent_has_analytics();
 $consentDecided = consent_has_decided();
 $pageURI = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
 $isIndexPage = basename($pageURI) === 'index.php' || $pageURI === '/';
+// Chart.js is only needed by the pages that actually render charts. Keeping it
+// out of the other pages avoids a third-party request on every navigation.
+$needsChart = $needsChart ?? in_array($view ?? '', ['home', 'admin', 'game'], true);
 $gameNameShowBackIcon = strpos($pageURI, "/game-scores.php") === 0 || strpos($pageURI, "/game-scores-export.php") === 0 || strpos($pageURI, "/game-scores-import.php") === 0 || strpos($pageURI, "/game-bans.php") === 0 ||
   strpos($pageURI, "/game.php") === 0 || strpos($pageURI, "/leaderboards.php") === 0 ||
   strpos($pageURI, "/add-team.php") === 0 || strpos($pageURI, "/team-move-game.php") === 0 ||
@@ -47,9 +50,9 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <meta property="og:site_name" content="<?= $config["platformTitle"] ?>">
 
     <link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_version('assets/css/app.css') ?>">
-    <script type="module" src="/assets/ui-kit/components/index.js?v=<?= asset_version('assets/ui-kit/components/index.js') ?>"></script>
+    <script defer src="/assets/ui-kit/dist/ui-kit.min.js?v=<?= asset_version('assets/ui-kit/dist/ui-kit.min.js') ?>"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <?php if (!$isIndexPage): ?>
+    <?php if ($needsChart): ?>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <?php endif; ?>
   </head>

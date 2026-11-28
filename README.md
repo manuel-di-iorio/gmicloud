@@ -11,7 +11,7 @@ A server-side platform for managing game leaderboards, scores, and player data. 
 | Auth | Discord OAuth2 (developers), separate player auth flow |
 | Session | AES-128-CBC encrypted cookies with HMAC-SHA256 signing |
 | Frontend CSS | Compiled `assets/css/app.css` (Tailwind 3.4 + Sass design system, light only) |
-| Frontend JS | Vanilla JS, Chart.js, Tippy.js, Popper.js |
+| Frontend JS | Vanilla JS + bundled UI kit (esbuild), Chart.js, Tippy.js, Popper.js |
 | i18n | Custom JSON-based system with `__()` helper (EN, IT, ES, FR, DE) |
 | API | REST (JSON), rate-limited, hash-verified score submission (SHA-1 + secret) |
 | SDKs | GameMaker (GML), Godot (GDScript), Unity (C#), Unreal Engine (C++), Python, JavaScript (browser), Node.js, Go, Rust, C#/.NET, C++, Java; protocol shared by all |
@@ -24,6 +24,7 @@ A server-side platform for managing game leaderboards, scores, and player data. 
 ├── assets/              Static files (compiled CSS, JS, images, UI Kit)
 ├── assets/design-system/  Design system sources (Tailwind entry + SCSS tokens/atoms/sections)
 ├── scripts/build-css.mjs  CSS build (Tailwind → Sass → assets/css/app.css, committed)
+├── scripts/build-js.mjs   UI-kit JS build (esbuild → assets/ui-kit/dist/ui-kit.min.js, committed)
 ├── includes/            Master layout and reusable template partials
 ├── lib/                 Core server libraries (DB, auth, CSRF, i18n, etc.)
 ├── models/              Database entity classes with schema definitions
@@ -175,15 +176,17 @@ The UI follows the GMI Frontend portal design system (light only, square corners
 - **PHP API unchanged**: `ui_button()`, `ui_alert()`, etc. keep their signatures; only the emitted HTML/CSS changed
 - **Preview**: open `/ui-kit.php` in the browser to see every atom rendered
 
-Rebuild the CSS after touching the design system (requires Node 20+):
+Rebuild the CSS and the UI-kit JS bundle after touching the design system (requires Node 20+):
 
 ```bash
 npm ci
+npm run build       # CSS + JS bundles
 npm run build:css   # writes assets/css/app.css (committed: the deploy is git-ftp)
-npm run watch:css   # rebuild on change (dev)
+npm run build:js    # writes assets/ui-kit/dist/ui-kit.min.js (committed)
+npm run dev         # rebuild both on change
 ```
 
-CI verifies reproducibility (`npm ci && npm run build:css` must not dirty `assets/css/app.css`).
+CI verifies reproducibility (`npm ci && npm run build` must not dirty `assets/css/app.css` or `assets/ui-kit/dist/ui-kit.min.js`).
 
 ## Development
 

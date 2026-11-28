@@ -1,8 +1,9 @@
 /**
  * GMI UI Kit — web components entry point.
  *
- * Loaded once from includes/layout.php as a module:
- *   <script type="module" src="/assets/ui-kit/components/index.js"></script>
+ * Bundled by scripts/build-js.mjs into /assets/ui-kit/dist/ui-kit.min.js,
+ * which is what includes/layout.php loads (one request, long-cached):
+ *   <script defer src="/assets/ui-kit/dist/ui-kit.min.js?v=…"></script>
  *
  * Every component is a framework-agnostic custom element in the light DOM, so
  * the same tag works in PHP templates today and in a future React/Vue app:

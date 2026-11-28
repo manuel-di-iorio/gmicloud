@@ -5,13 +5,16 @@
   "description": "GMI Cloud - design system build",
   "scripts": {
     "build:css": "node scripts/build-css.mjs",
-    "dev": "node scripts/build-css.mjs --watch",
+    "build:js": "node scripts/build-js.mjs",
+    "build": "npm run build:css && npm run build:js",
+    "dev": "node scripts/dev.mjs",
     "test:sdk": "node scripts/sdk-conformance.mjs",
     "prepare": "node scripts/install-hooks.mjs"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.10",
     "autoprefixer": "^10.4.19",
+    "esbuild": "^0.21.5",
     "postcss": "^8.4.40",
     "sass": "^1.77.8",
     "tailwindcss": "^3.4.10",
