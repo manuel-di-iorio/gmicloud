@@ -209,7 +209,7 @@
       foreach ($howSteps as $index => $step) { ?>
         <div class="ds-how__step">
           <span class="ds-how__badge" aria-hidden="true"><?= $index + 1 ?></span>
-          <!-- <img class="ds-how__img" src="<?= htmlspecialchars($step['img'], ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy" decoding="async"> -->
+          <img class="ds-how__img" src="<?= htmlspecialchars($step['img'], ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy" decoding="async">
           <h3><?= htmlspecialchars($step['title']) ?></h3>
           <p><?= htmlspecialchars($step['desc']) ?></p>
         </div>
