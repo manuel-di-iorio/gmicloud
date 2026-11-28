@@ -23,7 +23,7 @@ const hook = `#!/bin/sh
 set -e
 npm run build:css
 npm run build:js
-git add assets/css/app.css assets/ui-kit/dist/ui-kit.min.js
+git add assets/css/app.css assets/js/dist assets/ui-kit/dist
 exit 0
 `;
 

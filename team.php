@@ -82,4 +82,6 @@ $breadcrumbs = [
 ];
 $view = "team";
 $backUrl = "teams.php";
+// The members/games tabs are loaded via AJAX and may contain filter forms.
+$needsTableFilters = true;
 require_once("includes/layout.php");

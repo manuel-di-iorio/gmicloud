@@ -91,4 +91,7 @@ $breadcrumbs = [
   ],
 ];
 $view = "game";
+// The players/leaderboards tabs are loaded via AJAX and contain filter forms,
+// so the script must be present even when the first tab is config/analytics.
+$needsTableFilters = true;
 require_once("includes/layout.php");

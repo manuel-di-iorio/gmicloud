@@ -24,7 +24,7 @@ A server-side platform for managing game leaderboards, scores, and player data. 
 ├── assets/              Static files (compiled CSS, JS, images, UI Kit)
 ├── assets/design-system/  Design system sources (Tailwind entry + SCSS tokens/atoms/sections)
 ├── scripts/build-css.mjs  CSS build (Tailwind → Sass → assets/css/app.css, committed)
-├── scripts/build-js.mjs   UI-kit JS build (esbuild → assets/ui-kit/dist/ui-kit.min.js, committed)
+├── scripts/build-js.mjs   JS build (esbuild → assets/js/dist/*.min.js + assets/ui-kit/dist/*.min.js, committed)
 ├── includes/            Master layout and reusable template partials
 ├── lib/                 Core server libraries (DB, auth, CSRF, i18n, etc.)
 ├── models/              Database entity classes with schema definitions
@@ -180,13 +180,13 @@ Rebuild the CSS and the UI-kit JS bundle after touching the design system (requi
 
 ```bash
 npm ci
-npm run build       # CSS + JS bundles
+npm run build       # minified CSS + JS bundles
 npm run build:css   # writes assets/css/app.css (committed: the deploy is git-ftp)
-npm run build:js    # writes assets/ui-kit/dist/ui-kit.min.js (committed)
+npm run build:js    # writes assets/js/dist/*.min.js and assets/ui-kit/dist/*.min.js
 npm run dev         # rebuild both on change
 ```
 
-CI verifies reproducibility (`npm ci && npm run build` must not dirty `assets/css/app.css` or `assets/ui-kit/dist/ui-kit.min.js`).
+CI verifies reproducibility (`npm ci && npm run build` must not dirty the committed assets).
 
 ## Development
 

@@ -33,4 +33,3 @@
   </div>
 </div>
 <?php } ?>
-<script src="/assets/js/consent.js?v=<?= asset_version('assets/js/consent.js') ?>"></script>

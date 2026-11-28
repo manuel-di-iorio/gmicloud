@@ -174,5 +174,6 @@ if (isset($_GET['ajax'])) {
 }
 
 $view = "admin";
+$needsTableFilters = true;
 $pageName = "Administration";
 require_once("includes/layout.php");

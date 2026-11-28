@@ -347,4 +347,4 @@ window.HERO_GAME_CONFIG = <?= json_encode([
   ],
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
-<script src="/assets/js/hero-game.js?v=<?= asset_version('assets/js/hero-game.js') ?>"></script>
+<script src="/assets/js/dist/hero-game.min.js?v=<?= asset_version('assets/js/dist/hero-game.min.js') ?>"></script>

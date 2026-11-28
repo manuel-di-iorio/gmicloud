@@ -49,6 +49,9 @@ function render_table_filters(array $fields, array $options = []) {
     $exclude = array_merge($filterNames, ['page'], array_keys($ajaxParams));
 
     if ($isAjax) {
+        // The layout uses this flag to load table-filters.js only on pages
+        // that actually render an AJAX filter form.
+        $GLOBALS['ds_table_filters_used'] = true;
         render_table_filter_skeleton();
     }
 

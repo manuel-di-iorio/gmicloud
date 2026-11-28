@@ -88,8 +88,12 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
 
       <?php
         require_once(__DIR__ . "/../includes/table-filters.php");
-        render_table_filter_skeleton();
         require_once(__DIR__ . "/../pages/$view/$view.view.php");
+        // Pages that render a table filter form (or set the flag explicitly,
+        // like admin.php) get the skeleton template and the AJAX script below.
+        if (!empty($GLOBALS['ds_table_filters_used']) || !empty($needsTableFilters)) {
+            render_table_filter_skeleton();
+        }
       ?>
     </main>
 
@@ -105,14 +109,16 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
   <?php endif; ?>
 
   <script>window.dsConfirmLabel = <?= json_encode(__("admin_confirm_confirm")) ?>;</script>
-  <script src="/assets/js/main.js?v=<?= asset_version('assets/js/main.js') ?>"></script>
-  <script src="/assets/js/table-filters.js?v=<?= asset_version('assets/js/table-filters.js') ?>"></script>
+  <script src="/assets/js/dist/main.min.js?v=<?= asset_version('assets/js/dist/main.min.js') ?>"></script>
+  <?php if (!empty($GLOBALS['ds_table_filters_used']) || !empty($needsTableFilters)): ?>
+  <script src="/assets/js/dist/table-filters.min.js?v=<?= asset_version('assets/js/dist/table-filters.min.js') ?>"></script>
+  <?php endif; ?>
   <?php if (!$isIndexPage): ?>
-  <script src="/assets/ui-kit/Toast/toast.js?v=<?= asset_version('assets/ui-kit/Toast/toast.js') ?>"></script>
+  <script src="/assets/ui-kit/dist/toast.min.js?v=<?= asset_version('assets/ui-kit/dist/toast.min.js') ?>"></script>
   <script>
     if (window.tippy) tippy('[data-tippy-content]', { delay: [300, 200] });
   </script>
   <?= ui_tutorial_render() ?>
-  <script src="/assets/ui-kit/Tutorial/tutorial.js?v=<?= asset_version('assets/ui-kit/Tutorial/tutorial.js') ?>"></script>
+  <script src="/assets/ui-kit/dist/tutorial.min.js?v=<?= asset_version('assets/ui-kit/dist/tutorial.min.js') ?>"></script>
   <?php endif; ?>
 </html>
