@@ -158,7 +158,7 @@
   "index_faq3_q": "Kann ich meine Bestenlisten vor Hackern schützen?",
   "index_faq3_a": "Ja, wir bieten Moderationswerkzeuge, darunter Spieler-Bans, Löschung verdächtiger Punktzahlen und serverseitige Validierung, um Missbrauch zu verhindern.",
   "index_faq4_q": "Welche Sprachen/Engines werden unterstützt?",
-  "index_faq4_a": "Die APIs basieren auf einfachen HTTP-Aufrufen, daher unterstützen sie jede Engine oder Sprache, die Webanfragen stellen kann. Die Dokumentation behandelt GameMaker, Godot, Unity, Unreal Engine, JavaScript, Node.js, Python, Go, Rust, C#, C++ und Java.",
+  "index_faq4_a": "Die APIs basieren auf einfachen HTTP-Aufrufen, daher unterstützen sie jede Engine oder Sprache, die Webanfragen stellen kann. Die Dokumentation behandelt GameMaker.",
   "index_cta_title1": "Bereit, deine Spiele",
   "index_cta_title2": "auf das nächste Level zu bringen?",
   "index_cta_desc": "Tritt der Entwickler-Community bei und biete deinen Spielern ein unvergessliches Wettbewerbserlebnis.",

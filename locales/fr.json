@@ -135,7 +135,7 @@
   "index_faq3_q": "Puis-je protéger mes classements des pirates ?",
   "index_faq3_a": "Oui, nous offrons des outils de modération incluant le bannissement de joueurs, la suppression de scores suspects et la validation côté serveur pour prévenir les abus.",
   "index_faq4_q": "Quels langages/moteurs sont pris en charge ?",
-  "index_faq4_a": "Les API sont basées sur de simples appels HTTP, donc elles prennent en charge tout moteur ou langage pouvant effectuer des requêtes web. La documentation couvre GameMaker, Godot, Unity, Unreal Engine, JavaScript, Node.js, Python, Go, Rust, C#, C++ et Java.",
+  "index_faq4_a": "Les API sont basées sur de simples appels HTTP, donc elles prennent en charge tout moteur ou langage pouvant effectuer des requêtes web. La documentation couvre GameMaker.",
   "index_cta_title1": "Prêt à propulser vos jeux",
   "index_cta_title2": "au niveau supérieur ?",
   "index_cta_desc": "Rejoignez la communauté de développeurs et offrez à vos joueurs une expérience compétitive inoubliable.",

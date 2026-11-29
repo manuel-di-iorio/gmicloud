@@ -135,7 +135,7 @@
   "index_faq3_q": "¿Puedo proteger mis clasificaciones de los hackers?",
   "index_faq3_a": "Sí, ofrecemos herramientas de moderación que incluyen expulsión de jugadores, eliminación de puntuaciones sospechosas y validación del lado del servidor para prevenir abusos.",
   "index_faq4_q": "¿Qué lenguajes/motores son compatibles?",
-  "index_faq4_a": "Las APIs se basan en llamadas HTTP simples, por lo que son compatibles con cualquier motor o lenguaje que pueda hacer solicitudes web. La documentación cubre GameMaker, Godot, Unity, Unreal Engine, JavaScript, Node.js, Python, Go, Rust, C#, C++ y Java.",
+  "index_faq4_a": "Las APIs se basan en llamadas HTTP simples, por lo que son compatibles con cualquier motor o lenguaje que pueda hacer solicitudes web. La documentación cubre GameMaker.",
   "index_cta_title1": "¿Listo para llevar tus juegos",
   "index_cta_title2": "al siguiente nivel?",
   "index_cta_desc": "Únete a la comunidad de desarrolladores y ofrece a tus jugadores una experiencia competitiva inolvidable.",
