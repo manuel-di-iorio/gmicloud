@@ -6,7 +6,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.125rem;
-  border-bottom: 2px solid var(--ds-color-primary-light);
+  border-bottom: 2px solid var(--ds-color-border);
   position: relative;
 }
 .ds-tabs__btn {
@@ -27,7 +27,7 @@
 }
 .ds-tabs__btn:hover {
   color: var(--ds-color-content);
-  border-color: var(--ds-color-border);
+  border-color: var(--ds-trophy-silver-bg);
 }
 .ds-tabs__btn.is-active {
   border-bottom-color: var(--ds-color-secondary);
