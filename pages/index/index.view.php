@@ -1,7 +1,7 @@
 <header class="ds-landing-header" role="banner">
   <div class="ds-landing-header__inner">
     <a href="./index.php" title="GMI Cloud - Home" class="ds-landing-header__logo">
-      <img src="/assets/images/logo.png" alt="GMI Cloud">
+      <img src="/assets/images/logo.png" alt="GMI Cloud" width="1940" height="368" decoding="async">
     </a>
 
     <!-- Desktop navigation -->
@@ -154,7 +154,7 @@
     </div>
     <div class="ds-hero__visual">
       <a class="ds-hero__visual-link" href="https://gx.games/games/4amoqj/supersonic-fever/" target="_blank" rel="noopener noreferrer">
-        <img src="/assets/images/supersonic.webp" alt="<?= __('index_hero_title2') ?>" width="1635" height="918">
+        <img src="/assets/images/supersonic.webp" alt="<?= __('index_hero_title2') ?>" width="1280" height="720" fetchpriority="high" decoding="async">
         <span class="ds-hero__visual-hint"><em>Supersonic Fever - Award "Popular Game"</em></span>
       </a>
     </div>
@@ -199,17 +199,20 @@
         <p class="ds-how__subtitle"><?= __('index_how_subtitle') ?></p>
       </div>
       <div class="ds-how__grid">
+      <noscript><style>.ds-how__img--lazy{display:none!important}</style></noscript>
       <?php
+      $lazyPlaceholder = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
       $howSteps = [
-        ['img' => '/assets/images/how-it-works/step-1.webp', 'title' => __('index_step1_title'), 'desc' => __('index_step1_desc')],
-        ['img' => '/assets/images/how-it-works/step-2.webp', 'title' => __('index_step2_title'), 'desc' => __('index_step2_desc')],
-        ['img' => '/assets/images/how-it-works/step-3.webp', 'title' => __('index_step3_title'), 'desc' => __('index_step3_desc')],
-        ['img' => '/assets/images/how-it-works/step-4.webp', 'title' => __('index_step4_title'), 'desc' => __('index_step4_desc')],
+        ['img' => '/assets/images/how-it-works/step-1.webp', 'w' => 891, 'h' => 675, 'title' => __('index_step1_title'), 'desc' => __('index_step1_desc')],
+        ['img' => '/assets/images/how-it-works/step-2.webp', 'w' => 885, 'h' => 852, 'title' => __('index_step2_title'), 'desc' => __('index_step2_desc')],
+        ['img' => '/assets/images/how-it-works/step-3.webp', 'w' => 955, 'h' => 884, 'title' => __('index_step3_title'), 'desc' => __('index_step3_desc')],
+        ['img' => '/assets/images/how-it-works/step-4.webp', 'w' => 1138, 'h' => 826, 'title' => __('index_step4_title'), 'desc' => __('index_step4_desc')],
       ];
       foreach ($howSteps as $index => $step) { ?>
         <div class="ds-how__step">
           <span class="ds-how__badge" aria-hidden="true"><?= $index + 1 ?></span>
-          <img class="ds-how__img" src="<?= htmlspecialchars($step['img'], ENT_QUOTES, 'UTF-8') ?>" alt="" loading="lazy" decoding="async">
+          <noscript><img class="ds-how__img" src="<?= htmlspecialchars($step['img'], ENT_QUOTES, 'UTF-8') ?>" alt="" width="<?= $step['w'] ?>" height="<?= $step['h'] ?>" loading="lazy" decoding="async"></noscript>
+          <img class="ds-how__img ds-how__img--lazy" src="<?= $lazyPlaceholder ?>" data-src="<?= htmlspecialchars($step['img'], ENT_QUOTES, 'UTF-8') ?>" alt="" width="<?= $step['w'] ?>" height="<?= $step['h'] ?>" loading="lazy" decoding="async">
           <h3><?= htmlspecialchars($step['title']) ?></h3>
           <p><?= htmlspecialchars($step['desc']) ?></p>
         </div>
@@ -311,8 +314,8 @@
     </div>
   </div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 window.HERO_GAME_CONFIG = <?= json_encode([
   'mode'      => 'endless',
@@ -347,4 +350,4 @@ window.HERO_GAME_CONFIG = <?= json_encode([
   ],
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
-<script src="/assets/js/dist/hero-game.min.js?v=<?= asset_version('assets/js/dist/hero-game.min.js') ?>"></script>
+<script defer src="/assets/js/dist/hero-game.min.js?v=<?= asset_version('assets/js/dist/hero-game.min.js') ?>"></script>

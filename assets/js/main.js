@@ -317,3 +317,39 @@ function fetchWithSpinner(opts) {
     onError(err);
   });
 }
+
+// Images that opt in with data-src are fetched only when they approach the
+// viewport. Native loading="lazy" lets Chromium start several screens early,
+// which defeats the purpose on long pages like the landing.
+(function () {
+  function load(img) {
+    var src = img.getAttribute('data-src');
+    if (!src) return;
+    img.src = src;
+    img.removeAttribute('data-src');
+  }
+
+  function init() {
+    var imgs = document.querySelectorAll('img[data-src]');
+    if (!imgs.length) return;
+    if (!('IntersectionObserver' in window)) {
+      for (var i = 0; i < imgs.length; i++) load(imgs[i]);
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          load(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px' });
+    for (var j = 0; j < imgs.length; j++) io.observe(imgs[j]);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

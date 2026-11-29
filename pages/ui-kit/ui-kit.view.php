@@ -835,8 +835,8 @@ HTML
   <?= $dsSnippet('<ds-social href="https://discord.gg/" icon="fab fa-discord" label="Discord"></ds-social>') ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Logo</h2>
-  <div class="ds-panel"><img src="/assets/images/logo.png" class="Logo" alt="Logo" width="451" height="109"></div>
-  <?= $dsSnippet('<img src="/assets/images/logo.png" class="Logo" alt="Logo" width="451" height="109">') ?>
+  <div class="ds-panel"><img src="/assets/images/logo.png" class="Logo" alt="Logo" width="1940" height="368"></div>
+  <?= $dsSnippet('<img src="/assets/images/logo.png" class="Logo" alt="Logo" width="1940" height="368">') ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Prose <span class="ui-kit-tag">ds-prose</span></h2>
   <ds-prose><p>Prose content with <strong>bold</strong> and <a href="#">links</a>.</p></ds-prose>

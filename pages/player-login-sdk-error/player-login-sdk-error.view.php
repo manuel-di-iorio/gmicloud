@@ -1,5 +1,5 @@
 <div style="position:fixed;left:2rem;top:1.75rem;z-index:10">
-  <img src="/assets/images/logo.png" alt="Platform Logo" style="height:2.5rem;opacity:0.85">
+  <img src="/assets/images/logo.png" alt="Platform Logo" style="height:2.5rem;opacity:0.85" width="1940" height="368" decoding="async">
 </div>
 
 <div class="flex min-h-screen items-center justify-center px-5 py-10">

@@ -101,7 +101,7 @@ function ui_social_icon(string $href, string $icon, array $options = []): string
 
 function ui_logo(array $options = []): string {
   $class = $options['class'] ?? '';
-  return '<a href="/" class="inline-block ' . htmlspecialchars($class) . '"><img src="/assets/images/logo.png" alt="Logo" width="451" height="109" style="max-width:120px;height:auto"></a>';
+  return '<a href="/" class="inline-block ' . htmlspecialchars($class) . '"><img src="/assets/images/logo.png" alt="Logo" width="1940" height="368" style="max-width:120px;height:auto" decoding="async"></a>';
 }
 
 function ui_prose(string $html, array $options = []): string {

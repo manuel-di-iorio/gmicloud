@@ -885,6 +885,9 @@
   }
 
   function onModelsReady(loaded) {
+    // The metals need their sky-matched PMREM environment; build it only when
+    // the models are actually about to be used (the canvas is hidden before).
+    try { scene.environment = buildEnvironment(); } catch (e) { /* metals stay darker */ }
     var kit = buildPlatformKit(loaded.platform);
     if (!kit) { console.warn('[hero] platform.glb has no DeckMid/CapL/CapR kit'); return; }
     PLATFORM_KIT = kit;
@@ -1962,9 +1965,20 @@
   // ---------------------------------------------------------------- INIT ----
   reset();
   clearWorld();
-  // The metals need their sky-matched PMREM environment before the first frame.
-  try { scene.environment = buildEnvironment(); } catch (e) { /* metals stay darker */ }
-  loadModels();
+  // The Blender kit is ~2.7 MB. Load it after the page's own resources so it
+  // never competes with the hero image, CSS or fonts; .is-loading keeps the
+  // canvas hidden (and start() disabled) until the models are ready.
+  (function scheduleModels() {
+    function run() {
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(function () { loadModels(); }, { timeout: 2000 });
+      } else {
+        setTimeout(loadModels, 300);
+      }
+    }
+    if (document.readyState === 'complete') run();
+    else window.addEventListener('load', run, { once: true });
+  })();
   refreshHud(true);
   resize();
   camera.position.set(START_X + 2.2, 3.0, viewZ);

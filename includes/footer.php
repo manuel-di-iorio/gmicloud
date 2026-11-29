@@ -8,7 +8,7 @@ $footerFlush = $footerMarginLeft !== '' ? ' ds-footer--full' : '';
 <footer class="ds-footer<?= $footerFlush ?>">
   <div class="ds-footer__grid">
     <div class="ds-footer__col">
-      <a href="/"><img src="/assets/images/logo.png" style="margin-bottom:0.75rem;max-width:120px;height:auto" alt="Logo" width="451" height="109"></a>
+      <a href="/"><img src="/assets/images/logo.png" style="margin-bottom:0.75rem;max-width:120px;height:auto" alt="Logo" width="1940" height="368" loading="lazy" decoding="async" fetchpriority="low"></a>
       <p style="font-size:0.9em;line-height:1.6"><?= __("footer_about") ?></p>
       <p style="font-size:0.9em;line-height:1.6">&copy; <?= date("Y") ?> <?= __("footer_company") ?>. <?= __("footer_copyright") ?></p>
     </div>
