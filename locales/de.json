@@ -66,7 +66,7 @@
   "index_hero_cta": "Jetzt starten",
   "index_hero_docs": "Dokumentation lesen",
   "hero_game_hint_play": "Klicken zum Spielen",
-  "hero_game_hint_jump": "Click to jump",
+  "hero_game_hint_jump": "Klicken zum Springen",
   "hero_game_hint_retry": "Klicken für neuen Versuch · noch {left}",
   "hero_game_hud_best": "Beste {time} · {points} Pkt",
   "hero_game_hud_score": "Punkte",

@@ -43,7 +43,7 @@
   "index_hero_cta": "Commencer maintenant",
   "index_hero_docs": "Lire la documentation",
   "hero_game_hint_play": "Cliquez pour jouer",
-  "hero_game_hint_jump": "Click to jump",
+  "hero_game_hint_jump": "Cliquez pour sauter",
   "hero_game_hint_retry": "Cliquez pour réessayer · il reste {left}",
   "hero_game_hud_best": "record {time} · {points} pts",
   "hero_game_hud_score": "Score",
