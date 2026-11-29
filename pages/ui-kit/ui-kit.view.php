@@ -499,7 +499,6 @@ $dsSnippet = static function (string $html): string {
   <section id="download" class="ui-kit-section">
     <div class="ui-kit-section__head">
       <div><span class="ui-kit-kicker">Get the package</span><h2>Download</h2></div>
-      <span class="ui-kit-tag">v1.0.0</span>
     </div>
     <div class="ui-kit-download">
       <div class="ui-kit-download__copy">
@@ -560,7 +559,7 @@ HTML
     <nav id="component-index" class="ui-kit-index" aria-label="Component sections"></nav>
   </div>
 
-  <h2 class="mt-8 border-b border-default pb-2">Buttons <span class="ui-kit-tag">ds-button</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Buttons</h2>
   <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:0.5rem">
     <ds-button variant="primary" size="md">Primary</ds-button>
     <ds-button variant="secondary" size="md">Secondary</ds-button>
@@ -579,7 +578,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Alerts <span class="ui-kit-tag">ds-alert</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Alerts</h2>
   <ds-alert variant="info" title="Info">Informational message</ds-alert>
   <ds-alert variant="success" title="Success">Operation completed</ds-alert>
   <ds-alert variant="warning" title="Warning">Pay attention</ds-alert>
@@ -592,7 +591,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Badges <span class="ui-kit-tag">ds-badge</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Badges</h2>
   <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:0.5rem">
     <ds-badge>Neutral</ds-badge>
     <ds-badge variant="accent">Accent</ds-badge>
@@ -609,7 +608,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Cards <span class="ui-kit-tag">ds-card</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Cards</h2>
   <ds-card title="Card title">
     <p class="ds-muted">Card body content.</p>
     <ds-button variant="secondary" size="sm" data-slot="footer">Action</ds-button>
@@ -622,7 +621,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Inputs <span class="ui-kit-tag">ds-input</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Inputs</h2>
   <div class="ds-panel">
     <ds-input name="demo_text" label="Text" placeholder="Type here"></ds-input>
     <ds-input type="select" name="demo_select" label="Select" value="a">
@@ -649,7 +648,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Empty state <span class="ui-kit-tag">ds-empty-state</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Empty state</h2>
   <ds-empty-state title="Nothing here yet" description="Try adjusting your filters.">
     <ds-button variant="primary" size="md" data-slot="action">Create</ds-button>
   </ds-empty-state>
@@ -660,7 +659,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Stat cards <span class="ui-kit-tag">ds-stat</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Stat cards</h2>
   <div class="ds-grid-4">
     <ds-stat value="1,234" label="Scores" icon="fas fa-star"></ds-stat>
     <ds-stat value="56" label="Players" icon="fas fa-users"></ds-stat>
@@ -671,7 +670,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Tabs <span class="ui-kit-tag">ds-tabs</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Tabs</h2>
   <div class="ds-panel">
     <ds-tabs active="one">
       <ds-tab id="one" label="First"><p class="ds-muted">First panel.</p></ds-tab>
@@ -686,7 +685,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Accordion <span class="ui-kit-tag">ds-accordion</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Accordion</h2>
   <div class="ds-panel">
     <ds-accordion>
       <ds-accordion-item title="First item"><p class="ds-muted">First panel content.</p></ds-accordion-item>
@@ -701,7 +700,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Table <span class="ui-kit-tag">classi ds-table</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Table</h2>
   <div class="ds-table-wrap">
     <table class="ds-table">
       <thead class="ds-table__head">
@@ -742,13 +741,13 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Paginator <span class="ui-kit-tag">ds-paginator</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Paginator</h2>
   <div class="ds-panel">
     <ds-paginator page="1" total="5" url="/ui-kit.php?page={page}"></ds-paginator>
   </div>
   <?= $dsSnippet('<ds-paginator page="1" total="5" url="/scores.php?page={page}"></ds-paginator>') ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Modal <span class="ui-kit-tag">ds-modal</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Modal</h2>
   <div class="ds-panel">
     <ds-button variant="secondary" size="md" onclick="openModal('ds-demo-modal')">Open modal</ds-button>
     <ds-modal id="ds-demo-modal" title="Demo modal" size="md" close-button footer-right>
@@ -766,7 +765,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Spinner / Skeleton / Toggle / Actions <span class="ui-kit-tag">ds-spinner</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Spinner / Skeleton / Toggle / Actions</h2>
   <div class="ds-panel" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
     <ds-spinner size="md"></ds-spinner>
     <ds-toggle on href="#" label-on="On" label-off="Off"></ds-toggle>
@@ -790,15 +789,15 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Code <span class="ui-kit-tag">ds-code</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Code</h2>
   <ds-code code="gmi_init(GAME_ID, &quot;SECRET&quot;);"></ds-code>
   <?= $dsSnippet('<ds-code code="gmi_init(GAME_ID, &quot;SECRET&quot;);"></ds-code>') ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Page header <span class="ui-kit-tag">ds-page-header</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Page header</h2>
   <ds-page-header title="Page title" desc="Short description" badge="New" back-url="/home.php"></ds-page-header>
   <?= $dsSnippet('<ds-page-header title="Page title" desc="Short description" badge="New" back-url="/home.php"></ds-page-header>') ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Breadcrumbs <span class="ui-kit-tag">ds-breadcrumbs</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Breadcrumbs</h2>
   <div class="ds-panel">
     <ds-breadcrumbs>
       <ds-breadcrumb label="Home" href="/"></ds-breadcrumb>
@@ -815,7 +814,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Area title <span class="ui-kit-tag">ds-area-title</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Area title</h2>
   <div class="ds-panel">
     <ds-area-title>Area title</ds-area-title>
     <ds-area-title inverted>Inverted area title</ds-area-title>
@@ -826,7 +825,7 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Social icons <span class="ui-kit-tag">ds-social</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Social icons</h2>
   <div class="ds-panel" style="display:flex;gap:0.5rem">
     <ds-social href="https://discord.gg/" icon="fab fa-discord" label="Discord"></ds-social>
     <ds-social href="https://twitter.com/" icon="fab fa-twitter" label="Twitter"></ds-social>
@@ -835,20 +834,20 @@ HTML
   <?= $dsSnippet('<ds-social href="https://discord.gg/" icon="fab fa-discord" label="Discord"></ds-social>') ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Logo</h2>
-  <div class="ds-panel"><img src="/assets/images/logo.png" class="Logo" alt="Logo" width="1940" height="368"></div>
-  <?= $dsSnippet('<img src="/assets/images/logo.png" class="Logo" alt="Logo" width="1940" height="368">') ?>
+  <div class="ds-panel"><img src="/assets/images/logo.png" class="Logo" alt="Logo" width="256"></div>
+  <?= $dsSnippet('<img src="/assets/images/logo.png" class="Logo" alt="Logo" width="256">') ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Prose <span class="ui-kit-tag">ds-prose</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Prose</h2>
   <ds-prose><p>Prose content with <strong>bold</strong> and <a href="#">links</a>.</p></ds-prose>
   <?= $dsSnippet('<ds-prose><p>Prose content with <strong>bold</strong> and <a href="#">links</a>.</p></ds-prose>') ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">File upload <span class="ui-kit-tag">ds-file-upload</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">File upload</h2>
   <div class="ds-panel">
     <ds-file-upload name="demo_file" id="demo_file" label="Upload a file" accept=".csv" formats="CSV" max-size="Max 5 MB"></ds-file-upload>
   </div>
   <?= $dsSnippet('<ds-file-upload name="file" id="file" label="Upload a file" accept=".csv" formats="CSV" max-size="Max 5 MB"></ds-file-upload>') ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Icons <span class="ui-kit-tag">ds-icon</span></h2>
+  <h2 class="mt-8 border-b border-default pb-2">Icons</h2>
   <div class="ds-panel" style="display:flex;gap:1rem;font-size:1.5rem">
     <ds-icon name="fas fa-gamepad" size="xl"></ds-icon>
     <ds-icon name="fas fa-trophy" size="xl"></ds-icon>
@@ -856,7 +855,7 @@ HTML
   </div>
   <?= $dsSnippet('<ds-icon name="fas fa-trophy" size="xl"></ds-icon>') ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Sidebar (static)</h2>
+  <h2 class="mt-8 border-b border-default pb-2">Sidebar</h2>
   <div class="ds-panel" style="padding:0;overflow:hidden">
     <div class="ds-sidebar" style="position:static;transform:none;width:100%;height:auto;max-width:260px">
       <div class="ds-sidebar__brand">

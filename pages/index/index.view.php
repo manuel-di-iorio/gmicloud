@@ -152,12 +152,12 @@
         <a href="./documentation.php" class="ds-btn ds-btn--outline-light ds-btn--lg"><?= __('index_hero_docs') ?></a>
       </div>
     </div>
-    <div class="ds-hero__visual">
+    <!-- <div class="ds-hero__visual">
       <a class="ds-hero__visual-link" href="https://gx.games/games/4amoqj/supersonic-fever/" target="_blank" rel="noopener noreferrer">
         <img src="/assets/images/supersonic.webp" alt="<?= __('index_hero_title2') ?>" width="1280" height="720" fetchpriority="high" decoding="async">
         <span class="ds-hero__visual-hint"><em>Supersonic Fever - Award "Popular Game"</em></span>
       </a>
-    </div>
+    </div> -->
   </div>
 
   <div class="ds-hero__recap" id="hero-recap" aria-hidden="true">
