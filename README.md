@@ -188,12 +188,6 @@ npm run dev         # rebuild both on change
 
 CI verifies reproducibility (`npm ci && npm run build` must not dirty the committed assets).
 
-### Landing page assets
-
-- The logo is `assets/images/logo.png` (16 KB) instead of the 625 KB PNG.
-- Below-the-fold images use `loading="lazy"`, `fetchpriority="low"` and explicit dimensions.
-- `hero-game.min.js` is deferred and fetches the ~2.7 MB Blender kit only after `window.load`, so it never competes with the first paint.
-
 ## Development
 
 1. Ensure PHP 8+ and MySQL are available (XAMPP or similar)

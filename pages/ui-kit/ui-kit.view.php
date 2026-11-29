@@ -834,8 +834,8 @@ HTML
   <?= $dsSnippet('<ds-social href="https://discord.gg/" icon="fab fa-discord" label="Discord"></ds-social>') ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Logo</h2>
-  <div class="ds-panel"><img src="/assets/images/logo.png" class="Logo" alt="Logo" width="256"></div>
-  <?= $dsSnippet('<img src="/assets/images/logo.png" class="Logo" alt="Logo" width="256">') ?>
+  <div class="ds-panel"><img src="/assets/images/logo.webp" class="Logo" alt="Logo" width="256"></div>
+  <?= $dsSnippet('<img src="/assets/images/logo.webp" class="Logo" alt="Logo" width="256">') ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Prose</h2>
   <ds-prose><p>Prose content with <strong>bold</strong> and <a href="#">links</a>.</p></ds-prose>
@@ -859,7 +859,7 @@ HTML
   <div class="ds-panel" style="padding:0;overflow:hidden">
     <div class="ds-sidebar" style="position:static;transform:none;width:100%;height:auto;max-width:260px">
       <div class="ds-sidebar__brand">
-        <a href="#" class="navbar-logo-link"><img src="/assets/images/logo.png" class="Logo" alt="Logo" style="max-width:120px;height:auto"></a>
+        <a href="#" class="navbar-logo-link"><img src="/assets/images/logo.webp" class="Logo" alt="Logo" style="max-width:120px;height:auto"></a>
       </div>
       <div class="ds-sidebar__menu">
         <a href="#" class="ds-sidebar__item ds-sidebar__item--active"><span class="navbar-item-label">Dashboard</span></a>
@@ -881,7 +881,7 @@ HTML
   <?= $dsSnippet(<<<'HTML'
 <div class="ds-sidebar">
   <div class="ds-sidebar__brand">
-    <a href="/" class="navbar-logo-link"><img src="/assets/images/logo.png" class="Logo" alt="Logo"></a>
+    <a href="/" class="navbar-logo-link"><img src="/assets/images/logo.webp" class="Logo" alt="Logo"></a>
   </div>
   <div class="ds-sidebar__menu">
     <a href="/home.php" class="ds-sidebar__item ds-sidebar__item--active"><span class="navbar-item-label">Dashboard</span></a>

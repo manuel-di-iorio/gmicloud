@@ -72,7 +72,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <main class="ds-content<?= $isIndexPage || !empty($hidePageHeader) ? ' ds-content--full' : '' ?>">
       <?php if (!$isIndexPage && empty($hidePageHeader)) { ?>
         <header id="portfolio" class="pb-0">
-          <a href="./index.php"><img src="/assets/images/logo.png" class="shape-circle LogoSmall float-right m-4 hidden w-[120px]" id="logo-small" width="1940" height="368" alt="Logo" decoding="async"></a>
+          <a href="./index.php"><img src="/assets/images/logo.webp" class="shape-circle LogoSmall float-right m-4 hidden w-[120px]" id="logo-small" width="1940" height="368" alt="Logo" decoding="async"></a>
           <button type="button" id="btn-sidebar-open" class="ds-btn ds-btn--secondary ds-btn--sm" onclick="w3_open()" aria-label="Menu"><i class="fas fa-bars"></i></button>
           <?php if (!empty($breadcrumbs)) { ?>
             <?= ui_breadcrumbs($breadcrumbs, ['class' => 'ds-breadcrumbs--page', 'id' => 'ds-breadcrumbs']) ?>

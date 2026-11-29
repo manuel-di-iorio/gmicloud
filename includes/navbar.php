@@ -41,7 +41,7 @@ if ($selectedTeamId !== null && isset($user)) {
 <nav id="navbar" class="ds-sidebar">
   <div class="ds-sidebar__brand">
     <a href="./index.php" class="navbar-logo-link">
-      <img src="/assets/images/logo.png" class="Logo" alt="Logo Piattaforma" width="1940" height="368" decoding="async">
+      <img src="/assets/images/logo.webp" class="Logo" alt="Logo Piattaforma" width="1940" height="368" decoding="async">
     </a>
   </div>
 

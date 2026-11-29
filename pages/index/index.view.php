@@ -1,7 +1,7 @@
 <header class="ds-landing-header" role="banner">
   <div class="ds-landing-header__inner">
     <a href="./index.php" title="GMI Cloud - Home" class="ds-landing-header__logo">
-      <img src="/assets/images/logo.png" alt="GMI Cloud" width="1940" height="368" decoding="async">
+      <img src="/assets/images/logo.webp" alt="GMI Cloud" width="1940" height="368" decoding="async">
     </a>
 
     <!-- Desktop navigation -->
