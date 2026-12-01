@@ -6,6 +6,8 @@ require_once("models/Score.php");
 require_once("models/Player.php");
 require_once("models/Leaderboard.php");
 require_once("models/Ban.php");
+require_once("models/SupportConversation.php");
+require_once("models/SupportMessage.php");
 require_once("assets/ui-kit/kit.php");
 
 $isAdmin = isset($user["admin"]) && (int)$user["admin"] === 1;
@@ -14,10 +16,36 @@ if (!$isAdmin) {
   exit;
 }
 
-$activeTab = $_GET["tab"] ?? "users";
+$activeTab = $_GET["tab"] ?? "support";
 
 // Load only the active tab's data
 switch ($activeTab) {
+  case 'support':
+    $supportSearch = trim((string)($_GET["search"] ?? ""));
+    $supportStatus = (string)($_GET["status"] ?? "all");
+    if (!in_array($supportStatus, ["all", "open", "closed", "unread"], true)) {
+      $supportStatus = "all";
+    }
+    $supportPage = max(0, (int)($_GET["page"] ?? 0));
+    $supportPerPage = 30;
+
+    $supportConversations = SupportConversation::listForAdmin($supportSearch, $supportStatus, $supportPage, $supportPerPage);
+    $supportTotalConversations = SupportConversation::countForAdmin($supportSearch, $supportStatus);
+
+    $supportSelectedId = (int)($_GET["conversation"] ?? 0);
+    if ($supportSelectedId <= 0 && !empty($supportConversations)) {
+      $supportSelectedId = (int)$supportConversations[0]["id"];
+    }
+
+    $supportSelected = $supportSelectedId > 0 ? SupportConversation::findByIdWithUser($supportSelectedId) : null;
+    $supportMessages = [];
+    if ($supportSelected) {
+      SupportConversation::markReadByAdmin($supportSelectedId);
+      SupportMessage::markUserMessagesRead($supportSelectedId);
+      $supportMessages = SupportMessage::listByConversation($supportSelectedId, null, 100);
+    }
+    break;
+
   case 'users':
     $search = $_GET["search"] ?? null;
     $pendingOnly = isset($_GET["pending"]) && $_GET["pending"] === "1";
@@ -30,6 +58,18 @@ switch ($activeTab) {
     }
     $totalUsers = User::countAll($search, $pendingOnly);
     $unapprovedCount = User::countUnapproved();
+    break;
+
+  case 'games':
+    $gamesSearch = $_GET["games_search"] ?? null;
+    $gamesPage = (int)($_GET["games_page"] ?? 0);
+    $gamesPerPage = 20;
+    $gamesList = [];
+    $gamesResult = Game::listAll($gamesSearch, $gamesPage, $gamesPerPage);
+    while ($row = $gamesResult->fetch_assoc()) {
+      $gamesList[] = $row;
+    }
+    $totalGames = Game::countAll($gamesSearch);
     break;
 
   case 'players':

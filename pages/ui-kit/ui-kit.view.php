@@ -560,20 +560,41 @@ HTML
   </div>
 
   <h2 class="mt-8 border-b border-default pb-2">Buttons</h2>
-  <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:0.5rem">
+  <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center">
     <ds-button variant="primary" size="md">Primary</ds-button>
     <ds-button variant="secondary" size="md">Secondary</ds-button>
     <ds-button variant="accent" size="md">Accent</ds-button>
     <ds-button variant="ghost" size="md">Ghost</ds-button>
     <ds-button variant="danger" size="md">Danger</ds-button>
     <ds-button variant="success" size="md">Success</ds-button>
+    <ds-button variant="warning" size="md">Warning</ds-button>
+    <ds-button variant="text" size="md">Text</ds-button>
     <ds-button variant="primary" size="sm">Small</ds-button>
     <ds-button variant="secondary" size="lg">Large</ds-button>
+    <ds-button variant="secondary" size="icon" icon="fas fa-cog" aria-label="Settings"></ds-button>
+    <ds-button variant="primary" size="md" loading>Loading</ds-button>
+    <ds-button variant="primary" size="md" disabled>Disabled</ds-button>
     <ds-button variant="primary" size="md" href="/documentation.php">Link</ds-button>
+  </div>
+  <div class="ds-panel" style="background:#111827;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center">
+    <ds-button variant="light" size="md">Light</ds-button>
+    <ds-button variant="outline-light" size="md">Outline light</ds-button>
+    <ds-button variant="ghost-light" size="md">Ghost light</ds-button>
+  </div>
+  <div class="ds-panel">
+    <ds-button variant="primary" size="md" full>Full width</ds-button>
   </div>
   <?= $dsSnippet(<<<'HTML'
 <ds-button variant="primary" size="md">Primary</ds-button>
-<ds-button variant="secondary" size="lg">Secondary</ds-button>
+<ds-button variant="warning" size="md">Warning</ds-button>
+<ds-button variant="text" size="md">Text</ds-button>
+<ds-button variant="light" size="md">Light</ds-button>
+<ds-button variant="outline-light" size="md">Outline light</ds-button>
+<ds-button variant="ghost-light" size="md">Ghost light</ds-button>
+<ds-button variant="secondary" size="icon" icon="fas fa-cog" aria-label="Settings"></ds-button>
+<ds-button variant="primary" size="md" loading>Loading</ds-button>
+<ds-button variant="primary" size="md" disabled>Disabled</ds-button>
+<ds-button variant="primary" size="md" full>Full width</ds-button>
 <ds-button variant="primary" size="md" href="/documentation.php">Link</ds-button>
 HTML
   ) ?>
@@ -600,40 +621,90 @@ HTML
     <ds-badge variant="danger">Danger</ds-badge>
     <ds-category-label category="tutorial">Tutorial</ds-category-label>
     <ds-category-label category="news">News</ds-category-label>
+    <ds-category-label category="game-jam">Game Jam</ds-category-label>
+    <ds-category-label category="competition">Competition</ds-category-label>
   </div>
   <?= $dsSnippet(<<<'HTML'
 <ds-badge variant="success">Success</ds-badge>
 <ds-badge variant="danger">Danger</ds-badge>
+<ds-category-label category="tutorial">Tutorial</ds-category-label>
 <ds-category-label category="news">News</ds-category-label>
+<ds-category-label category="game-jam">Game Jam</ds-category-label>
+<ds-category-label category="competition">Competition</ds-category-label>
 HTML
   ) ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Cards</h2>
-  <ds-card title="Card title">
-    <p class="ds-muted">Card body content.</p>
-    <ds-button variant="secondary" size="sm" data-slot="footer">Action</ds-button>
-  </ds-card>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem">
+    <ds-card title="Padding sm" padding="sm">
+      <p class="ds-muted">Compact card body content.</p>
+      <ds-button variant="secondary" size="sm" data-slot="footer">Action</ds-button>
+    </ds-card>
+    <ds-card title="Padding md (default)" padding="md">
+      <p class="ds-muted">Standard card body content.</p>
+      <ds-button variant="secondary" size="sm" data-slot="footer">Action</ds-button>
+    </ds-card>
+    <ds-card title="Padding lg" padding="lg">
+      <p class="ds-muted">Spacious card body content.</p>
+      <ds-button variant="secondary" size="sm" data-slot="footer">Action</ds-button>
+    </ds-card>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-top:1rem">
+    <ds-card title="Image media">
+      <img src="/assets/images/hero-image.jpg" alt="Preview" class="ds-card__media" data-slot="media">
+      <p class="ds-muted">Card with 16:9 top image.</p>
+    </ds-card>
+    <ds-card title="Icon media">
+      <div class="ds-card__media--icon" data-slot="media"><i class="fas fa-gamepad" aria-hidden="true"></i></div>
+      <p class="ds-muted">Card with 16:9 icon header.</p>
+    </ds-card>
+  </div>
   <?= $dsSnippet(<<<'HTML'
-<ds-card title="Card title">
-  <p class="ds-muted">Card body content.</p>
-  <ds-button variant="secondary" size="sm" data-slot="footer">Action</ds-button>
+<ds-card title="Card title" padding="sm">...</ds-card>
+<ds-card title="Card title" padding="md">...</ds-card>
+<ds-card title="Card title" padding="lg">...</ds-card>
+
+<ds-card title="Image media">
+  <img src="/assets/images/hero-image.jpg" alt="Preview" class="ds-card__media" data-slot="media">
+  <p class="ds-muted">Card with 16:9 top image.</p>
+</ds-card>
+
+<ds-card title="Icon media">
+  <div class="ds-card__media--icon" data-slot="media"><i class="fas fa-gamepad"></i></div>
+  <p class="ds-muted">Card with 16:9 icon header.</p>
 </ds-card>
 HTML
   ) ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Inputs</h2>
   <div class="ds-panel">
-    <ds-input name="demo_text" label="Text" placeholder="Type here"></ds-input>
+    <ds-input name="demo_text" label="Text" placeholder="Type here" hint="Optional helper text"></ds-input>
+    <ds-input type="email" name="demo_email" label="Email" placeholder="name@example.com" required></ds-input>
+    <ds-input type="password" name="demo_password" label="Password" placeholder="••••••••"></ds-input>
+    <ds-input type="number" name="demo_number" label="Number" value="42" error="Value must be positive"></ds-input>
+    <ds-input type="date" name="demo_date" label="Date" disabled></ds-input>
     <ds-input type="select" name="demo_select" label="Select" value="a">
       <option value="a">Option A</option>
       <option value="b">Option B</option>
     </ds-input>
     <ds-input type="textarea" name="demo_area" label="Textarea" value="Hello"></ds-input>
+    <div class="ds-field">
+      <label class="ds-field__label" for="demo_range">Range</label>
+      <input type="range" id="demo_range" class="ds-range" min="0" max="100" value="60">
+    </div>
+    <div class="ds-field" style="display:flex;align-items:center;gap:0.75rem">
+      <ds-toggle on href="#" label-on="On" label-off="Off"></ds-toggle>
+      <span class="ds-muted">Toggle</span>
+    </div>
     <ds-checkbox name="demo_check" checked label="Accept" description="Optional description"></ds-checkbox>
-    <ds-search placeholder="Cerca..." aria-label="Cerca"></ds-search>
+    <ds-search placeholder="Search..." aria-label="Search"></ds-search>
   </div>
   <?= $dsSnippet(<<<'HTML'
-<ds-input name="title" label="Text" placeholder="Type here"></ds-input>
+<ds-input name="title" label="Text" placeholder="Type here" hint="Helper text"></ds-input>
+<ds-input type="email" name="email" label="Email" placeholder="name@example.com" required></ds-input>
+<ds-input type="password" name="password" label="Password"></ds-input>
+<ds-input type="number" name="score" label="Number" error="Invalid number"></ds-input>
+<ds-input type="date" name="date" label="Date" disabled></ds-input>
 
 <ds-input type="select" name="visibility" label="Select" value="public">
   <option value="public">Public</option>
@@ -641,6 +712,10 @@ HTML
 </ds-input>
 
 <ds-input type="textarea" name="description" label="Textarea"></ds-input>
+
+<input type="range" class="ds-range" min="0" max="100" value="60">
+
+<ds-toggle on href="/settings.php" label-on="On" label-off="Off"></ds-toggle>
 
 <ds-checkbox name="accept" checked label="Accept" description="Optional description"></ds-checkbox>
 
@@ -765,22 +840,47 @@ HTML
 HTML
   ) ?>
 
-  <h2 class="mt-8 border-b border-default pb-2">Spinner / Skeleton / Toggle / Actions</h2>
-  <div class="ds-panel" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+  <h2 class="mt-8 border-b border-default pb-2">Spinner</h2>
+  <div class="ds-panel" style="display:flex;align-items:center;gap:2rem;flex-wrap:wrap">
+    <ds-spinner size="sm"></ds-spinner>
     <ds-spinner size="md"></ds-spinner>
-    <ds-toggle on href="#" label-on="On" label-off="Off"></ds-toggle>
+    <ds-spinner size="lg"></ds-spinner>
+    <?= ui_spinner_block('Loading data...', 'md') ?>
+  </div>
+  <?= $dsSnippet(<<<'HTML'
+<ds-spinner size="md"></ds-spinner>
+<?= ui_spinner_block('Loading data...', 'md') ?>
+HTML
+  ) ?>
+
+  <h2 class="mt-8 border-b border-default pb-2">Skeleton</h2>
+  <div class="ds-panel" style="display:flex;flex-direction:column;gap:1rem">
+    <ds-skeleton type="text" count="2"></ds-skeleton>
+    <div style="display:flex;align-items:center;gap:1rem">
+      <ds-skeleton type="avatar" count="1"></ds-skeleton>
+      <div style="flex:1"><ds-skeleton type="stat" count="1"></ds-skeleton></div>
+    </div>
+    <ds-skeleton type="table-row" count="2"></ds-skeleton>
+    <ds-skeleton type="chart" count="1"></ds-skeleton>
+  </div>
+  <?= $dsSnippet(<<<'HTML'
+<ds-skeleton type="text" count="2"></ds-skeleton>
+<ds-skeleton type="avatar" count="1"></ds-skeleton>
+<ds-skeleton type="stat" count="1"></ds-skeleton>
+<ds-skeleton type="table-row" count="2"></ds-skeleton>
+<ds-skeleton type="chart" count="1"></ds-skeleton>
+HTML
+  ) ?>
+
+  <h2 class="mt-8 border-b border-default pb-2">Actions menu</h2>
+  <div class="ds-panel">
     <ds-actions-menu>
       <a href="#"><i class="fas fa-edit"></i> <span>Edit</span></a>
       <hr data-divider>
       <button type="button" data-danger><i class="fas fa-trash"></i> <span>Delete</span></button>
     </ds-actions-menu>
   </div>
-  <ds-skeleton type="text" count="2"></ds-skeleton>
   <?= $dsSnippet(<<<'HTML'
-<ds-spinner size="md"></ds-spinner>
-<ds-skeleton type="text" count="2"></ds-skeleton>
-<ds-toggle on href="/settings.php" label-on="On" label-off="Off"></ds-toggle>
-
 <ds-actions-menu>
   <a href="/edit.php"><i class="fas fa-edit"></i> <span>Edit</span></a>
   <hr data-divider>
@@ -892,6 +992,48 @@ HTML
 </div>
 HTML
   ) ?>
+
+  <h2 class="mt-8 border-b border-default pb-2">Toast</h2>
+  <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:0.5rem">
+    <ds-button variant="success" size="sm" onclick="uiToastSuccess('Saved', 'Changes saved successfully.')">Success toast</ds-button>
+    <ds-button variant="danger" size="sm" onclick="uiToastError('Error', 'Something went wrong.')">Error toast</ds-button>
+    <ds-button variant="warning" size="sm" onclick="uiToastWarning('Warning', 'Check your input.')">Warning toast</ds-button>
+    <ds-button variant="secondary" size="sm" onclick="uiToastInfo('Info', 'New update available.')">Info toast</ds-button>
+  </div>
+  <?= $dsSnippet(<<<'HTML'
+uiToastSuccess('Saved', 'Changes saved successfully.');
+uiToastError('Error', 'Something went wrong.');
+uiToastWarning('Warning', 'Check your input.');
+uiToastInfo('Info', 'New update available.');
+HTML
+  ) ?>
+
+  <h2 class="mt-8 border-b border-default pb-2">Tooltips</h2>
+  <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center">
+    <button type="button" class="ds-btn ds-btn--secondary ds-btn--md" data-tippy-content="Tooltip on a button">Hover me</button>
+    <span class="ds-badge ds-badge--neutral" data-tippy-content="More details here" tabindex="0">Info badge</span>
+  </div>
+  <?= $dsSnippet(<<<'HTML'
+<button type="button" class="ds-btn ds-btn--secondary ds-btn--md" data-tippy-content="Tooltip on a button">Hover me</button>
+HTML
+  ) ?>
+
+  <h2 class="mt-8 border-b border-default pb-2">Avatar</h2>
+  <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center">
+    <span class="ds-avatar"><i class="fab fa-discord" aria-hidden="true"></i></span>
+    <span class="ds-avatar"><i class="fas fa-user" aria-hidden="true"></i></span>
+  </div>
+  <?= $dsSnippet(<<<'HTML'
+<span class="ds-avatar"><i class="fab fa-discord" aria-hidden="true"></i></span>
+HTML
+  ) ?>
+
+  <h2 class="mt-8 border-b border-default pb-2">Link</h2>
+  <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center">
+    <a href="#" class="ds-link">Standard ds-link</a>
+    <a href="/documentation.php" class="ds-link">Read documentation</a>
+  </div>
+  <?= $dsSnippet('<a href="/documentation.php" class="ds-link">Read documentation</a>') ?>
 </div>
 
 <script>

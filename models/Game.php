@@ -266,4 +266,51 @@ class Game {
             )";
     exec_query($sql, [ "siii", $client_secret, $gameId, $userId, $userId ]);
   }
+
+  /**
+   * List all games for administration, ordered by created_at DESC.
+   */
+  public static function listAll(?string $search = null, int $page = 0, int $perPage = 20) {
+    global $dbTableGames, $dbTableUsers, $dbTableTeams;
+    $offset = max(0, $page) * $perPage;
+
+    $sql = "SELECT G.game_id, G.name, G.created_at, U.username AS owner_username, T.name AS team_name
+            FROM $dbTableGames AS G
+            LEFT JOIN $dbTableUsers AS U ON G.user_id = U.id
+            LEFT JOIN $dbTableTeams AS T ON G.team_id = T.team_id";
+
+    $params = [];
+    $types = "";
+
+    if (!is_null($search) && $search !== '') {
+      $sql .= " WHERE G.name LIKE ?";
+      $types .= "s";
+      $params[] = "%" . $search . "%";
+    }
+
+    $sql .= " ORDER BY G.created_at DESC, G.game_id DESC LIMIT ?, ?";
+    $types .= "ii";
+    $params[] = $offset;
+    $params[] = $perPage;
+
+    array_unshift($params, $types);
+    return exec_query($sql, $params);
+  }
+
+  /**
+   * Count all games with optional name filter.
+   */
+  public static function countAll(?string $search = null) {
+    global $dbTableGames;
+    $sql = "SELECT COUNT(game_id) AS count FROM $dbTableGames";
+
+    if (!is_null($search) && $search !== '') {
+      $sql .= " WHERE name LIKE ?";
+      $result = exec_query($sql, ["s", "%" . $search . "%"]);
+    } else {
+      $result = exec_query($sql);
+    }
+
+    return $result->num_rows ? (int)$result->fetch_assoc()["count"] : 0;
+  }
 }

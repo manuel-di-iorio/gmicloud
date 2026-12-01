@@ -27,6 +27,9 @@ $config = [
   "maintenanceMessage" => $env['MAINTENANCE_MESSAGE'],
   // Shared secret used to sign and verify hero mini-game score submissions.
   "heroGameSignToken" => $env['HERO_GAME_SIGN_TOKEN'] ?? '',
+  // Support chat notifications via Discord webhook.
+  "supportDiscordWebhookUrl" => $env['SUPPORT_DISCORD_WEBHOOK_URL'] ?? '',
+  "supportDiscordCooldown" => (int)($env['SUPPORT_DISCORD_COOLDOWN'] ?? 60),
 ];
 
 function asset_version($path) {

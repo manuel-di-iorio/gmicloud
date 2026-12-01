@@ -12,6 +12,7 @@
     <ul>
         <li><strong><?= __('privacy_section2_bullet1_title') ?></strong> <?= __('privacy_section2_bullet1_text') ?></li>
         <li><strong><?= __('privacy_section2_bullet2_title') ?></strong> <?= __('privacy_section2_bullet2_text') ?></li>
+        <li><strong><?= __('privacy_section2_bullet3_title') ?></strong> <?= __('privacy_section2_bullet3_text') ?></li>
     </ul>
 
     <h2><?= __('privacy_section3_title') ?></h2>

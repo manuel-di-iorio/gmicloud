@@ -5,6 +5,10 @@
  */
 
 switch ($activeTab) {
+  case 'support':
+    require "pages/support/support.view.php";
+    break;
+
   case 'users':
     $searchValue = htmlspecialchars($search ?? "");
 
@@ -78,6 +82,68 @@ switch ($activeTab) {
         $urlPattern = $baseQuery ? '/admin.php?' . $baseQuery . '&page={page}' : '/admin.php?page={page}';
         $html .= '<div class="mt-4 text-center">' .
           ui_paginator($page, $totalPages, [
+            'url' => $urlPattern,
+            'prevLabel' => 'Previous',
+            'nextLabel' => 'Next',
+          ]) . '</div>';
+      }
+    }
+
+    $html .= '</div>';
+
+    echo $html;
+    break;
+
+  case 'games':
+    $gamesSearchValue = htmlspecialchars($gamesSearch ?? "");
+
+    $html = '
+<div class="mb-4 flex flex-wrap items-center gap-2">
+  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-games" data-ajax-mode="content" data-ajax-loading-target="#admin-games-results" data-ajax-params="ajax=1">
+    <input type="hidden" name="tab" value="games">
+    <input type="text" name="games_search" class="h-10 w-full max-w-[220px] rounded-sm border border-solid border-default bg-surface-solid px-3.5 py-2 text-[0.95rem] leading-normal text-content transition-colors placeholder:text-content-muted focus:border-content/40 focus:outline-none" placeholder="Search by name..." value="' . $gamesSearchValue . '">
+    ' . ui_button('Apply filters', 'primary', 'md', ['icon' => 'fas fa-search', 'type' => 'submit']) . '
+    ' . ($gamesSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=games', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
+  </form>
+  <div class="whitespace-nowrap text-[0.85rem] text-content-muted">
+    Total games: ' . number_format($totalGames) . '
+  </div>
+</div>';
+
+    $html .= '<div id="admin-games-results">';
+
+    if (empty($gamesList)) {
+      $html .= ui_empty_state('No data available.', ['icon' => 'fas fa-gamepad']);
+    } else {
+      $html .= '<div class="ds-table-wrap"><table class="ds-table"><thead class="ds-table__head"><tr>
+        <th class="ds-table__th">ID</th>
+        <th class="ds-table__th">Name</th>
+        <th class="ds-table__th">Owner</th>
+        <th class="ds-table__th">Team</th>
+        <th class="ds-table__th">Created at</th>
+      </tr></thead><tbody class="ds-table__body">';
+
+      foreach ($gamesList as $g) {
+        $html .= '<tr class="ds-table__row">
+          <td class="ds-table__cell">' . (int)$g["game_id"] . '</td>
+          <td class="ds-table__cell">' . htmlspecialchars($g["name"]) . '</td>
+          <td class="ds-table__cell">' . ($g["owner_username"] ? htmlspecialchars($g["owner_username"]) : '<span class="text-content-muted">-</span>') . '</td>
+          <td class="ds-table__cell">' . ($g["team_name"] ? htmlspecialchars($g["team_name"]) : '<span class="text-content-muted">-</span>') . '</td>
+          <td class="ds-table__cell">' . htmlspecialchars($g["created_at"]) . '</td>
+        </tr>';
+      }
+
+      $html .= '</tbody></table></div>';
+
+      $gamesTotalPages = (int)ceil($totalGames / $gamesPerPage);
+      if ($gamesTotalPages > 1) {
+        $urlParams = $_GET;
+        unset($urlParams['games_page'], $urlParams['ajax']);
+        $urlParams['tab'] = 'games';
+        $baseQuery = http_build_query($urlParams);
+        $urlPattern = '/admin.php?' . $baseQuery . '&games_page={page}';
+        $html .= '<div class="mt-4 text-center">' .
+          ui_paginator($gamesPage, $gamesTotalPages, [
             'url' => $urlPattern,
             'prevLabel' => 'Previous',
             'nextLabel' => 'Next',

@@ -15,6 +15,7 @@ const jobs = [
     bundle: true,
   },
   { entry: 'assets/js/main.js', outfile: 'assets/js/dist/main.min.js' },
+  { entry: 'assets/js/support-chat.js', outfile: 'assets/js/dist/support-chat.min.js' },
   { entry: 'assets/js/table-filters.js', outfile: 'assets/js/dist/table-filters.min.js' },
   { entry: 'assets/js/hero-game.js', outfile: 'assets/js/dist/hero-game.min.js' },
   { entry: 'assets/ui-kit/Toast/toast.js', outfile: 'assets/ui-kit/dist/toast.min.js' },

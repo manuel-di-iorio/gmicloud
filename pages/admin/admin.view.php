@@ -1,15 +1,17 @@
 <?php
 // Render the active tab's content
 ob_start();
-$activeTab = $_GET["tab"] ?? "users";
+$activeTab = $_GET["tab"] ?? "support";
 require "pages/admin/admin-tab-render.php";
 $activeContent = ob_get_clean();
 
 // Build tab array with lazy loading for inactive tabs
 $tabs = [];
-$tabIds = ['users', 'players', 'scores', 'analytics', 'api-errors', 'migrate'];
+$tabIds = ['support', 'users', 'games', 'players', 'scores', 'analytics', 'api-errors', 'migrate'];
 $tabLabels = [
+  'support' => 'Support',
   'users' => 'Users',
+  'games' => 'Games',
   'players' => 'Players',
   'scores' => 'Scores',
   'analytics' => 'Analytics',
@@ -17,7 +19,9 @@ $tabLabels = [
   'migrate' => 'Migrations',
 ];
 $tabIcons = [
+  'support' => 'fas fa-headset',
   'users' => 'fas fa-users',
+  'games' => 'fas fa-gamepad',
   'players' => 'fas fa-user-friends',
   'scores' => 'fas fa-star',
   'analytics' => 'fas fa-chart-pie',

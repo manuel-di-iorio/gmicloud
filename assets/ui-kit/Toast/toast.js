@@ -52,10 +52,6 @@ function uiToast(options) {
     html += '<button type="button" class="ds-toast__close ui-toast__close" aria-label="Close">&times;</button>';
   }
 
-  if (duration > 0) {
-    html += '<div class="ds-toast__progress ui-toast__progress w-full"></div>';
-  }
-
   el.innerHTML = html;
 
   if (closable) {
@@ -64,46 +60,29 @@ function uiToast(options) {
     });
   }
 
+  var remaining = duration;
+  var startedAt = Date.now();
+
   el.addEventListener('mouseenter', function () {
     if (el._timer) {
       clearTimeout(el._timer);
       el._timer = null;
-    }
-    var progress = el.querySelector('.ui-toast__progress');
-    if (progress) {
-      var computed = getComputedStyle(progress);
-      progress.style.transitionDuration = '0s';
-      progress.style.width = computed.width;
+      remaining = Math.max(0, remaining - (Date.now() - startedAt));
     }
   });
 
   el.addEventListener('mouseleave', function () {
-    if (duration > 0) {
-      var progress = el.querySelector('.ui-toast__progress');
-      if (progress) {
-        var currentWidth = parseFloat(getComputedStyle(progress).width);
-        var totalWidth = el.offsetWidth;
-        var remainingRatio = totalWidth > 0 ? currentWidth / totalWidth : 0;
-        var remainingTime = duration * remainingRatio;
-        progress.style.transitionDuration = remainingTime + 'ms';
-        progress.style.width = '0%';
-        el._timer = setTimeout(function () {
-          uiToastDismiss(id);
-        }, remainingTime);
-      }
+    if (duration > 0 && remaining > 0) {
+      startedAt = Date.now();
+      el._timer = setTimeout(function () {
+        uiToastDismiss(id);
+      }, remaining);
     }
   });
 
   container.appendChild(el);
 
   if (duration > 0) {
-    requestAnimationFrame(function () {
-      var progress = el.querySelector('.ui-toast__progress');
-      if (progress) {
-        progress.style.transitionDuration = duration + 'ms';
-        progress.style.width = '0%';
-      }
-    });
     el._timer = setTimeout(function () {
       uiToastDismiss(id);
     }, duration);

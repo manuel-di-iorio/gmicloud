@@ -19,3 +19,7 @@ $dbTableHeroGameScores = "hero_game_scores";
 // API tables
 $dbTableApiErrors = "api_errors";
 $dbTableSyncOperations = "sync_operations";
+
+// Support chat
+$dbTableSupportConversations = "support_conversations";
+$dbTableSupportMessages = "support_messages";

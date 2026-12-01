@@ -41,6 +41,7 @@
   <?php } ?>
   <h2><?= __('cookie_table_title') ?></h2>
   <p><?= !empty($config["analytics"]) ? __('cookie_table_text') : __('cookie_table_text_tech') ?></p>
+  <p><?= __('cookie_support_storage') ?></p>
 
   <h2><?= __('cookie_section6_title') ?></h2>
   <p><?= __('cookie_section6_text') ?></p>

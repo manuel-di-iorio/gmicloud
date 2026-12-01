@@ -11,10 +11,17 @@ $isAdminUser = isset($user) && isset($user["admin"]) && (int)$user["admin"] === 
 if ($isAdminUser) {
   $adminLabel = __("nav_admin");
   $pendingCount = User::countUnapproved();
-  if ($pendingCount > 0) {
-    $adminLabel .= ' <span class="ds-sidebar__badge">' . $pendingCount . '</span>';
+  try {
+    require_once __DIR__ . '/../models/SupportConversation.php';
+    $supportUnread = SupportConversation::countUnreadForAdmin();
+  } catch (Throwable $e) {
+    $supportUnread = 0;
   }
-  $navbarItems[] = ["label" => $adminLabel, "url" => "/admin.php", "icon" => "cogs", "showOnlyLogged" => true, "allowHtml" => true];
+  $adminBadgeCount = $pendingCount + $supportUnread;
+  if ($adminBadgeCount > 0) {
+    $adminLabel .= ' <span class="ds-sidebar__badge">' . ($adminBadgeCount > 99 ? '99+' : (int)$adminBadgeCount) . '</span>';
+  }
+  $navbarItems[] = ["label" => $adminLabel, "url" => "/admin.php", "icon" => "cogs", "showOnlyLogged" => true, "allowHtml" => true, "id" => "nav-admin-link"];
 }
 
 $userTeamsList = [];
@@ -60,7 +67,7 @@ if ($selectedTeamId !== null && isset($user)) {
 
     <?php foreach ($navbarItems as $navbarItem) {
       if (!$navbarItem["showOnlyLogged"] || isset($user)) { ?>
-        <a href="<?= $navbarItem["url"] ?>" class="ds-sidebar__item <?php if ($navbarItem["url"] === $pageURI) { echo "ds-sidebar__item--active"; } ?>">
+        <a<?= !empty($navbarItem["id"]) ? ' id="' . htmlspecialchars($navbarItem["id"]) . '"' : '' ?> href="<?= $navbarItem["url"] ?>" class="ds-sidebar__item <?php if ($navbarItem["url"] === $pageURI) { echo "ds-sidebar__item--active"; } ?>">
           <i class="fas fa-<?= $navbarItem["icon"] ?> fa-fw"></i>
           <span class="navbar-item-label"><?= isset($navbarItem["allowHtml"]) && $navbarItem["allowHtml"] ? $navbarItem["label"] : htmlspecialchars($navbarItem["label"]) ?></span>
         </a>

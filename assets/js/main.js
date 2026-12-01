@@ -353,3 +353,85 @@ function fetchWithSpinner(opts) {
     init();
   }
 })();
+
+// Admin support & badge polling: 5s when Support tab is open, 30s on any other page.
+(function () {
+  var adminLink = document.getElementById('nav-admin-link');
+  if (!adminLink) return;
+
+  var timer = null;
+  var inflight = false;
+  var lastLatestId = null;
+  var lastSupportUnread = null;
+
+  function isSupportTabOpen() {
+    var root = document.getElementById('support-admin');
+    if (!root) return false;
+    var panel = root.closest('.ds-tabs__panel');
+    return !panel || (!panel.hidden && !panel.classList.contains('hidden'));
+  }
+
+  function updateBadge(total) {
+    var label = adminLink.querySelector('.navbar-item-label');
+    if (!label) return;
+    var badge = label.querySelector('.ds-sidebar__badge');
+    if (total > 0) {
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'ds-sidebar__badge';
+        label.appendChild(document.createTextNode(' '));
+        label.appendChild(badge);
+      }
+      badge.textContent = total > 99 ? '99+' : String(total);
+    } else if (badge) {
+      badge.remove();
+    }
+  }
+
+  function check() {
+    if (document.hidden || inflight) return Promise.resolve();
+    inflight = true;
+
+    return fetch('/api/internal/support/unread.php', {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' }
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.ok) return;
+        updateBadge(data.total_badge || 0);
+        if (isSupportTabOpen() && lastLatestId !== null && (data.latest_message_id !== lastLatestId || data.support_unread !== lastSupportUnread)) {
+          document.dispatchEvent(new CustomEvent('gmi:support-list-refresh'));
+        }
+        lastLatestId = data.latest_message_id;
+        lastSupportUnread = data.support_unread;
+      })
+      .catch(function () {})
+      .finally(function () {
+        inflight = false;
+      });
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    var delay = isSupportTabOpen() ? 5000 : 30000;
+    timer = setTimeout(function () {
+      check().finally(schedule);
+    }, delay);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      clearTimeout(timer);
+    } else {
+      check().finally(schedule);
+    }
+  });
+
+  document.addEventListener('ds-tab-change', schedule);
+  document.addEventListener('tabloaded', schedule);
+
+  check().finally(schedule);
+})();

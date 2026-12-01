@@ -100,6 +100,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <?php
       $footerMarginLeft = $isIndexPage ? '0 !important' : '';
       require_once(__DIR__ . "/footer.php");
+      require_once(__DIR__ . "/support-chat.php");
     ?>
   </body>
 
@@ -110,6 +111,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
 
   <script>window.dsConfirmLabel = <?= json_encode(__("admin_confirm_confirm")) ?>;</script>
   <script src="/assets/js/dist/main.min.js?v=<?= asset_version('assets/js/dist/main.min.js') ?>"></script>
+  <script src="/assets/js/dist/support-chat.min.js?v=<?= asset_version('assets/js/dist/support-chat.min.js') ?>"></script>
   <?php if (!empty($GLOBALS['ds_table_filters_used']) || !empty($needsTableFilters)): ?>
   <script src="/assets/js/dist/table-filters.min.js?v=<?= asset_version('assets/js/dist/table-filters.min.js') ?>"></script>
   <?php endif; ?>
