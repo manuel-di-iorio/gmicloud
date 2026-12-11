@@ -156,7 +156,10 @@ function saveRequirePlayerAuth() {
 }
 
 document.addEventListener("click", function(e) {
-  if (e.target && e.target.id === "btn-save-player-auth") {
+  // The button content (icon/label) is a child of #btn-save-player-auth,
+  // so check the whole ancestor chain instead of only the exact target.
+  var saveBtn = e.target && e.target.closest ? e.target.closest("#btn-save-player-auth") : null;
+  if (saveBtn) {
     saveRequirePlayerAuth();
   }
 });
