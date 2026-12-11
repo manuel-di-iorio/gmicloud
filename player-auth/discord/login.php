@@ -63,8 +63,20 @@ $_SESSION["player_login_session"] = $session;
 $oauthState = bin2hex(random_bytes(32));
 $_SESSION["oauth_state"] = $oauthState;
 
+if ($config["playerLoginCallback"] === '') {
+  error_log("player-auth/discord/login.php: PLAYER_LOGIN_CALLBACK and HOST are not configured.");
+  http_response_code(500);
+  exit(__("error_generic"));
+}
+
 // Redirect directly to Discord OAuth
-$loginRedirectUrl = "https://discord.com/api/oauth2/authorize?client_id=" . $config["discordLoginClientId"] . "&response_type=code&scope=identify&redirect_uri=" . urlencode($config["playerLoginCallback"]) . "&state=" . $oauthState;
+$loginRedirectUrl = "https://discord.com/api/oauth2/authorize?" . http_build_query([
+  "client_id" => $config["discordLoginClientId"],
+  "response_type" => "code",
+  "scope" => "identify",
+  "redirect_uri" => $config["playerLoginCallback"],
+  "state" => $oauthState,
+]);
 
 header("Location: " . $loginRedirectUrl);
 exit;

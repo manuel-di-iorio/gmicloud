@@ -1,5 +1,18 @@
 <?php
 $env = parse_ini_file(__DIR__ . '/../.env');
+$appHost = rtrim(trim($env['HOST'] ?? ''), '/');
+
+// OAuth callbacks must be absolute URLs and match the Discord Developer Portal.
+// Fall back to HOST when the dedicated variable is missing or empty, so a
+// missing .env entry cannot produce an empty redirect_uri.
+$loginCallback = trim($env['LOGIN_CALLBACK'] ?? '');
+if ($loginCallback === '' && $appHost !== '') {
+  $loginCallback = $appHost . '/api/v1/gmi-login.php';
+}
+$playerLoginCallback = trim($env['PLAYER_LOGIN_CALLBACK'] ?? '');
+if ($playerLoginCallback === '' && $appHost !== '') {
+  $playerLoginCallback = $appHost . '/player-auth/discord/callback.php';
+}
 
 $config = [
   "appEnv" => $env['APP_ENV'] ?? 'production',
@@ -9,7 +22,7 @@ $config = [
   "dbDatabase" => $env['DB_DATABASE'],
   "discordLoginClientId" => $env['DISCORD_LOGIN_CLIENT_ID'],
   "discordLoginClientSecret" => $env['DISCORD_LOGIN_CLIENT_SECRET'],
-  "host" => $env['HOST'],
+  "host" => $appHost,
   "analytics" => $env['ANALYTICS'] === 'true',
   "analyticsId" => $env['ANALYTICS_ID'],
   "platformTitle" => $env['PLATFORM_TITLE'],
@@ -17,8 +30,8 @@ $config = [
   "logo" => $env['LOGO'],
   "logoWidth" => $env['LOGO_WIDTH'],
   "logoHeight" => $env['LOGO_HEIGHT'],
-  "loginCallback" => $env['LOGIN_CALLBACK'],
-  "playerLoginCallback" => $env['PLAYER_LOGIN_CALLBACK'] ?? '',
+  "loginCallback" => $loginCallback,
+  "playerLoginCallback" => $playerLoginCallback,
   "cookieKey" => $env['COOKIE_KEY'],
   "cookieDomain" => $env['COOKIE_DOMAIN'],
   "recaptchaKey" => $env['RECAPTCHA_KEY'],
