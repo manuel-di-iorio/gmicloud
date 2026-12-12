@@ -900,6 +900,7 @@
   "support_send": "Envoyer",
   "support_you": "Vous",
   "support_team": "Staff",
+  "support_auto_reply": "Bonjour ! Merci d'avoir contacté le support de {sitename}. Nous avons bien reçu votre demande et l'équipe vous répondra dès que possible.",
   "support_guest": "Invité",
   "support_empty": "Aucun message",
   "support_closed": "Conversation fermée",

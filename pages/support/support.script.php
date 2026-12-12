@@ -10,6 +10,7 @@
   var lastId = parseInt(root.getAttribute('data-last-id'), 10) || 0;
   var customerName = root.getAttribute('data-name') || '';
   var teamLabel = root.getAttribute('data-team-label') || 'Staff';
+  var logoSrc = root.getAttribute('data-logo') || '/assets/images/logo.svg';
   var emptyLabel = root.getAttribute('data-empty-label') || '';
 
   var thread = document.getElementById('support-admin-messages');
@@ -109,7 +110,15 @@
     var meta = document.createElement('div');
     meta.className = 'ds-support__meta';
     var time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    meta.textContent = (isAdmin ? teamLabel : (customerName || 'User')) + ' · ' + time;
+    if (isAdmin) {
+      var logo = document.createElement('img');
+      logo.className = 'ds-support__staff-logo';
+      logo.src = logoSrc;
+      logo.alt = '';
+      logo.setAttribute('aria-hidden', 'true');
+      meta.appendChild(logo);
+    }
+    meta.appendChild(document.createTextNode((isAdmin ? teamLabel : (customerName || 'User')) + ' · ' + time));
 
     wrap.appendChild(bubble);
     wrap.appendChild(meta);

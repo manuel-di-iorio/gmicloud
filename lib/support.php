@@ -78,6 +78,39 @@ function support_clean_body(?string $body): string {
   return mb_substr($body, 0, 2000);
 }
 
+/** Localized body of the automatic Staff greeting, with the platform name. */
+function support_auto_greeting_body(): string {
+  global $config;
+  $siteName = trim((string)($config["platformTitle"] ?? ""));
+  if ($siteName === "") {
+    $siteName = "GMI";
+  }
+  return __("support_auto_reply", ["sitename" => $siteName]);
+}
+
+/**
+ * Create the automatic Staff greeting for a brand-new conversation.
+ *
+ * Pass $force when the caller already locked the conversation and verified it
+ * was empty before inserting the first user message. Without $force the helper
+ * refuses to greet a conversation that already contains messages.
+ */
+function support_auto_greeting_create(int $conversationId, bool $force = false): ?array {
+  if (!$force && SupportMessage::countByConversation($conversationId) > 0) {
+    return null;
+  }
+
+  $message = SupportMessage::create(
+    $conversationId,
+    "admin",
+    null,
+    support_auto_greeting_body(),
+    ["auto" => "greeting"]
+  );
+  SupportConversation::touchAutoStaff($conversationId);
+  return $message;
+}
+
 /**
  * Render a support message as safe HTML: a small markdown subset plus clickable links.
  * Raw HTML in the message is escaped. Only http(s) and mailto links are emitted.

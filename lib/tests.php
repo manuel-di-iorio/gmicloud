@@ -16,6 +16,7 @@ require_once("../models/Score.php");
 require_once("../models/Leaderboard.php");
 require_once("../models/Player.php");
 require_once("./insertScore.php");
+require_once("./support.php");
 
 $gameId = 36;
 $userId = 19;
@@ -1710,6 +1711,164 @@ assertTest(
 );
 
 clearScores();
+
+// =========================================================================
+// SUPPORT CHAT — AUTOMATIC STAFF GREETING
+// =========================================================================
+echo "</ul></section>\n<section>\n<h2>SUPPORT CHAT &mdash; automatic Staff greeting</h2>\n<ul>\n";
+
+function supportTestJsonRequest(string $url, array $data, array $headers = []): array {
+  $headerLines = array_merge([
+    "Content-type: application/json",
+    "X-Test-Run: 1",
+  ], $headers);
+  $ctx = stream_context_create([
+    "http" => [
+      "method" => "POST",
+      "header" => implode("\r\n", $headerLines),
+      "content" => json_encode($data),
+      "ignore_errors" => true,
+    ],
+  ]);
+  $response = file_get_contents($url, false, $ctx);
+  $decoded = json_decode((string)$response, true);
+  return is_array($decoded) ? $decoded : [];
+}
+
+function supportTestCleanup(int $conversationId): void {
+  global $dbTableSupportConversations, $dbTableSupportMessages;
+  exec_query("DELETE FROM $dbTableSupportMessages WHERE conversation_id = ?", ["i", $conversationId]);
+  exec_query("DELETE FROM $dbTableSupportConversations WHERE id = ?", ["i", $conversationId]);
+}
+
+clearRateLimit("support_send");
+clearRateLimit("support_start");
+
+$supportTestName = "Auto Test " . bin2hex(random_bytes(4));
+$supportHeaders = [
+  "Cookie: " . session_name() . "=" . session_id() . "; lang=it",
+  "X-CSRF-Token: " . csrf_token(),
+];
+
+// 1. First message creates the localized Staff greeting and keeps unread counters.
+$resp = supportTestJsonRequest($config["host"] . "/api/support/send.php", [
+  "token" => null,
+  "name" => $supportTestName,
+  "body" => "Primo messaggio di test",
+], $supportHeaders);
+
+$supportToken = isset($resp["token"]) && is_string($resp["token"]) ? $resp["token"] : null;
+assertTest(
+  "auto greeting: first message returns a Staff greeting",
+  $supportToken !== null
+    && isset($resp["greeting"]["id"], $resp["greeting"]["sender"])
+    && $resp["greeting"]["sender"] === "admin",
+  "got " . json_encode($resp)
+);
+assertTest(
+  "auto greeting: greeting is localized (it) and contains the platform name",
+  $supportToken !== null
+    && strpos((string)($resp["greeting"]["body"] ?? ""), "Grazie per aver contattato il supporto") !== false
+    && strpos((string)($resp["greeting"]["body"] ?? ""), (string)$config["platformTitle"]) !== false,
+  "got " . json_encode($resp["greeting"] ?? null)
+);
+
+$supportConv = $supportToken !== null ? SupportConversation::findByToken($supportToken) : null;
+$supportConvId = $supportConv ? (int)$supportConv["id"] : 0;
+assertTest(
+  "auto greeting: admin unread is preserved and the user has one unread greeting",
+  $supportConvId > 0
+    && (int)$supportConv["admin_unread_count"] === 1
+    && (int)$supportConv["user_unread_count"] === 1,
+  "got " . json_encode($supportConv)
+);
+
+// 2. Second message does not duplicate the greeting.
+$resp2 = supportTestJsonRequest($config["host"] . "/api/support/send.php", [
+  "token" => $supportToken,
+  "name" => $supportTestName,
+  "body" => "Secondo messaggio di test",
+], $supportHeaders);
+
+assertTest(
+  "auto greeting: second message returns greeting = null",
+  array_key_exists("greeting", $resp2) && $resp2["greeting"] === null,
+  "got " . json_encode($resp2)
+);
+
+$supportMessages = $supportConvId > 0 ? SupportMessage::listByConversation($supportConvId, null, 50) : [];
+$supportAutoCount = 0;
+foreach ($supportMessages as $row) {
+  if ($row["sender"] === "admin" && strpos((string)($row["meta"] ?? ""), '"auto":"greeting"') !== false) {
+    $supportAutoCount++;
+  }
+}
+assertTest(
+  "auto greeting: exactly one automatic greeting is stored",
+  $supportAutoCount === 1,
+  "got " . $supportAutoCount . " in " . json_encode($supportMessages)
+);
+assertTest(
+  "auto greeting: user + greeting + user are stored in order",
+  count($supportMessages) === 3
+    && $supportMessages[0]["sender"] === "user"
+    && $supportMessages[1]["sender"] === "admin"
+    && $supportMessages[2]["sender"] === "user",
+  "got " . json_encode($supportMessages)
+);
+
+// 3. Reloading the conversation still returns the greeting only once.
+$respStart = supportTestJsonRequest($config["host"] . "/api/support/start.php", [
+  "token" => $supportToken,
+  "name" => $supportTestName,
+], $supportHeaders);
+$startAdminCount = 0;
+foreach (($respStart["messages"] ?? []) as $row) {
+  if (($row["sender"] ?? "") === "admin") $startAdminCount++;
+}
+assertTest(
+  "auto greeting: start.php returns the greeting exactly once",
+  $startAdminCount === 1 && count($respStart["messages"] ?? []) === 3,
+  "got " . json_encode($respStart)
+);
+
+// 4. Helper idempotency and unread counter behavior.
+$supportDirect = SupportConversation::createForGuest("Auto Direct Test");
+$supportDirectId = (int)$supportDirect["id"];
+SupportConversation::touch($supportDirectId, "user");
+$supportGreeting1 = support_auto_greeting_create($supportDirectId);
+$supportDirectAfter = SupportConversation::findById($supportDirectId);
+$supportGreeting2 = support_auto_greeting_create($supportDirectId);
+assertTest(
+  "auto greeting: helper creates one greeting and keeps admin unread",
+  is_array($supportGreeting1)
+    && (int)$supportDirectAfter["admin_unread_count"] === 1
+    && (int)$supportDirectAfter["user_unread_count"] === 1,
+  "got " . json_encode($supportDirectAfter)
+);
+assertTest(
+  "auto greeting: helper is idempotent",
+  $supportGreeting2 === null,
+  "got " . json_encode($supportGreeting2)
+);
+
+// 5. English translation uses the platform name.
+$savedLangData = $langData;
+$langData = json_decode(file_get_contents(__DIR__ . "/../locales/en.json"), true);
+$supportEnBody = support_auto_greeting_body();
+$langData = $savedLangData;
+assertTest(
+  "auto greeting: English text is translated and contains the platform name",
+  strpos($supportEnBody, "Thanks for contacting") !== false
+    && strpos($supportEnBody, (string)$config["platformTitle"]) !== false,
+  "got " . $supportEnBody
+);
+
+// Cleanup support test data.
+if ($supportConvId > 0) supportTestCleanup($supportConvId);
+supportTestCleanup($supportDirectId);
+clearRateLimit("support_send");
+clearRateLimit("support_start");
 
 // =========================================================================
 // Cleanup & Summary

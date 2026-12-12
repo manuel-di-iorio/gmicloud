@@ -208,6 +208,7 @@
   var csrf = root.getAttribute('data-csrf') || '';
   var loggedIn = root.getAttribute('data-logged-in') === '1';
   var serverUserName = root.getAttribute('data-user-name') || '';
+  var logoSrc = root.getAttribute('data-logo') || '/assets/images/logo.svg';
 
   var KEYS = {
     token: 'gmi_support_token',
@@ -360,9 +361,18 @@
     var meta = document.createElement('div');
     meta.className = 'ds-support__meta';
     var author = isAdmin
-      ? (i18n.team || 'GMI Support')
+      ? (i18n.team || 'Staff')
       : (state.name || i18n.you || 'You');
-    meta.textContent = author + ' · ' + formatTime(message.created_at);
+
+    if (isAdmin) {
+      var logo = document.createElement('img');
+      logo.className = 'ds-support__staff-logo';
+      logo.src = logoSrc;
+      logo.alt = '';
+      logo.setAttribute('aria-hidden', 'true');
+      meta.appendChild(logo);
+    }
+    meta.appendChild(document.createTextNode(author + ' · ' + formatTime(message.created_at)));
 
     wrap.appendChild(bubble);
     wrap.appendChild(meta);
@@ -626,6 +636,7 @@
           lsSet(KEYS.token, state.token);
         }
         if (data.message) appendMessages([data.message], { force: true });
+        if (data.greeting) appendMessages([data.greeting], { force: true });
         if (!state.started && state.token) {
           state.started = true;
           startPolling();

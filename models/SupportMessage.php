@@ -34,6 +34,16 @@ class SupportMessage {
     return $result->num_rows ? $result->fetch_assoc() : null;
   }
 
+  /** Number of messages stored in a conversation (used to detect first contact). */
+  public static function countByConversation(int $conversationId): int {
+    global $dbTableSupportMessages;
+    $result = exec_query(
+      "SELECT COUNT(id) AS cnt FROM $dbTableSupportMessages WHERE conversation_id = ?",
+      ["i", $conversationId]
+    );
+    return $result && $result->num_rows ? (int)$result->fetch_assoc()['cnt'] : 0;
+  }
+
   /**
    * Return messages in ascending order. With $afterId only the newer rows are
    * returned (used by the polling endpoint); otherwise the latest $limit rows.

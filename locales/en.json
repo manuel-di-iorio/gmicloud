@@ -899,6 +899,7 @@
   "support_send": "Send",
   "support_you": "You",
   "support_team": "Staff",
+  "support_auto_reply": "Hi! Thanks for contacting {sitename} support. We've received your request and our team will get back to you as soon as possible.",
   "support_guest": "Guest",
   "support_empty": "No messages",
   "support_closed": "Conversation closed",

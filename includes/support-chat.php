@@ -4,6 +4,7 @@ if (!empty($hideSupportChat)) {
 }
 
 $supportUserName = isset($user["username"]) ? (string)$user["username"] : "";
+$supportLogo = "/" . ltrim((string)($config["logo"] ?? "assets/images/logo.svg"), "/");
 $supportI18n = [
   "you" => __("support_you"),
   "team" => __("support_team"),
@@ -21,7 +22,8 @@ $supportI18n = [
      class="ds-support"
      data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, "UTF-8") ?>"
      data-logged-in="<?= isset($user) ? "1" : "0" ?>"
-     data-user-name="<?= htmlspecialchars($supportUserName, ENT_QUOTES, "UTF-8") ?>">
+     data-user-name="<?= htmlspecialchars($supportUserName, ENT_QUOTES, "UTF-8") ?>"
+     data-logo="<?= htmlspecialchars($supportLogo, ENT_QUOTES, "UTF-8") ?>">
 
   <section id="ds-support-panel" class="ds-support__panel hidden" role="dialog" aria-modal="false" aria-labelledby="ds-support-title">
     <header class="ds-support__header">

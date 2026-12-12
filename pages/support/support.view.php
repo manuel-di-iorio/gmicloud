@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__ . "/../../lib/support.php");
 $supportCsrf = csrf_token();
+$supportLogo = "/" . ltrim((string)($config["logo"] ?? "assets/images/logo.svg"), "/");
 $supportTotalPages = max(1, (int)ceil($supportTotalConversations / $supportPerPage));
 $supportBaseQuery = $_GET;
 unset($supportBaseQuery["page"], $supportBaseQuery["conversation"], $supportBaseQuery["ajax"]);
@@ -36,7 +37,8 @@ $supportStatusBadge = function (string $status): string {
      data-conversation="<?= $supportSelected ? (int)$supportSelected["id"] : 0 ?>"
      data-last-id="<?= !empty($supportMessages) ? (int)$supportMessages[count($supportMessages) - 1]["id"] : 0 ?>"
      data-name="<?= $supportSelected ? htmlspecialchars($supportName($supportSelected), ENT_QUOTES, "UTF-8") : "" ?>"
-     data-team-label="GMI Team"
+     data-team-label="Staff"
+     data-logo="<?= htmlspecialchars($supportLogo, ENT_QUOTES, "UTF-8") ?>"
      data-empty-label="No messages">
 
   <div class="ds-support-admin">
@@ -209,6 +211,9 @@ $supportStatusBadge = function (string $status): string {
                    data-id="<?= (int)$message["id"] ?>">
                 <div class="ds-support__bubble"><?= support_render_body($message["body"]) ?></div>
                 <div class="ds-support__meta">
+                  <?php if ($isAdminMessage) { ?>
+                    <img class="ds-support__staff-logo" src="<?= htmlspecialchars($supportLogo) ?>" alt="" aria-hidden="true">
+                  <?php } ?>
                   <?= htmlspecialchars($author) ?> · <?= htmlspecialchars(date("H:i", strtotime($message["created_at"]))) ?>
                 </div>
               </div>

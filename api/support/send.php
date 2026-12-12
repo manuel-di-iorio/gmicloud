@@ -45,20 +45,42 @@ if ($user === null) {
 
 support_check_conversation_rate((int)$conversation["id"], 20, 60);
 
+$conversationId = (int)$conversation["id"];
 $pageUrl = isset($input["page_url"]) ? mb_substr((string)$input["page_url"], 0, 500) : null;
 $userAgent = isset($_SERVER["HTTP_USER_AGENT"]) ? mb_substr((string)$_SERVER["HTTP_USER_AGENT"], 0, 500) : null;
 
-$message = SupportMessage::create(
-  (int)$conversation["id"],
-  "user",
-  null,
-  $body,
-  ["page_url" => $pageUrl, "user_agent" => $userAgent]
-);
+$db->begin_transaction();
+try {
+  // Serialize concurrent first messages on the same conversation, so the
+  // automatic Staff greeting can only be created once.
+  exec_query(
+    "SELECT id FROM $dbTableSupportConversations WHERE id = ? FOR UPDATE",
+    ["i", $conversationId]
+  );
 
-SupportConversation::touch((int)$conversation["id"], "user");
+  $isFirstMessage = SupportMessage::countByConversation($conversationId) === 0;
 
-$conversationForNotify = SupportConversation::findByIdWithUser((int)$conversation["id"]);
+  $message = SupportMessage::create(
+    $conversationId,
+    "user",
+    null,
+    $body,
+    ["page_url" => $pageUrl, "user_agent" => $userAgent]
+  );
+
+  SupportConversation::touch($conversationId, "user");
+
+  $greeting = $isFirstMessage
+    ? support_auto_greeting_create($conversationId, true)
+    : null;
+
+  $db->commit();
+} catch (Throwable $e) {
+  $db->rollback();
+  throw $e;
+}
+
+$conversationForNotify = SupportConversation::findByIdWithUser($conversationId);
 if ($conversationForNotify) {
   support_discord_notify($conversationForNotify, $message);
 }
@@ -67,4 +89,5 @@ echo json_encode([
   "ok" => true,
   "token" => (string)$conversation["token"],
   "message" => support_message_payload($message),
+  "greeting" => $greeting ? support_message_payload($greeting) : null,
 ]);

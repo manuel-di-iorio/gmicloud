@@ -147,6 +147,22 @@ class SupportConversation {
     );
   }
 
+  /**
+   * Register the automatic Staff greeting: counts as a new unread message for
+   * the user but must not clear the admin unread counter (the user's first
+   * message is what the staff still has to read).
+   */
+  public static function touchAutoStaff(int $conversationId): void {
+    global $dbTableSupportConversations;
+    exec_query(
+      "UPDATE $dbTableSupportConversations
+       SET last_message_at = NOW(),
+           user_unread_count = user_unread_count + 1
+       WHERE id = ?",
+      ["i", $conversationId]
+    );
+  }
+
   public static function markReadByUser(int $conversationId): void {
     global $dbTableSupportConversations;
     exec_query(
