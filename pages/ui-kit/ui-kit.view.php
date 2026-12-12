@@ -469,7 +469,7 @@ $dsSnippet = static function (string $html): string {
     <div class="ui-kit-hero__copy">
       <h2 class="ui-kit-hero__title">One kit.<br><span>Any stack.</span></h2>
       <p class="ui-kit-hero__lead">
-        A small, framework-agnostic component library built from compiled CSS and standards-based custom elements.
+        A small, framework-agnostic component library built from compiled CSS, SCSS sources and standards-based custom elements.
         Use the same markup in plain HTML, PHP, React, Vue, Svelte or any other stack.
       </p>
       <div class="ui-kit-hero__actions">
@@ -502,7 +502,7 @@ $dsSnippet = static function (string $html): string {
     </div>
     <div class="ui-kit-download">
       <div class="ui-kit-download__copy">
-        <p>Download the complete package and use it in any project. It contains the compiled CSS, all web components and a standalone example.</p>
+        <p>Download the complete package and use it in any project. It contains the compiled CSS, the SCSS sources, all web components and a standalone example.</p>
         <a class="ds-btn ds-btn--primary ds-btn--md" href="/assets/ui-kit/dist/gmi-ui-kit-1.0.0.zip" download>
           <i class="fas fa-download" aria-hidden="true"></i> Download UI Kit
         </a>
@@ -510,6 +510,7 @@ $dsSnippet = static function (string $html): string {
       </div>
       <div class="ui-kit-files">
         <div class="ui-kit-file"><span class="ui-kit-file__icon"><i class="fas fa-palette"></i></span><div><code>css/gmi-ui-kit.css</code><small>Design tokens, utilities and ds-* classes</small></div><span class="ui-kit-tag">CSS</span></div>
+        <div class="ui-kit-file"><span class="ui-kit-file__icon"><i class="fab fa-sass"></i></span><div><code>scss/</code><small>Source partials and tokens for deep customization</small></div><span class="ui-kit-tag">SCSS</span></div>
         <div class="ui-kit-file"><span class="ui-kit-file__icon"><i class="fas fa-code"></i></span><div><code>js/components/</code><small>Vanilla custom elements imported by index.js</small></div><span class="ui-kit-tag">JS</span></div>
         <div class="ui-kit-file"><span class="ui-kit-file__icon"><i class="fas fa-file-code"></i></span><div><code>example.html</code><small>Full gallery with every component</small></div><span class="ui-kit-tag">HTML</span></div>
         <div class="ui-kit-file"><span class="ui-kit-file__icon"><i class="fas fa-image"></i></span><div><code>images/</code><small>Logo and empty-state illustration</small></div><span class="ui-kit-tag">ASSETS</span></div>
@@ -542,11 +543,12 @@ HTML
       </div>
       <aside class="ui-kit-note">
         <h3>Framework agnostic</h3>
-        <p>No runtime dependency or build step is required. The components use light DOM, so server-rendered markup remains visible before JavaScript upgrades it.</p>
+        <p>No runtime dependency or build step is required to use the compiled CSS. The components use light DOM, so server-rendered markup remains visible before JavaScript upgrades it.</p>
         <ul>
           <li>Copy the package folder as-is.</li>
           <li>Import the module once and reuse the tags.</li>
           <li>Override the design tokens in <code>:root</code>.</li>
+          <li>Edit <code>scss/app.scss</code> when you need to rebuild the styles.</li>
         </ul>
       </aside>
     </div>

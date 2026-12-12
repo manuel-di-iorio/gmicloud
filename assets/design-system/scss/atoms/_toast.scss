@@ -68,7 +68,6 @@
   border-left-color: var(--ds-color-secondary);
 }
 .ds-toast__icon {
-  margin-top: 0.125rem;
   display: flex;
   width: 1.5rem;
   height: 1.5rem;
@@ -99,6 +98,7 @@
 }
 .ds-toast__title {
   font-size: 0.875rem;
+  line-height: 1.5;
   font-weight: 600;
   color: var(--ds-color-content);
   word-break: break-word;

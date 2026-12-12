@@ -16,6 +16,7 @@ $footerFlush = $footerMarginLeft !== '' ? ' ds-footer--full' : '';
       <h5><?= __("footer_links_title") ?></h5>
       <ul>
         <li><a class="ds-footer__link" href="/documentation.php"><?= __("footer_documentation") ?></a></li>
+        <li><a class="ds-footer__link" href="/ui-kit.php"><?= __("footer_ui_kit") ?></a></li>
         <li><a class="ds-footer__link" href="/terms.php"><?= __("footer_terms") ?></a></li>
         <li><a class="ds-footer__link" href="/privacy.php"><?= __("footer_privacy") ?></a></li>
         <li><a class="ds-footer__link" href="/cookie.php"><?= __("footer_cookie") ?></a></li>

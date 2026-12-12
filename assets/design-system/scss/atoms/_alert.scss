@@ -23,8 +23,11 @@
 .ds-alert--danger {
   border-left-color: var(--ds-color-error);
 }
-.ds-alert__icon {
-  margin-top: 0.125rem;
+/* Share the title's line box so icon and title text stay vertically aligned.
+   The compound selector beats Font Awesome's `.fa { line-height: 1 }`. */
+.ds-alert .ds-alert__icon {
+  margin-top: 0;
+  line-height: 1.5;
   flex-shrink: 0;
 }
 .ds-alert--info .ds-alert__icon {
@@ -41,5 +44,6 @@
 }
 .ds-alert__title {
   font-weight: 600;
+  line-height: 1.45;
   margin-bottom: 0.25rem;
 }
