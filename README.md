@@ -79,6 +79,12 @@ Key configuration sections:
 - **HTTPS** -- Toggle HTTPS enforcement (set behind Cloudflare)
 - **Maintenance** -- Toggle maintenance mode
 
+Maintenance mode (`MAINTENANCE=true`) blocks every write action: browser action
+pages redirect back with a toast and JSON API write endpoints answer `503` with
+`Retry-After`. Read-only pages keep working and show a banner. `migrate.php` and
+the admin *Migrations* tab stay reachable, so maintenance mode can be enabled
+while applying a migration.
+
 ## .htaccess
 
 The root `.htaccess` handles:

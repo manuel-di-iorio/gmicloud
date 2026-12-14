@@ -4,6 +4,7 @@ require_once(__DIR__ . "/../../lib/db.php");
 require_once(__DIR__ . "/../../lib/support.php");
 require_once(__DIR__ . "/../../lib/supportDiscord.php");
 require_once(__DIR__ . "/../../lib/rateLimit.php");
+require_once(__DIR__ . "/../../lib/maintenance.php");
 
 header("Content-Type: application/json");
 header("Cache-Control: no-store");
@@ -11,6 +12,8 @@ header("Cache-Control: no-store");
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
   api_reply_error("Request method not allowed", "MethodNotAllowed", 405);
 }
+
+check_maintenance_api();
 
 check_rate_limit("support_send", 10, 60);
 support_require_csrf();

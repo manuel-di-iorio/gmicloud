@@ -6,8 +6,8 @@ class Ban {
     'primaryKey' => 'ban_id',
     'timestamps' => false,
     'columns'    => [
-      'ban_id'      => ['type' => 'int',     'auto' => true],
-      'player_id'   => ['type' => 'int'],
+      'ban_id'      => ['type' => 'bigint',  'auto' => true],
+      'player_id'   => ['type' => 'bigint'],
       'player_name' => ['type' => 'string'],
       'ip'          => ['type' => 'string',  'nullable' => true],
       'game_id'     => ['type' => 'int'],

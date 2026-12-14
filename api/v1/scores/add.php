@@ -2,6 +2,7 @@
 require_once(__DIR__ . "/../../../lib/db.php");
 require_once(__DIR__ . "/../../../lib/insertScore.php");
 require_once(__DIR__ . "/../../../lib/rateLimit.php");
+require_once(__DIR__ . "/../../../lib/maintenance.php");
 require_once(__DIR__ . "/../../../models/Game.php");
 require_once(__DIR__ . "/../../../models/Player.php");
 require_once(__DIR__ . "/../../../models/Score.php");
@@ -16,9 +17,7 @@ try {
     api_reply_error("Request method not allowed", "MethodNotAllowed", 405);
   }
 
-  if (!empty($config["maintenance"])) {
-    api_reply_error("Service unavailable: maintenance in progress", "MaintenanceMode", 503);
-  }
+  check_maintenance_api();
 
   check_rate_limit('add_score', 10, 60);
 

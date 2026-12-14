@@ -1,6 +1,7 @@
 <?php
 require_once("lib/db.php");
 require_once("lib/checkSession.php");
+require_once("lib/maintenance.php");
 require_once("lib/csrf.php");
 require_once("models/Score.php");
 
@@ -9,6 +10,8 @@ if (!$isAdmin) {
   header("Location: /");
   exit;
 }
+
+check_maintenance();
 
 csrf_validate_request();
 

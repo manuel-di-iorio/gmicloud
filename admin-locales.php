@@ -1,5 +1,6 @@
 <?php
 require_once("lib/db.php");
+require_once("lib/maintenance.php");
 
 if (!isset($user)) {
   echo "ERROR: Not logged in";
@@ -10,6 +11,8 @@ if (!isset($user["admin"]) || (int)$user["admin"] !== 1) {
   echo "ERROR: Not an admin";
   exit;
 }
+
+check_maintenance();
 
 $localesDir = __DIR__ . '/locales';
 $defaultLang = 'en';

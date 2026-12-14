@@ -2,6 +2,7 @@
 require_once("../../lib/db.php");
 require_once("../../lib/insertScore.php");
 require_once("../../lib/rateLimit.php");
+require_once("../../lib/maintenance.php");
 require_once("../../lib/syncHandlers.php");
 require_once("../../models/SyncOperation.php");
 require_once("../../models/Game.php");
@@ -17,9 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] !== "POST") {
   api_reply_error("Request method not allowed", "MethodNotAllowed", 405);
 }
 
-if (!empty($config["maintenance"])) {
-  api_reply_error("Service unavailable: maintenance in progress", "MaintenanceMode", 503);
-}
+check_maintenance_api();
 
 check_rate_limit('sync_batch', 30, 60);
 

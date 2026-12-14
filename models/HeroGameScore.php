@@ -13,7 +13,7 @@ class HeroGameScore {
     'primaryKey' => 'id',
     'timestamps' => true,
     'columns'    => [
-      'id'           => ['type' => 'int',    'auto' => true],
+      'id'           => ['type' => 'bigint', 'auto' => true],
       'player_key'   => ['type' => 'string', 'unique' => true],
       'player_name'  => ['type' => 'string'],
       'score'        => ['type' => 'int'],

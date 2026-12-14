@@ -6,10 +6,10 @@ class SyncOperation {
     'primaryKey'  => 'id',
     'timestamps'  => true,
     'columns'     => [
-      'id'           => ['type' => 'int',      'auto' => true],
+      'id'           => ['type' => 'bigint',   'auto' => true],
       'operation_id' => ['type' => 'string'],
       'game_id'      => ['type' => 'int'],
-      'player_id'    => ['type' => 'int',      'nullable' => true],
+      'player_id'    => ['type' => 'bigint',   'nullable' => true],
       'type'         => ['type' => 'string'],
       'status'       => ['type' => 'string'],
       'result'       => ['type' => 'text',     'nullable' => true],

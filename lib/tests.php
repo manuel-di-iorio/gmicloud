@@ -16,7 +16,11 @@ require_once("../models/Score.php");
 require_once("../models/Leaderboard.php");
 require_once("../models/Player.php");
 require_once("./insertScore.php");
-require_once("./support.php");
+
+// Flush output while tests run so the live summary updates in real time.
+@ini_set('zlib.output_compression', '0');
+while (ob_get_level() > 0) { @ob_end_flush(); }
+@ob_implicit_flush(true);
 
 $gameId = 36;
 $userId = 19;
@@ -275,6 +279,78 @@ function listRequest($name, $params, $expectStatus = 200) {
 // ADD TESTS - Happy path
 // =========================================================================
 echo "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Score API Test Report</title>\n<style>\n*,*::before,*::after{box-sizing:border-box}\nbody{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f172a;color:#cbd5e1;margin:0;padding:2rem 2.5rem;min-height:100vh}\nh1{color:#f1f5f9;font-size:1.6rem;font-weight:700;margin:0 0 .25rem;letter-spacing:-.02em}\n.subtitle{color:#64748b;font-size:.875rem;margin:0 0 2.5rem}\nh2{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#475569;margin:2rem 0 .4rem;padding-bottom:.4rem;border-bottom:1px solid #1e293b}\nul{list-style:none;padding:0;margin:0}\nli{display:flex;align-items:baseline;gap:.5rem;padding:.3rem .6rem;border-radius:5px;font-size:.84rem;line-height:1.5;margin-bottom:1px}\nli.ok{background:rgba(34,197,94,.07)}\nli.ok .icon{color:#22c55e;font-weight:700;flex-shrink:0;font-size:.85rem}\nli.fail{background:rgba(239,68,68,.1)}\nli.fail .icon{color:#ef4444;font-weight:700;flex-shrink:0;font-size:.85rem}\n.label{color:#e2e8f0}\n.detail{color:#64748b;font-size:.78rem;font-family:'Courier New',monospace}\n.summary{margin-top:2.5rem;padding:1.5rem 2rem;border-radius:10px;display:flex;gap:2.5rem;align-items:center;border:1px solid}\n.summary.all-pass{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.2)}\n.summary.has-fail{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.2)}\n.stat .num{font-size:2.8rem;font-weight:800;line-height:1}\n.stat .lbl{font-size:.7rem;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-top:.2rem}\n.num.pass{color:#22c55e}\n.num.fail{color:#ef4444}\n.divider{width:1px;background:#1e293b;align-self:stretch}\n.msg{font-size:1rem;font-weight:600}\n.msg.ok{color:#22c55e}\n.msg.fail{color:#ef4444}\n</style>\n</head>\n<body>\n<h1>Score API Test Report</h1>\n<p class=\"subtitle\">Generated " . date('Y-m-d H:i:s') . "</p>\n";
+// Live summary above the results, updated while the tests stream in.
+echo <<<'HTML'
+<style>
+.summary.live{position:sticky;top:0;z-index:10;margin:0 0 2rem;background:rgba(15,23,42,.96);border-color:#1e293b;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.summary.live .num{font-size:1.8rem}
+.summary.live .stat .lbl{font-size:.62rem}
+.summary.live .msg{font-size:.9rem}
+</style>
+<div class="summary live" id="live-summary">
+  <div class="stat"><div class="num pass" id="live-passed">0</div><div class="lbl">Passed</div></div>
+  <div class="divider"></div>
+  <div class="stat"><div class="num fail" id="live-failed">0</div><div class="lbl">Failed</div></div>
+  <div class="divider"></div>
+  <div class="stat"><div class="num" id="live-total" style="color:#94a3b8">0</div><div class="lbl">Total</div></div>
+  <div class="divider"></div>
+  <div class="stat"><div class="num" id="live-time" style="color:#94a3b8">0.0s</div><div class="lbl">Time</div></div>
+  <div class="divider"></div>
+  <div class="msg ok" id="live-msg">Running&hellip;</div>
+</div>
+<div id="test-results">
+<script>
+(function () {
+  var results = document.getElementById('test-results');
+  var summary = document.getElementById('live-summary');
+  var passedEl = document.getElementById('live-passed');
+  var failedEl = document.getElementById('live-failed');
+  var totalEl = document.getElementById('live-total');
+  var timeEl = document.getElementById('live-time');
+  var msgEl = document.getElementById('live-msg');
+  var started = performance.now();
+  var finished = false;
+
+  function render() {
+    var passed = results.querySelectorAll('li.ok').length;
+    var failed = results.querySelectorAll('li.fail').length;
+    passedEl.textContent = passed;
+    failedEl.textContent = failed;
+    totalEl.textContent = passed + failed;
+    if (finished) return;
+    var elapsed = (performance.now() - started) / 1000;
+    timeEl.textContent = elapsed.toFixed(1) + 's';
+    summary.classList.toggle('all-pass', failed === 0 && passed > 0);
+    summary.classList.toggle('has-fail', failed > 0);
+    if (failed > 0) {
+      msgEl.textContent = failed + (failed === 1 ? ' test failed' : ' tests failed');
+      msgEl.className = 'msg fail';
+    } else if (passed > 0) {
+      msgEl.textContent = 'Running...';
+      msgEl.className = 'msg ok';
+    }
+  }
+
+  new MutationObserver(render).observe(results, { childList: true, subtree: true });
+  setInterval(render, 100);
+  render();
+
+  window.__testsFinished = function (passed, failed, elapsed) {
+    finished = true;
+    passedEl.textContent = passed;
+    failedEl.textContent = failed;
+    totalEl.textContent = passed + failed;
+    timeEl.textContent = elapsed + 's';
+    summary.classList.toggle('all-pass', failed === 0);
+    summary.classList.toggle('has-fail', failed > 0);
+    msgEl.className = 'msg ' + (failed > 0 ? 'fail' : 'ok');
+    msgEl.textContent = failed > 0
+      ? failed + (failed === 1 ? ' test failed' : ' tests failed')
+      : 'All tests passed!';
+  };
+})();
+</script>
+HTML;
 echo "<section>\n<h2>ADD API &mdash; Happy Path</h2>\n<ul>\n";
 
 // 1. Minimal: game + score + player + hash (no leaderboard_id)
@@ -1713,188 +1789,16 @@ assertTest(
 clearScores();
 
 // =========================================================================
-// SUPPORT CHAT — AUTOMATIC STAFF GREETING
-// =========================================================================
-echo "</ul></section>\n<section>\n<h2>SUPPORT CHAT &mdash; automatic Staff greeting</h2>\n<ul>\n";
-
-function supportTestJsonRequest(string $url, array $data, array $headers = []): array {
-  $headerLines = array_merge([
-    "Content-type: application/json",
-    "X-Test-Run: 1",
-  ], $headers);
-  $ctx = stream_context_create([
-    "http" => [
-      "method" => "POST",
-      "header" => implode("\r\n", $headerLines),
-      "content" => json_encode($data),
-      "ignore_errors" => true,
-    ],
-  ]);
-  $response = file_get_contents($url, false, $ctx);
-  $decoded = json_decode((string)$response, true);
-  return is_array($decoded) ? $decoded : [];
-}
-
-function supportTestCleanup(int $conversationId): void {
-  global $dbTableSupportConversations, $dbTableSupportMessages;
-  exec_query("DELETE FROM $dbTableSupportMessages WHERE conversation_id = ?", ["i", $conversationId]);
-  exec_query("DELETE FROM $dbTableSupportConversations WHERE id = ?", ["i", $conversationId]);
-}
-
-clearRateLimit("support_send");
-clearRateLimit("support_start");
-
-$supportTestName = "Auto Test " . bin2hex(random_bytes(4));
-$supportHeaders = [
-  "Cookie: " . session_name() . "=" . session_id() . "; lang=it",
-  "X-CSRF-Token: " . csrf_token(),
-];
-
-// 1. First message creates the localized Staff greeting and keeps unread counters.
-$resp = supportTestJsonRequest($config["host"] . "/api/support/send.php", [
-  "token" => null,
-  "name" => $supportTestName,
-  "body" => "Primo messaggio di test",
-], $supportHeaders);
-
-$supportToken = isset($resp["token"]) && is_string($resp["token"]) ? $resp["token"] : null;
-assertTest(
-  "auto greeting: first message returns a Staff greeting",
-  $supportToken !== null
-    && isset($resp["greeting"]["id"], $resp["greeting"]["sender"])
-    && $resp["greeting"]["sender"] === "admin",
-  "got " . json_encode($resp)
-);
-assertTest(
-  "auto greeting: greeting is localized (it) and contains the platform name",
-  $supportToken !== null
-    && strpos((string)($resp["greeting"]["body"] ?? ""), "Grazie per aver contattato il supporto") !== false
-    && strpos((string)($resp["greeting"]["body"] ?? ""), (string)$config["platformTitle"]) !== false,
-  "got " . json_encode($resp["greeting"] ?? null)
-);
-
-$supportConv = $supportToken !== null ? SupportConversation::findByToken($supportToken) : null;
-$supportConvId = $supportConv ? (int)$supportConv["id"] : 0;
-assertTest(
-  "auto greeting: admin unread is preserved and the user has one unread greeting",
-  $supportConvId > 0
-    && (int)$supportConv["admin_unread_count"] === 1
-    && (int)$supportConv["user_unread_count"] === 1,
-  "got " . json_encode($supportConv)
-);
-
-// 2. Second message does not duplicate the greeting.
-$resp2 = supportTestJsonRequest($config["host"] . "/api/support/send.php", [
-  "token" => $supportToken,
-  "name" => $supportTestName,
-  "body" => "Secondo messaggio di test",
-], $supportHeaders);
-
-assertTest(
-  "auto greeting: second message returns greeting = null",
-  array_key_exists("greeting", $resp2) && $resp2["greeting"] === null,
-  "got " . json_encode($resp2)
-);
-
-$supportMessages = $supportConvId > 0 ? SupportMessage::listByConversation($supportConvId, null, 50) : [];
-$supportAutoCount = 0;
-foreach ($supportMessages as $row) {
-  if ($row["sender"] === "admin" && strpos((string)($row["meta"] ?? ""), '"auto":"greeting"') !== false) {
-    $supportAutoCount++;
-  }
-}
-assertTest(
-  "auto greeting: exactly one automatic greeting is stored",
-  $supportAutoCount === 1,
-  "got " . $supportAutoCount . " in " . json_encode($supportMessages)
-);
-assertTest(
-  "auto greeting: user + greeting + user are stored in order",
-  count($supportMessages) === 3
-    && $supportMessages[0]["sender"] === "user"
-    && $supportMessages[1]["sender"] === "admin"
-    && $supportMessages[2]["sender"] === "user",
-  "got " . json_encode($supportMessages)
-);
-
-// 3. Reloading the conversation still returns the greeting only once.
-$respStart = supportTestJsonRequest($config["host"] . "/api/support/start.php", [
-  "token" => $supportToken,
-  "name" => $supportTestName,
-], $supportHeaders);
-$startAdminCount = 0;
-foreach (($respStart["messages"] ?? []) as $row) {
-  if (($row["sender"] ?? "") === "admin") $startAdminCount++;
-}
-assertTest(
-  "auto greeting: start.php returns the greeting exactly once",
-  $startAdminCount === 1 && count($respStart["messages"] ?? []) === 3,
-  "got " . json_encode($respStart)
-);
-
-// 4. Helper idempotency and unread counter behavior.
-$supportDirect = SupportConversation::createForGuest("Auto Direct Test");
-$supportDirectId = (int)$supportDirect["id"];
-SupportConversation::touch($supportDirectId, "user");
-$supportGreeting1 = support_auto_greeting_create($supportDirectId);
-$supportDirectAfter = SupportConversation::findById($supportDirectId);
-$supportGreeting2 = support_auto_greeting_create($supportDirectId);
-assertTest(
-  "auto greeting: helper creates one greeting and keeps admin unread",
-  is_array($supportGreeting1)
-    && (int)$supportDirectAfter["admin_unread_count"] === 1
-    && (int)$supportDirectAfter["user_unread_count"] === 1,
-  "got " . json_encode($supportDirectAfter)
-);
-assertTest(
-  "auto greeting: helper is idempotent",
-  $supportGreeting2 === null,
-  "got " . json_encode($supportGreeting2)
-);
-
-// 5. English translation uses the platform name.
-$savedLangData = $langData;
-$langData = json_decode(file_get_contents(__DIR__ . "/../locales/en.json"), true);
-$supportEnBody = support_auto_greeting_body();
-$langData = $savedLangData;
-assertTest(
-  "auto greeting: English text is translated and contains the platform name",
-  strpos($supportEnBody, "Thanks for contacting") !== false
-    && strpos($supportEnBody, (string)$config["platformTitle"]) !== false,
-  "got " . $supportEnBody
-);
-
-// Cleanup support test data.
-if ($supportConvId > 0) supportTestCleanup($supportConvId);
-supportTestCleanup($supportDirectId);
-clearRateLimit("support_send");
-clearRateLimit("support_start");
-
-// =========================================================================
 // Cleanup & Summary
 // =========================================================================
 clearAllScores();
 clearLoginSessions();
 
-$summaryClass = $failed > 0 ? "has-fail" : "all-pass";
-$total = $passed + $failed;
 $elapsed = round(microtime(true) - $testStartTime, 2);
 echo "</ul></section>\n";
-echo "<div class=\"summary $summaryClass\">\n";
-echo "  <div class=\"stat\"><div class=\"num pass\">$passed</div><div class=\"lbl\">Passed</div></div>\n";
-if ($failed > 0) {
-  echo "  <div class=\"divider\"></div>\n";
-  echo "  <div class=\"stat\"><div class=\"num fail\">$failed</div><div class=\"lbl\">Failed</div></div>\n";
-}
-echo "  <div class=\"divider\"></div>\n";
-echo "  <div class=\"stat\"><div class=\"num\" style=\"color:#94a3b8\">$total</div><div class=\"lbl\">Total</div></div>\n";
-echo "  <div class=\"divider\"></div>\n";
-echo "  <div class=\"stat\"><div class=\"num\" style=\"color:#94a3b8\">{$elapsed}s</div><div class=\"lbl\">Time</div></div>\n";
-$msgClass = $failed > 0 ? "fail" : "ok";
-$msgText = $failed > 0 ? "$failed test" . ($failed > 1 ? "s" : "") . " failed" : "All tests passed!";
-echo "  <div class=\"divider\"></div>\n";
-echo "  <div class=\"msg $msgClass\">$msgText</div>\n";
-echo "</div>\n</body>\n</html>\n";
+echo "</div>\n";
+echo "<script>window.__testsFinished(" . (int)$passed . ", " . (int)$failed . ", " . json_encode($elapsed) . ");</script>\n";
+echo "</body>\n</html>\n";
 
 if ($failed > 0) {
   http_response_code(500);

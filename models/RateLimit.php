@@ -6,7 +6,7 @@ class RateLimit {
     'primaryKey' => 'id',
     'timestamps' => false,
     'columns'    => [
-      'id'          => ['type' => 'int',     'auto' => true],
+      'id'          => ['type' => 'bigint',  'auto' => true],
       'identifier'  => ['type' => 'string'],
       'endpoint'    => ['type' => 'string'],
       'requested_at'=> ['type' => 'datetime'],

@@ -6,10 +6,10 @@ class Score {
     'primaryKey'  => 'score_id',
     'timestamps'  => true,
     'columns'     => [
-      'score_id'       => ['type' => 'int',      'auto' => true],
+      'score_id'       => ['type' => 'bigint',   'auto' => true],
       'game_id'        => ['type' => 'int'],
       'leaderboard_id' => ['type' => 'int',      'nullable' => true],
-      'player_id'      => ['type' => 'int'],
+      'player_id'      => ['type' => 'bigint'],
       'user_id'        => ['type' => 'int',      'nullable' => true],
       'score'          => ['type' => 'double'],
       'ip'             => ['type' => 'string',   'nullable' => true],

@@ -131,6 +131,12 @@ switch ($activeTab) {
     break;
 
   case 'migrate':
+    // A full table rebuild (INT -> BIGINT on a large table) can exceed the
+    // default 30s execution limit on shared hosting.
+    @set_time_limit(0);
+    @ini_set('max_execution_time', '0');
+    @ignore_user_abort(true);
+
     $migrationsDir = __DIR__ . '/migrations';
     $dbTableMigrations = 'migrations';
 

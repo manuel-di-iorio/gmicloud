@@ -12,6 +12,12 @@ if (!isset($user["admin"]) || (int)$user["admin"] !== 1) {
   exit;
 }
 
+// A full table rebuild (INT -> BIGINT on a large table) can exceed the default
+// 30s execution limit on shared hosting, so let the migration run to completion.
+@set_time_limit(0);
+@ini_set('max_execution_time', '0');
+@ignore_user_abort(true);
+
 $migrationsDir = __DIR__ . '/migrations';
 $dbTableMigrations = 'migrations';
 

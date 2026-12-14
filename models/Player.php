@@ -6,7 +6,7 @@ class Player {
     'primaryKey' => 'player_id',
     'timestamps' => false,
     'columns'    => [
-      'player_id' => ['type' => 'int',    'auto' => true],
+      'player_id' => ['type' => 'bigint', 'auto' => true],
       'username'  => ['type' => 'string', 'unique' => true],
       'user_id'   => ['type' => 'int',    'nullable' => true],
       'game_id'   => ['type' => 'int',    'nullable' => true],
