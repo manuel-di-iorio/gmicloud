@@ -6,7 +6,7 @@ A server-side platform for managing game leaderboards, scores, and player data. 
 
 | Layer | Technology |
 |---|---|
-| Language | PHP 8 (vanilla, no framework) |
+| Language | PHP 8.0+ (vanilla, no framework) |
 | Database | MySQL (mysqli, prepared statements) |
 | Auth | Discord OAuth2 (developers), separate player auth flow |
 | Session | AES-128-CBC encrypted cookies with HMAC-SHA256 signing |

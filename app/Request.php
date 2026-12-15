@@ -6,11 +6,11 @@ namespace App;
 final class Request
 {
     public function __construct(
-        public readonly string $method,
-        public readonly string $path,
-        public readonly string $queryString,
-        public readonly bool $trailingSlash = false,
-        public readonly bool $invalid = false,
+        public string $method,
+        public string $path,
+        public string $queryString,
+        public bool $trailingSlash = false,
+        public bool $invalid = false,
     ) {
     }
 

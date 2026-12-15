@@ -5,13 +5,13 @@ namespace App;
 
 final class Route
 {
-    public readonly string $name;
+    public string $name;
     /** @var string[] */
-    public readonly array $methods;
-    public readonly string $path;
-    public readonly string $handler;
+    public array $methods;
+    public string $path;
+    public string $handler;
     /** @var array<string, mixed> */
-    public readonly array $options;
+    public array $options;
     private string $regex;
     /** @var array<int, array{static: bool, value: string, regex?: string}> */
     private array $segments = [];

@@ -73,7 +73,7 @@ function url(string $path, array $query = []): string
  *
  * @param array<string, mixed> $query
  */
-function redirect(string $target, array $query = [], int $status = 302, bool $allowExternal = false): never
+function redirect(string $target, array $query = [], int $status = 302, bool $allowExternal = false): void
 {
     $target = str_replace(["\r", "\n"], '', trim($target));
     if ($target === '') {
@@ -117,7 +117,7 @@ function redirect(string $target, array $query = [], int $status = 302, bool $al
  *
  * @param array<string, mixed> $query
  */
-function redirect_legacy(string $target, array $query = [], int $status = 302): never
+function redirect_legacy(string $target, array $query = [], int $status = 302): void
 {
     redirect($target, $query, $status);
 }

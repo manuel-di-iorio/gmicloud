@@ -178,10 +178,10 @@ Rules:
 
 - `url(string $path, array $query = []): string` — builds and canonicalizes an
   internal URL.
-- `redirect(string $target, array $query = [], int $status = 302, bool $allowExternal = false): never`
+- `redirect(string $target, array $query = [], int $status = 302, bool $allowExternal = false): void`
   — canonicalizes the target, preserves query/fragment, rejects external and
   protocol-relative URLs unless explicitly allowed, then exits.
-- `redirect_legacy(string $target, array $query = [], int $status = 302): never`.
+- `redirect_legacy(string $target, array $query = [], int $status = 302): void`.
 - `canonicalize_url(string $url): string`.
 
 ## Proxy contract (`proxy.php`)
