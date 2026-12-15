@@ -1,11 +1,11 @@
 import { DsElement, define, attr, flag, cls, el } from './core.js';
 
-const KNOBS = { sm: { size: 16, shift: 13 }, md: { size: 18, shift: 15 }, lg: { size: 22, shift: 19 } };
+const KNOBS = { sm: { size: 15, shift: 13 }, md: { size: 17, shift: 16 }, lg: { size: 21, shift: 19 } };
 
 /**
- * `<ds-toggle on href="/toggle.php?id=1" label-on="Enable" label-off="Disable">`
- * Presentation only: the anchor keeps its href (or the data-post-* contract
- * used by the PHP helper), so existing handlers keep working.
+ * `<ds-toggle on label-on="Enable" label-off="Disable"></ds-toggle>` is a
+ * standalone switch that toggles on click; with `href` (or the data-post-*
+ * contract used by the PHP helper) it renders a link instead.
  */
 export class DsToggle extends DsElement {
   static observedAttributes = ['on', 'href', 'size', 'label-on', 'label-off', 'url', 'method', 'body'];
@@ -16,10 +16,13 @@ export class DsToggle extends DsElement {
       this._root = existing;
       this._track = existing.querySelector('.ds-toggle__track');
       this._knob = existing.querySelector('.ds-toggle__knob');
+      this.bindStandalone();
       return;
     }
 
-    const root = el('a', 'ds-toggle ui-toggle');
+    const hasUrl = this.hasAttribute('href') || this.hasAttribute('url');
+    const root = el(hasUrl ? 'a' : 'button', 'ds-toggle ui-toggle');
+    if (!hasUrl) root.setAttribute('type', 'button');
     const track = el('span', 'ds-toggle__track');
     const knob = el('span', 'ds-toggle__knob');
     track.appendChild(knob);
@@ -28,6 +31,12 @@ export class DsToggle extends DsElement {
     this._root = root;
     this._track = track;
     this._knob = knob;
+    this.bindStandalone();
+  }
+
+  bindStandalone() {
+    if (!this._root || this._root.tagName !== 'BUTTON') return;
+    this._root.addEventListener('click', () => this.toggleAttribute('on'));
   }
 
   update() {
@@ -36,17 +45,19 @@ export class DsToggle extends DsElement {
     const size = KNOBS[attr(this, 'size', 'md')] ? attr(this, 'size', 'md') : 'md';
     const { size: knob, shift } = KNOBS[size];
 
-    const url = this.getAttribute('href') ?? this.getAttribute('url') ?? '#';
-    const method = attr(this, 'method', 'GET').toUpperCase();
-    const body = this.getAttribute('body');
+    if (this._root.tagName === 'A') {
+      const url = this.getAttribute('href') ?? this.getAttribute('url') ?? '#';
+      const method = attr(this, 'method', 'GET').toUpperCase();
+      const body = this.getAttribute('body');
 
-    if (method === 'POST' && body !== null) {
-      this._root.setAttribute('href', 'javascript:void(0)');
-      this._root.setAttribute('data-post-url', url);
-      this._root.setAttribute('data-post-body', body);
-      this._root.setAttribute('data-ui-toggle-post', '1');
-    } else {
-      this._root.setAttribute('href', url);
+      if (method === 'POST' && body !== null) {
+        this._root.setAttribute('href', 'javascript:void(0)');
+        this._root.setAttribute('data-post-url', url);
+        this._root.setAttribute('data-post-body', body);
+        this._root.setAttribute('data-ui-toggle-post', '1');
+      } else {
+        this._root.setAttribute('href', url);
+      }
     }
 
     const title = on ? attr(this, 'label-on', 'Enable') : attr(this, 'label-off', 'Disable');

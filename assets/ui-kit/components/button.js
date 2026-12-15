@@ -1,7 +1,7 @@
 import { DsElement, define, attr, flag, cls, syncClasses, icon } from './core.js';
 
 const VARIANTS = new Set([
-  'primary', 'secondary', 'accent', 'light', 'outline-light',
+  'primary', 'secondary', 'light', 'outline-light',
   'ghost', 'ghost-light', 'text', 'danger', 'success', 'warning',
 ]);
 const SIZES = new Set(['sm', 'md', 'lg', 'icon']);

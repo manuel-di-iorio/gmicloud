@@ -19,7 +19,7 @@ function ui_page_header(string $title, array $options = []): string {
   if ($backUrl) {
     $label = htmlspecialchars((string) $backLabel, ENT_QUOTES, 'UTF-8');
     $backHtml = '<a href="' . htmlspecialchars($backUrl, ENT_QUOTES, 'UTF-8') . '" class="ds-page-header__back"'
-      . ($label ? ' title="' . $label . '" aria-label="' . $label . '" data-tippy-content="' . $label . '"' : '') . '>'
+      . ($label ? ' aria-label="' . $label . '" data-tippy-content="' . $label . '"' : '') . '>'
       . '<i class="fas fa-arrow-left" aria-hidden="true"></i></a>';
   }
 
@@ -43,7 +43,7 @@ function ui_page_header(string $title, array $options = []): string {
     . '</div></div>';
 
   return ui_component('ds-page-header', [
-    'title' => $title,
+    'heading' => $title,
     'desc' => $desc ?: null,
     'badge' => $badge ?: null,
     'badge-variant' => $badgeColor ?: null,

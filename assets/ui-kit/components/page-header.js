@@ -1,13 +1,22 @@
 import { DsElement, define, attr, cls, el, moveChildren } from './core.js';
 
 /**
- * `<ds-page-header title="Game" desc="…" badge="New" back-url="/games.php">`
+ * `<ds-page-header heading="Game" desc="…" badge="New" back-url="/games.php">`
  * Extra actions can be passed with `data-slot="actions"`.
+ *
+ * `heading` is used instead of `title` because the native title attribute
+ * would make the browser show a tooltip over the whole header.
  */
 export class DsPageHeader extends DsElement {
-  static observedAttributes = ['title', 'desc', 'badge', 'badge-variant', 'back-url', 'back-label'];
+  static observedAttributes = ['heading', 'title', 'desc', 'badge', 'badge-variant', 'back-url', 'back-label'];
 
   upgrade() {
+    const legacyTitle = this.getAttribute('title');
+    if (legacyTitle !== null) {
+      if (!this.hasAttribute('heading')) this.setAttribute('heading', legacyTitle);
+      this.removeAttribute('title');
+    }
+
     const existing = this.querySelector(':scope > .ds-page-header');
     if (existing) {
       this._prebuilt = true;
@@ -24,7 +33,6 @@ export class DsPageHeader extends DsElement {
       back.setAttribute('href', backUrl);
       const label = this.getAttribute('back-label');
       if (label) {
-        back.setAttribute('title', label);
         back.setAttribute('aria-label', label);
         back.setAttribute('data-tippy-content', label);
       }
@@ -52,7 +60,7 @@ export class DsPageHeader extends DsElement {
     if (!this._root || this._prebuilt) return;
 
     const heading = this._root.querySelector('.ui-page-header_h1');
-    if (heading) heading.textContent = attr(this, 'title');
+    if (heading) heading.textContent = attr(this, 'heading', attr(this, 'title'));
 
     const desc = this._root.querySelector('.ds-page-header__desc');
     const text = this.getAttribute('desc');

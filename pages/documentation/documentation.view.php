@@ -545,10 +545,6 @@ Cloud-&gt;Login(OnLogin);</pre>
     <p><i class="fas fa-info-circle mr-2"></i><?= __('docs_api_advanced_banner') ?></p>
   </div>
 
-  <div class="panel-info mb-6">
-    <p><i class="fas fa-code-branch mr-2"></i><?= __('docs_api_legacy_note') ?></p>
-  </div>
-
   <p class="documentation-text font-semibold mb-4"><?= __('docs_subtitle') ?></p>
 
   <!-- POST /scores Accordion -->

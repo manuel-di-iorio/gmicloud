@@ -17,12 +17,10 @@ function ui_button($label, $variant = 'primary', $size = 'md', $options = []) {
 
   $map = [
     'primary' => 'ds-btn--primary', 'secondary' => 'ds-btn--secondary',
-    'accent' => 'ds-btn--accent', 'light' => 'ds-btn--light',
-    'outline-light' => 'ds-btn--outline-light', 'ghost' => 'ds-btn--ghost',
-    'ghost-light' => 'ds-btn--ghost-light', 'text' => 'ds-btn--text',
-    'danger' => 'ds-btn--danger', 'success' => 'ds-btn--success',
-    // legacy aliases
-    'warning' => 'ds-btn--accent',
+    'light' => 'ds-btn--light', 'outline-light' => 'ds-btn--outline-light',
+    'ghost' => 'ds-btn--ghost', 'ghost-light' => 'ds-btn--ghost-light',
+    'text' => 'ds-btn--text', 'danger' => 'ds-btn--danger',
+    'success' => 'ds-btn--success', 'warning' => 'ds-btn--warning',
   ];
   $sizes = ['sm' => 'ds-btn--sm', 'md' => 'ds-btn--md', 'lg' => 'ds-btn--lg', 'icon' => 'ds-btn--icon'];
 

@@ -1,4 +1,4 @@
-import { DsElement, define, attr, cls, syncClasses, icon, moveChildren } from './core.js';
+import { DsElement, define, attr, syncClasses, icon, moveChildren } from './core.js';
 
 const VARIANTS = {
   default: 'ds-badge--neutral',
@@ -36,32 +36,4 @@ export class DsBadge extends DsElement {
   }
 }
 
-/** `<ds-category-label category="tutorial">Tutorial</ds-category-label>` */
-export class DsCategoryLabel extends DsElement {
-  static observedAttributes = ['category'];
-
-  upgrade() {
-    const existing = this.querySelector(':scope > .ds-category-label');
-    if (existing) {
-      this._root = existing;
-      return;
-    }
-    const root = document.createElement('span');
-    moveChildren(this, root);
-    this.appendChild(root);
-    this._root = root;
-  }
-
-  update() {
-    if (!this._root) return;
-    const category = attr(this, 'category', 'tutorial');
-    syncClasses(
-      this._root,
-      ['ds-category-label', cls(`ds-category-label--${category}`)],
-      ['ds-category-label'],
-    );
-  }
-}
-
 define('ds-badge', DsBadge);
-define('ds-category-label', DsCategoryLabel);

@@ -46,12 +46,12 @@
 .ds-btn--secondary:hover {
   background: #f5f7f9;
 }
-.ds-btn--accent {
+.ds-btn--warning {
   background: var(--ds-color-accent);
   color: #fff;
   border-color: var(--ds-color-accent);
 }
-.ds-btn--accent:hover {
+.ds-btn--warning:hover {
   background: var(--ds-color-accent-warm);
 }
 .ds-btn--light {

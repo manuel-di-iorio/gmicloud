@@ -63,7 +63,7 @@ $dsSnippet = static function (string $html): string {
     color: var(--ds-color-success);
     border-color: var(--ds-color-success);
   }
-  .ui-kit-tok-tag { color: var(--ds-color-category-game-jam); font-weight: 600; }
+  .ui-kit-tok-tag { color: #4615B2; font-weight: 600; }
   .ui-kit-tok-attr { color: var(--ui-kit-brand); }
   .ui-kit-tok-string { color: var(--ds-color-success); }
   .ui-kit-tok-punct { color: var(--ds-color-content-muted); }
@@ -467,7 +467,7 @@ $dsSnippet = static function (string $html): string {
 <div class="internal-page ui-kit-page">
   <section id="introduction" class="ui-kit-hero">
     <div class="ui-kit-hero__copy">
-      <h2 class="ui-kit-hero__title">One kit.<br><span>Any stack.</span></h2>
+      <h2 class="ui-kit-hero__title">GMI <span>UI Kit</span></h2>
       <p class="ui-kit-hero__lead">
         A small, framework-agnostic component library built from compiled CSS, SCSS sources and standards-based custom elements.
         Use the same markup in plain HTML, PHP, React, Vue, Svelte or any other stack.
@@ -541,16 +541,6 @@ $dsSnippet = static function (string $html): string {
 HTML
         ) ?>
       </div>
-      <aside class="ui-kit-note">
-        <h3>Framework agnostic</h3>
-        <p>No runtime dependency or build step is required to use the compiled CSS. The components use light DOM, so server-rendered markup remains visible before JavaScript upgrades it.</p>
-        <ul>
-          <li>Copy the package folder as-is.</li>
-          <li>Import the module once and reuse the tags.</li>
-          <li>Override the design tokens in <code>:root</code>.</li>
-          <li>Edit <code>scss/app.scss</code> when you need to rebuild the styles.</li>
-        </ul>
-      </aside>
     </div>
   </section>
 
@@ -565,7 +555,6 @@ HTML
   <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center">
     <ds-button variant="primary" size="md">Primary</ds-button>
     <ds-button variant="secondary" size="md">Secondary</ds-button>
-    <ds-button variant="accent" size="md">Accent</ds-button>
     <ds-button variant="ghost" size="md">Ghost</ds-button>
     <ds-button variant="danger" size="md">Danger</ds-button>
     <ds-button variant="success" size="md">Success</ds-button>
@@ -587,13 +576,28 @@ HTML
     <ds-button variant="primary" size="md" full>Full width</ds-button>
   </div>
   <?= $dsSnippet(<<<'HTML'
+<!-- Variants -->
 <ds-button variant="primary" size="md">Primary</ds-button>
+<ds-button variant="secondary" size="md">Secondary</ds-button>
+<ds-button variant="ghost" size="md">Ghost</ds-button>
+<ds-button variant="danger" size="md">Danger</ds-button>
+<ds-button variant="success" size="md">Success</ds-button>
 <ds-button variant="warning" size="md">Warning</ds-button>
 <ds-button variant="text" size="md">Text</ds-button>
+
+<!-- Variants for dark backgrounds -->
 <ds-button variant="light" size="md">Light</ds-button>
 <ds-button variant="outline-light" size="md">Outline light</ds-button>
 <ds-button variant="ghost-light" size="md">Ghost light</ds-button>
+
+<!-- Sizes -->
+<ds-button variant="primary" size="sm">Small</ds-button>
+<ds-button variant="primary" size="md">Medium</ds-button>
+<ds-button variant="primary" size="lg">Large</ds-button>
 <ds-button variant="secondary" size="icon" icon="fas fa-cog" aria-label="Settings"></ds-button>
+
+<!-- States and options -->
+<ds-button variant="primary" size="md" icon="fas fa-save">With icon</ds-button>
 <ds-button variant="primary" size="md" loading>Loading</ds-button>
 <ds-button variant="primary" size="md" disabled>Disabled</ds-button>
 <ds-button variant="primary" size="md" full>Full width</ds-button>
@@ -621,18 +625,13 @@ HTML
     <ds-badge variant="success">Success</ds-badge>
     <ds-badge variant="warning">Warning</ds-badge>
     <ds-badge variant="danger">Danger</ds-badge>
-    <ds-category-label category="tutorial">Tutorial</ds-category-label>
-    <ds-category-label category="news">News</ds-category-label>
-    <ds-category-label category="game-jam">Game Jam</ds-category-label>
-    <ds-category-label category="competition">Competition</ds-category-label>
   </div>
   <?= $dsSnippet(<<<'HTML'
+<ds-badge>Neutral</ds-badge>
+<ds-badge variant="accent">Accent</ds-badge>
 <ds-badge variant="success">Success</ds-badge>
+<ds-badge variant="warning">Warning</ds-badge>
 <ds-badge variant="danger">Danger</ds-badge>
-<ds-category-label category="tutorial">Tutorial</ds-category-label>
-<ds-category-label category="news">News</ds-category-label>
-<ds-category-label category="game-jam">Game Jam</ds-category-label>
-<ds-category-label category="competition">Competition</ds-category-label>
 HTML
   ) ?>
 
@@ -695,7 +694,7 @@ HTML
       <input type="range" id="demo_range" class="ds-range" min="0" max="100" value="60">
     </div>
     <div class="ds-field" style="display:flex;align-items:center;gap:0.75rem">
-      <ds-toggle on href="#" label-on="On" label-off="Off"></ds-toggle>
+      <ds-toggle on label-on="On" label-off="Off"></ds-toggle>
       <span class="ds-muted">Toggle</span>
     </div>
     <ds-checkbox name="demo_check" checked label="Accept" description="Optional description"></ds-checkbox>
@@ -717,7 +716,7 @@ HTML
 
 <input type="range" class="ds-range" min="0" max="100" value="60">
 
-<ds-toggle on href="/settings" label-on="On" label-off="Off"></ds-toggle>
+<ds-toggle on label-on="On" label-off="Off"></ds-toggle>
 
 <ds-checkbox name="accept" checked label="Accept" description="Optional description"></ds-checkbox>
 
@@ -896,8 +895,8 @@ HTML
   <?= $dsSnippet('<ds-code code="gmi_init(GAME_ID, &quot;SECRET&quot;);"></ds-code>') ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Page header</h2>
-  <ds-page-header title="Page title" desc="Short description" badge="New" back-url="/home"></ds-page-header>
-  <?= $dsSnippet('<ds-page-header title="Page title" desc="Short description" badge="New" back-url="/home"></ds-page-header>') ?>
+  <ds-page-header heading="Page title" desc="Short description" badge="New" back-url="/home"></ds-page-header>
+  <?= $dsSnippet('<ds-page-header heading="Page title" desc="Short description" badge="New" back-url="/home"></ds-page-header>') ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Breadcrumbs</h2>
   <div class="ds-panel">
