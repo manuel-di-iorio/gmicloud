@@ -67,7 +67,6 @@ function ui_input($name, $options = []) {
   return ui_component('ds-input', [
     'type' => $type,
     'name' => $name,
-    'id' => $id,
     'label' => $label ?: null,
     'value' => (!$isCheckbox && $value !== '') ? (string) $value : null,
     'placeholder' => $placeholder ?: null,

@@ -1,7 +1,7 @@
 <header class="ds-landing-header" role="banner">
   <div class="ds-landing-header__inner">
     <a href="/" title="GMI Cloud - Home" class="ds-landing-header__logo">
-      <img src="/assets/images/logo.webp" alt="GMI Cloud" width="1940" height="368" decoding="async">
+      <img src="/assets/images/logo-480.webp" srcset="/assets/images/logo-240.webp 240w, /assets/images/logo-480.webp 480w" sizes="202px" alt="GMI Cloud" width="1940" height="368" decoding="async">
     </a>
 
     <!-- Desktop navigation -->
@@ -314,8 +314,6 @@
     </div>
   </div>
 </div>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 window.HERO_GAME_CONFIG = <?= json_encode([
   'mode'      => 'endless',
@@ -350,4 +348,51 @@ window.HERO_GAME_CONFIG = <?= json_encode([
   ],
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
-<script defer src="/assets/js/dist/hero-game.min.js?v=<?= asset_version('assets/js/dist/hero-game.min.js') ?>"></script>
+<script>
+(function () {
+  var hero = document.getElementById('hero-stage');
+  if (!hero) return;
+
+  // The 3D scene is a large progressive enhancement: skip it when the user
+  // prefers reduced motion / saves data or when only software WebGL exists
+  // (e.g. headless browsers, VMs). The hero gradient stays as the fallback.
+  function canRunHero() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    var connection = navigator.connection;
+    if (connection && connection.saveData) return false;
+    if (!window.WebGLRenderingContext) return false;
+    try {
+      var probe = document.createElement('canvas');
+      var attrs = { failIfMajorPerformanceCaveat: true };
+      var gl = probe.getContext('webgl', attrs) || probe.getContext('experimental-webgl', attrs);
+      if (!gl) return false;
+      var debug = gl.getExtension('WEBGL_debug_renderer_info');
+      var rendererName = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      var lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      return !/swiftshader|llvmpipe|software|basic render/i.test(String(rendererName || ''));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  if (!canRunHero()) return;
+
+  var steps = [
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js',
+    <?= json_encode('/assets/js/dist/hero-game.min.js?v=' . asset_version('assets/js/dist/hero-game.min.js')) ?>
+  ];
+  function loadStep(index) {
+    if (index >= steps.length) return;
+    var script = document.createElement('script');
+    script.src = steps[index];
+    script.async = false;
+    script.onload = function () { loadStep(index + 1); };
+    document.body.appendChild(script);
+  }
+  function boot() { loadStep(0); }
+  if (document.readyState === 'complete') boot();
+  else window.addEventListener('load', boot, { once: true });
+})();
+</script>

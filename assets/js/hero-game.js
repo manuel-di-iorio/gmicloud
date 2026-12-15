@@ -1986,28 +1986,52 @@
 
   var clock = new THREE.Clock();
   var elapsed = 0;
-  var running = true, raf = 0;
-  function frame() {
+  var running = false, raf = 0;
+  var pageVisible = !document.hidden;
+  var heroVisible = true;
+  var lastFrame = 0;
+
+  function startLoop() {
+    if (running) return;
+    running = true;
+    lastFrame = 0;
+    clock.getDelta();
+    raf = requestAnimationFrame(frame);
+  }
+  function stopLoop() {
     if (!running) return;
+    running = false;
+    cancelAnimationFrame(raf);
+  }
+  function syncLoop() {
+    if (pageVisible && heroVisible) startLoop();
+    else stopLoop();
+  }
+
+  function frame(now) {
+    if (!running) return;
+    raf = requestAnimationFrame(frame);
+    // Attract / recap idle at 30 fps; gameplay stays at 60 fps.
+    var minInterval = state === 'playing' ? 0 : 33;
+    if (minInterval && lastFrame && now - lastFrame < minInterval) return;
     var dt = Math.min(clock.getDelta(), 0.05);
+    lastFrame = now;
     elapsed += dt;
     step(dt, elapsed);
     renderFrame();
-    raf = requestAnimationFrame(frame);
   }
 
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
-      var vis = entries[0].isIntersecting && !document.hidden;
-      if (vis && !running) { running = true; clock.getDelta(); raf = requestAnimationFrame(frame); }
-      else if (!vis && running) { running = false; cancelAnimationFrame(raf); }
+      heroVisible = entries[0].isIntersecting;
+      syncLoop();
     }, { threshold: 0.05 }).observe(hero);
   }
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && running) { running = false; cancelAnimationFrame(raf); }
-    else if (!document.hidden && !running) { running = true; clock.getDelta(); raf = requestAnimationFrame(frame); }
+    pageVisible = !document.hidden;
+    syncLoop();
   });
-  raf = requestAnimationFrame(frame);
+  syncLoop();
 
   // Minimal hook for automated testing.
   window.heroGame = {

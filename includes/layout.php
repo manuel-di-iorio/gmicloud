@@ -63,7 +63,8 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
 
     <link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_version('assets/css/app.css') ?>">
     <script defer src="/assets/ui-kit/dist/ui-kit.min.js?v=<?= asset_version('assets/ui-kit/dist/ui-kit.min.js') ?>"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"></noscript>
     <?php if ($needsChart): ?>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <?php endif; ?>
@@ -84,7 +85,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <main class="ds-content<?= $isIndexPage || !empty($hidePageHeader) ? ' ds-content--full' : '' ?>">
       <?php if (!$isIndexPage && empty($hidePageHeader)) { ?>
         <header id="portfolio" class="pb-0">
-          <a href="/"><img src="/assets/images/logo.webp" class="shape-circle LogoSmall float-right m-4 hidden w-[120px]" id="logo-small" width="1940" height="368" alt="Logo" decoding="async"></a>
+          <a href="/"><img src="/assets/images/logo-240.webp" srcset="/assets/images/logo-240.webp 240w, /assets/images/logo-480.webp 480w" sizes="120px" class="shape-circle LogoSmall float-right m-4 hidden w-[120px]" id="logo-small" width="1940" height="368" alt="Logo" decoding="async"></a>
           <button type="button" id="btn-sidebar-open" class="ds-btn ds-btn--secondary ds-btn--sm" onclick="w3_open()" aria-label="Menu"><i class="fas fa-bars"></i></button>
           <?php if (!empty($breadcrumbs)) { ?>
             <?= ui_breadcrumbs($breadcrumbs, ['class' => 'ds-breadcrumbs--page', 'id' => 'ds-breadcrumbs']) ?>

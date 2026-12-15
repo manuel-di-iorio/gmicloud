@@ -11,12 +11,12 @@ $footerGo = function_exists('canonicalize_url')
 <footer class="ds-footer<?= $footerFlush ?>">
   <div class="ds-footer__grid">
     <div class="ds-footer__col">
-      <a href="/"><img src="/assets/images/logo.webp" style="margin-bottom:0.75rem;max-width:120px;height:auto" alt="Logo" width="1940" height="368" loading="lazy" decoding="async" fetchpriority="low"></a>
+      <a href="/"><img src="/assets/images/logo-240.webp" srcset="/assets/images/logo-240.webp 240w, /assets/images/logo-480.webp 480w" sizes="120px" style="margin-bottom:0.75rem;max-width:120px;height:auto" alt="Logo" width="1940" height="368" loading="lazy" decoding="async" fetchpriority="low"></a>
       <p style="font-size:0.9em;line-height:1.6"><?= __("footer_about") ?></p>
       <p style="font-size:0.9em;line-height:1.6">&copy; <?= date("Y") ?> <?= __("footer_company") ?>. <?= __("footer_copyright") ?></p>
     </div>
     <div class="ds-footer__col">
-      <h5><?= __("footer_links_title") ?></h5>
+      <h2 class="ds-footer__title"><?= __("footer_links_title") ?></h2>
       <ul>
         <li><a class="ds-footer__link" href="/documentation"><?= __("footer_documentation") ?></a></li>
         <li><a class="ds-footer__link" href="/ui-kit"><?= __("footer_ui_kit") ?></a></li>
@@ -28,7 +28,7 @@ $footerGo = function_exists('canonicalize_url')
       </ul>
     </div>
     <div class="ds-footer__col">
-      <h5><?= __("footer_follow_title") ?></h5>
+      <h2 class="ds-footer__title"><?= __("footer_follow_title") ?></h2>
       <?= ui_social_icon("https://discord.gg/85RCMD9VQD", "fab fa-discord", ["label" => "Discord"]) ?>
       <?= ui_social_icon("https://www.facebook.com/gmitalia", "fab fa-facebook-f", ["label" => "Facebook"]) ?>
       <?= ui_social_icon("https://twitter.com/gamemakerita", "fab fa-twitter", ["label" => "Twitter"]) ?>

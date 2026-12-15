@@ -49,7 +49,10 @@ export class DsInput extends DsElement {
   update() {
     if (!this._control || this._prebuilt) return;
 
-    const id = this.getAttribute('id') || this.getAttribute('name') || `ds-input-${++counter}`;
+    const hostId = this.getAttribute('id');
+    const id = hostId
+      ? `${hostId}-input`
+      : (this.getAttribute('name') || `ds-input-${++counter}`);
     this._control.id = id;
     this._control.name = attr(this, 'name');
 

@@ -73,7 +73,7 @@
 }
 .ds-btn--ghost {
   background: transparent;
-  color: #6b7280;
+  color: var(--ds-color-content-muted);
   border-color: transparent;
 }
 .ds-btn--ghost:hover {
@@ -90,7 +90,7 @@
   background: rgba(255, 255, 255, 0.1);
 }
 .ds-btn--text {
-  color: #6b7280;
+  color: var(--ds-color-content-muted);
   background: transparent;
   border-color: transparent;
   padding-left: 0;
