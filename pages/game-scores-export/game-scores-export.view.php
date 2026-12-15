@@ -15,7 +15,7 @@
             <i class="fas fa-info-circle"></i> <span id="export-summary-text"></span>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            ' . ui_button(__('scores_export_cancel'), 'secondary', 'md', ['href' => 'game-scores.php?id=' . $gameId . ($leaderboardId ? '&leaderboard_id=' . $leaderboardId : '')]) . '
+            ' . ui_button(__('scores_export_cancel'), 'secondary', 'md', ['href' => '/games/' . $gameId . ($leaderboardId ? '/leaderboards/' . $leaderboardId . '/scores' : '/scores')]) . '
             ' . ui_button(__('scores_export_start'), 'primary', 'md', ['icon' => 'fa fa-cloud-download-alt', 'attrs' => ['id' => 'btn-start-export', 'onclick' => 'startExport()']]) . '
           </div>
         </div>', [
@@ -51,7 +51,7 @@
             <span id="export-complete-count">0</span> ' . __('scores_export_complete_rows') . '
           </div>
           <div id="export-complete-actions" class="flex justify-end gap-2 pt-2">
-            ' . ui_button(__('scores_export_back'), 'secondary', 'md', ['href' => 'game-scores.php?id=' . $gameId . ($leaderboardId ? '&leaderboard_id=' . $leaderboardId : '')]) . '
+            ' . ui_button(__('scores_export_back'), 'secondary', 'md', ['href' => '/games/' . $gameId . ($leaderboardId ? '/leaderboards/' . $leaderboardId . '/scores' : '/scores')]) . '
             ' . ui_button(__('scores_export_download'), 'primary', 'md', ['icon' => 'fa fa-download', 'attrs' => ['id' => 'btn-download-export']]) . '
           </div>
         </div>', [
@@ -92,7 +92,7 @@ function startExport() {
   formData.append('env', env);
   formData.append('csrf_token', csrfToken);
 
-  fetch('game-scores-export.php?id=<?= $gameId ?><?= $leaderboardId ? '&leaderboard_id=' . $leaderboardId : '' ?>', {
+  fetch('/games/<?= $gameId ?>/scores/export<?= $leaderboardId ? '?leaderboard_id=' . $leaderboardId : '' ?>', {
     method: 'POST',
     body: formData
   })

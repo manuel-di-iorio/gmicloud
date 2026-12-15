@@ -8,14 +8,14 @@ require_once("lib/csrf.php");
 require_once("models/Leaderboard.php");
 
 if (!isset($_GET["id"])) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
 $gameId = (int)$_GET["id"];
 $gameResult = Game::getByIdWithAccess($gameId, $user["id"]);
 if (!$gameResult || !$gameResult->num_rows) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 $game = $gameResult->fetch_assoc();

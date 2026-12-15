@@ -1,10 +1,10 @@
 <?php
 
 $navbarItems = [
-  ["label" => __("nav_dashboard"), "url" => isset($user) ? "/home.php" : "/", "icon" => "home", "showOnlyLogged" => false],
-  ["label" => __("nav_your_games"), "url" => "/games.php", "icon" => "gamepad", "showOnlyLogged" => true],
-  ["label" => __("nav_your_teams"), "url" => "/teams.php", "icon" => "users", "showOnlyLogged" => true],
-  ["label" => __("nav_documentation"), "url" => "/documentation.php", "icon" => "book", "showOnlyLogged" => false]
+  ["label" => __("nav_dashboard"), "url" => isset($user) ? "/home" : "/", "icon" => "home", "showOnlyLogged" => false],
+  ["label" => __("nav_your_games"), "url" => "/games", "icon" => "gamepad", "showOnlyLogged" => true],
+  ["label" => __("nav_your_teams"), "url" => "/teams", "icon" => "users", "showOnlyLogged" => true],
+  ["label" => __("nav_documentation"), "url" => "/documentation", "icon" => "book", "showOnlyLogged" => false]
 ];
 
 $isAdminUser = isset($user) && isset($user["admin"]) && (int)$user["admin"] === 1;
@@ -21,7 +21,7 @@ if ($isAdminUser) {
   if ($adminBadgeCount > 0) {
     $adminLabel .= ' <span class="ds-sidebar__badge">' . ($adminBadgeCount > 99 ? '99+' : (int)$adminBadgeCount) . '</span>';
   }
-  $navbarItems[] = ["label" => $adminLabel, "url" => "/admin.php", "icon" => "cogs", "showOnlyLogged" => true, "allowHtml" => true, "id" => "nav-admin-link"];
+  $navbarItems[] = ["label" => $adminLabel, "url" => "/admin", "icon" => "cogs", "showOnlyLogged" => true, "allowHtml" => true, "id" => "nav-admin-link"];
 }
 
 $userTeamsList = [];
@@ -67,7 +67,11 @@ if ($selectedTeamId !== null && isset($user)) {
 
     <?php foreach ($navbarItems as $navbarItem) {
       if (!$navbarItem["showOnlyLogged"] || isset($user)) { ?>
-        <a<?= !empty($navbarItem["id"]) ? ' id="' . htmlspecialchars($navbarItem["id"]) . '"' : '' ?> href="<?= $navbarItem["url"] ?>" class="ds-sidebar__item <?php if ($navbarItem["url"] === $pageURI) { echo "ds-sidebar__item--active"; } ?>">
+        <a<?= !empty($navbarItem["id"]) ? ' id="' . htmlspecialchars($navbarItem["id"]) . '"' : '' ?> href="<?= $navbarItem["url"] ?>" class="ds-sidebar__item <?php
+            $navUrl = $navbarItem["url"];
+            $isNavActive = $navUrl === "/" ? $pageURI === "/" : ($pageURI === $navUrl || str_starts_with($pageURI, $navUrl . "/"));
+            if ($isNavActive) { echo "ds-sidebar__item--active"; }
+          ?>">
           <i class="fas fa-<?= $navbarItem["icon"] ?> fa-fw"></i>
           <span class="navbar-item-label"><?= isset($navbarItem["allowHtml"]) && $navbarItem["allowHtml"] ? $navbarItem["label"] : htmlspecialchars($navbarItem["label"]) ?></span>
         </a>
@@ -83,9 +87,9 @@ if ($selectedTeamId !== null && isset($user)) {
         <span class="ds-sidebar__user-name"><?= htmlspecialchars($user["username"]) ?></span>
       </div>
     </div>
-    <a href="logout.php" class="ds-sidebar__logout" data-tippy-content="<?= __('nav_logout') ?>"><i class="fas fa-sign-out-alt"></i> <?= __('nav_logout') ?></a>
+    <a href="/logout" class="ds-sidebar__logout" data-tippy-content="<?= __('nav_logout') ?>"><i class="fas fa-sign-out-alt"></i> <?= __('nav_logout') ?></a>
   <?php } else { ?>
-    <a href="login.php" class="ds-btn ds-btn--primary ds-btn--md ds-btn--full"><?= __('nav_login') ?></a>
+    <a href="/login" class="ds-btn ds-btn--primary ds-btn--md ds-btn--full"><?= __('nav_login') ?></a>
   <?php } ?>
   </div>
 </nav>

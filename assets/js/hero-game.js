@@ -36,7 +36,7 @@
   var soundBtn = document.getElementById('hero-sound');
 
   var heroConfig = window.HERO_GAME_CONFIG || {};
-  var scoresUrl = heroConfig.scoresUrl || '/hero-scores.php';
+  var scoresUrl = heroConfig.scoresUrl || '/hero-scores';
   var signKey = heroConfig.signKey || '';
   var I18N = heroConfig.i18n || {};
   function tr(key, params) {

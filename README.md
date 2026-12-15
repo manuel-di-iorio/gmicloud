@@ -34,31 +34,41 @@ A server-side platform for managing game leaderboards, scores, and player data. 
 ├── locales/             Translation files (JSON)
 ├── migrations/          Database migration scripts
 ├── player-auth/         Player-side OAuth flow
+├── app/                 Front-controller bootstrap, router, request/route objects, URL/legacy helpers
+├── routes/              Route tables (web.php, api.php, legacy.php)
+├── docs/routing.md      Complete route tables, legacy rules and proxy contract
 ├── .env.example         Environment configuration template
-├── .htaccess            Security rules and PHP engine config
-└── *.php                Root-level entry points (controllers)
+├── .htaccess            Security rules, routing rewrite and PHP engine config
+└── *.php                Root-level controller scripts (included by the router)
 ```
 
 ## Architecture
 
-The project follows a custom MVC-like pattern:
+The project follows a custom MVC-like pattern with a single front controller:
 
-1. **Root PHP files** act as controllers -- each handles a user action, sets a `$view` variable, and delegates rendering to `includes/layout.php`.
+1. **`index.php`** is the front controller: it loads `app/bootstrap.php` and calls `App\Router::dispatch()`. The router matches canonical routes in `routes/web.php` / `routes/api.php`, then handles legacy `.php` aliases via `routes/legacy.php`. Root PHP files remain the controller scripts and are included by the router; only the landing page lives in `app/Pages/landing.php`.
 2. **`/pages/`** contains view templates organized in subdirectories. Each page folder holds `.view.php` (HTML template), optional `.script.php` (page-specific JS), and `-tab-render.php` files for multi-tab interfaces.
 3. **`/models/`** defines static entity classes with a `$schema` array describing table structure, indexes, foreign keys, and relations.
 4. **`/lib/`** provides shared services: database connection, session management, CSRF protection, rate limiting, encryption, i18n, and more.
 5. **`/includes/`** contains the master layout and reusable components (navbar, footer, table, filters).
 6. **`/assets/ui-kit/`** exposes 16+ reusable PHP UI components (Button, Input, Modal, Table, Tabs, Toast, etc.) each with its own render function (the `ds-*` styles come from the compiled design system).
+7. **`/routes/`** holds the web, API and legacy route tables. **`app/Support/urls.php`** and **`app/Support/legacy.php`** provide `url()`, `redirect()`, `redirect_legacy()`, `canonicalize_url()` and the legacy-to-canonical path builder. The bootstrap does not connect to the database.
 
 ### Request Flow
 
 ```
-Browser request --> root PHP file (controller)
-                  --> sets $view, $pageName, loads data
-                  --> require "includes/layout.php"
-                      --> renders full HTML (head, tailwind, navbar, sidebar)
-                      --> includes pages/$view/$view.view.php
-                      --> includes footer, toast system, tutorial
+Browser/SDK request --> Apache .htaccess
+  --> static file / api|player-auth|lib/*.php / proxy.php / 404.php: direct
+  --> everything else: index.php (App\Router::dispatch())
+      --> canonical route match --> include root controller or api handler
+      --> legacy .php match
+          --> GET/HEAD web (no ajax) --> 301 canonical URL
+          --> POST/DELETE/AJAX/API     --> internal dispatch, no redirect
+      --> no match --> 404.php (status 404)
+  --> controller sets $view, $pageName, loads data
+  --> require "includes/layout.php"
+      --> renders full HTML (head, <base href="/">, navbar, sidebar)
+      --> includes pages/$view/$view.view.php, footer, toast, tutorial
 ```
 
 ## Environment Configuration
@@ -90,23 +100,51 @@ while applying a migration.
 The root `.htaccess` handles:
 
 - **Security** -- Blocks direct browser access to `/includes` and `/pages`
+- **Routing** -- Serves real static files, directory assets, `index.php`, `proxy.php`, `404.php` and real `.php` files under `api/`, `player-auth/`, `lib/` directly; everything else goes to `index.php` with `[L,QSA]` (`Options -Indexes -MultiViews`, `DirectorySlash Off`)
 - **Caching** -- Sets 1-year cache headers for static assets
 - **404** -- Custom error page
 - **PHP Engine** -- Routes requests through Altervista's PHP 8 engine
+
+## Routing and legacy URLs
+
+Web pages use clean nested routes, for example `/games/12`, `/games/12/players`,
+`/games/12/leaderboards/5/scores`, `/teams/3/members`, `/admin/users` and
+`/documentation`. Legacy `.php` web URLs remain compatible: GET requests are
+redirected `301` to the canonical route with the query preserved, while POST,
+DELETE and AJAX requests are dispatched internally without a redirect. API and
+`player-auth` `.php` paths are never redirected because SDKs and existing game
+clients rely on them. `proxy.php` keeps the `?path=api/...&_method=...` contract
+used by the external `gmiscores` deployment and now validates paths against
+`app/Api/legacy-manifest.php`.
+
+The complete route tables, legacy map, proxy hardening details and URL helper
+semantics are documented in [`docs/routing.md`](docs/routing.md).
 
 ## API
 
 Endpoints live under `/api/`. The public v1 API handles:
 
-| Endpoint | Method | Description |
+| Canonical endpoint | Method | Description |
 |---|---|---|
-| `/api/v1/scores/add.php` | POST | Submit a score (rate-limited, hash-verified: SHA-1 + secret) |
-| `/api/v1/scores/list.php` | GET | Retrieve scores for a game/leaderboard |
-| `/api/v1/sync.php` | POST | Cloud save synchronization |
-| `/api/v1/gmi-login.php` | GET | Discord OAuth callback for player login |
-| `/api/v1/player-logout.php` | POST | Player session logout |
+| `/api/v1/scores` | POST | Submit a score (rate-limited, hash-verified: SHA-1 + secret) |
+| `/api/v1/scores` | GET | Retrieve scores for a game/leaderboard |
+| `/api/v1/sync` | POST | Cloud save synchronization (JSON body) |
+| `/api/v1/players/logout` | POST | Player session logout |
+| `/api/v1/auth/discord/callback` | GET | Discord OAuth callback alias for player login |
+
+Additive REST aliases also expose `/api/v1/games/{game}/scores` (POST and GET),
+`/player-auth/sessions`, `/player-auth/tokens/{token}`, and the support/internal
+endpoints. The historical `.php` paths (`/api/v1/scores/add.php`,
+`/api/v1/add.php`, `/api/v1/list.php`, `/api/v1/sync.php`, `player-auth/*.php`)
+remain available and byte-compatible for existing SDKs.
 
 Internal admin endpoints under `/api/internal/` require server-side authentication.
+
+## Testing
+
+Open `/lib/tests.php` in a browser while signed in as an administrator. The page
+runs the server test suite and shows passed and failed checks. No CLI tools are
+required on the production host.
 
 ## Official SDKs
 

@@ -23,7 +23,15 @@
   }
 
   function buildNavUrl(page, stepId) {
-    return '/' + page + '.php?tutorial=' + encodeURIComponent(stepId);
+    var paths = {
+      home: '/home',
+      games: '/games',
+      'add-game': '/games/new',
+      game: '/games',
+      documentation: '/documentation'
+    };
+    var path = paths[page] || ('/' + page);
+    return path + '?tutorial=' + encodeURIComponent(stepId);
   }
 
   if (!steps.length || !isActive) return;
@@ -306,7 +314,7 @@
 
   function skipTutorial() {
     cleanup();
-    fetch('/api/tutorial-progress.php', {
+    fetch('/api/tutorial-progress', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'skip', csrf_token: csrfToken })
@@ -314,7 +322,7 @@
   }
 
   function updateProgress(stepId, callback) {
-    fetch('/api/tutorial-progress.php', {
+    fetch('/api/tutorial-progress', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'progress', step: stepId, csrf_token: csrfToken })

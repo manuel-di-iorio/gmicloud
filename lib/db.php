@@ -28,7 +28,7 @@ if (!isset($apiMode) && !isset($user) && isset($_COOKIE["user"])) {
         
         // Logout the user if it does not exists anymore
         if (is_null($user)) {
-            header("Location: /logout.php");
+            header("Location: /logout");
             exit;
         }
 
@@ -39,16 +39,21 @@ if (!isset($apiMode) && !isset($user) && isset($_COOKIE["user"])) {
         }
 
         // Approval check
-        $uri = $_SERVER["REQUEST_URI"];
+        $uri = $_SERVER["REQUEST_URI"] ?? "/";
         $uriPath = parse_url($uri, PHP_URL_PATH);
+        if (!is_string($uriPath) || $uriPath === "") {
+            $uriPath = "/";
+        }
+        $allowedWithoutApproval = in_array($uriPath, ["/approval", "/approval.php", "/", "/index.php", "/documentation", "/documentation.php", "/admin", "/admin.php"], true)
+            || str_starts_with($uriPath, "/admin/");
         if (!$user["approved"]) {
-            if ($uriPath !== "/approval.php" && $uriPath !== "/" && $uriPath !== "/documentation.php" && $uriPath !== "/admin.php") {
-                header("Location: approval.php");
+            if (!$allowedWithoutApproval) {
+                header("Location: /approval");
                 exit;
             }
         } else {
-            if ($uriPath === "/approval.php") {
-                header("Location: /home.php");
+            if ($uriPath === "/approval" || $uriPath === "/approval.php") {
+                header("Location: /home");
                 exit;
             }
         }

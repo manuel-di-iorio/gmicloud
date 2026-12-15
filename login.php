@@ -13,10 +13,13 @@ $_SESSION["oauth_state"] = $oauthState;
 $loginRedirectUrl = "https://discord.com/api/oauth2/authorize?client_id=" . $config["discordLoginClientId"] . "&response_type=code&scope=identify&redirect_uri=" . urlencode($config["loginCallback"]) . "&state=" . $oauthState;
 
 if (isset($_GET["go"])) {
-  $go = $_GET["go"];
+  $go = str_replace(["\r", "\n"], "", (string)$_GET["go"]);
+  if (function_exists("canonicalize_url")) {
+    $go = canonicalize_url($go);
+  }
   // Only allow internal relative paths (no protocol-relative URLs, no external domains)
   if (strlen($go) > 0 && $go[0] === "/" && (strlen($go) < 2 || $go[1] !== "/")) {
-    $_SESSION["loginGo"] = str_replace(["\r", "\n"], "", $go);
+    $_SESSION["loginGo"] = $go;
   } else {
     unset($_SESSION["loginGo"]);
   }

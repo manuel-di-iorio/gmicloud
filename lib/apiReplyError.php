@@ -12,8 +12,8 @@ function api_reply_error(string $message, string $code, int $status) {
   $skipCodes = ["ValidationError", "MethodNotAllowed", "NotFoundError", "AuthorizationError", "AuthenticationRequired", "RateLimitExceeded", "MaintenanceMode"];
   if (!in_array($code, $skipCodes, true) && isset($db) && empty($_SERVER["HTTP_X_TEST_RUN"])) {
     $uri = $_SERVER["REQUEST_URI"] ?? "";
-    $uriPath = parse_url($uri, PHP_URL_PATH);
-    if (strpos($uriPath, "/api/v1/") === 0) {
+    $uriPath = $GLOBALS["gmi_api_path"] ?? parse_url($uri, PHP_URL_PATH);
+    if (is_string($uriPath) && strpos($uriPath, "/api/") === 0) {
       $method = $_SERVER["REQUEST_METHOD"] ?? "N/A";
       $ip = $_SERVER["HTTP_CF_CONNECTING_IP"] ?? $_SERVER["REMOTE_ADDR"] ?? "N/A";
       $gameId = isset($_POST["game"]) ? (int)$_POST["game"] : (isset($_GET["game"]) ? (int)$_GET["game"] : null);

@@ -5,7 +5,7 @@
   <?= ui_empty_state(__('home_empty_title'), [
     'icon' => 'fas fa-chart-pie',
     'description' => __('home_empty_desc'),
-    'action' => ui_button(__('home_empty_cta'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-game.php']),
+    'action' => ui_button(__('home_empty_cta'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/games/new']),
     'spacious' => true,
   ]) ?>
 <?php } else { ?>

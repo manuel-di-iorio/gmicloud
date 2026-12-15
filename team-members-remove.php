@@ -8,7 +8,7 @@ require_once("models/Team.php");
 csrf_validate_request();
 
 if (!isset($_POST["id"]) || !isset($_POST["user_id"])) {
-  header("Location: teams.php");
+  redirect("teams.php");
   exit;
 }
 
@@ -17,9 +17,9 @@ $targetUserId = (int)$_POST["user_id"];
 $userId = $user["id"];
 
 if (!Team::isAdmin($teamId, $userId)) {
-  header("Location: teams.php");
+  redirect("teams.php");
   exit;
 }
 
 Team::removeMember($teamId, $userId, $targetUserId);
-header("Location: team.php?id=$teamId&tab=members");
+redirect("team.php?id=$teamId&tab=members");

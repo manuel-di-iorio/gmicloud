@@ -26,7 +26,7 @@ function toggleSecretVisibility(inputSecretEyeBtn) {
 }
 
 function regenerateSecret() {
-  fetch("/game-regenerate-secret.php", {
+  fetch("/games/<?= $game["game_id"] ?>/regenerate-secret", {
     method: "POST",
     headers: {"Content-Type": "application/x-www-form-urlencoded"},
     body: "id=" + encodeURIComponent("<?= $game["game_id"] ?>") + "&csrf_token=" + encodeURIComponent("<?= csrf_token() ?>")

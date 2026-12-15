@@ -13,14 +13,14 @@
         <li>
           <?php if (isset($user)) { ?>
             <div class="ds-landing-header__user">
-              <a href="./home.php" class="ds-landing-header__user-link">
+              <a href="/home" class="ds-landing-header__user-link">
                 <span class="ds-landing-header__avatar"><?= render_user_avatar($user) ?></span>
                 <span class="ds-landing-header__user-name"><?= htmlspecialchars($user["username"]) ?></span>
               </a>
-              <a href="logout.php" class="ds-landing-header__logout"><?= __('nav_logout') ?></a>
+              <a href="/logout" class="ds-landing-header__logout"><?= __('nav_logout') ?></a>
             </div>
           <?php } else { ?>
-            <a href="login.php" class="ds-btn ds-btn--secondary ds-btn--md"><?= __('nav_login') ?></a>
+            <a href="/login" class="ds-btn ds-btn--secondary ds-btn--md"><?= __('nav_login') ?></a>
           <?php } ?>
         </li>
       </ul>
@@ -42,14 +42,14 @@
         <li class="ds-landing-header__mobile-user">
           <?php if (isset($user)) { ?>
             <div class="ds-landing-header__user">
-              <a href="./home.php" class="ds-landing-header__user-link" onclick="closeLandingMenu()">
+              <a href="/home" class="ds-landing-header__user-link" onclick="closeLandingMenu()">
                 <span class="ds-landing-header__avatar"><?= render_user_avatar($user) ?></span>
                 <span class="ds-landing-header__user-name"><?= htmlspecialchars($user["username"]) ?></span>
               </a>
-              <a href="logout.php" class="ds-landing-header__logout" onclick="closeLandingMenu()"><?= __('nav_logout') ?></a>
+              <a href="/logout" class="ds-landing-header__logout" onclick="closeLandingMenu()"><?= __('nav_logout') ?></a>
             </div>
           <?php } else { ?>
-            <a href="login.php" class="ds-btn ds-btn--secondary ds-btn--md ds-btn--full" onclick="closeLandingMenu()"><?= __('nav_login') ?></a>
+            <a href="/login" class="ds-btn ds-btn--secondary ds-btn--md ds-btn--full" onclick="closeLandingMenu()"><?= __('nav_login') ?></a>
           <?php } ?>
         </li>
       </ul>
@@ -148,8 +148,8 @@
       <h1><?= __('index_hero_title1') ?><br><?= __('index_hero_title2') ?></h1>
       <p><?= __('index_hero_subtitle') ?></p>
       <div class="ds-hero__actions">
-        <a href="<?= isset($user) ? './home.php' : './add-game.php' ?>" class="ds-btn ds-btn--light ds-btn--lg"><?= __('index_hero_cta') ?></a>
-        <a href="./documentation.php" class="ds-btn ds-btn--outline-light ds-btn--lg"><?= __('index_hero_docs') ?></a>
+        <a href="<?= isset($user) ? '/home' : '/games/new' ?>" class="ds-btn ds-btn--light ds-btn--lg"><?= __('index_hero_cta') ?></a>
+        <a href="/documentation" class="ds-btn ds-btn--outline-light ds-btn--lg"><?= __('index_hero_docs') ?></a>
       </div>
     </div>
     <!-- <div class="ds-hero__visual">
@@ -310,7 +310,7 @@
     <div class="ds-cta-card">
       <h3 style="margin:0 0 1rem 0;font-size:1.5rem;font-weight:500"><?= __('index_cta_title1') ?> <?= __('index_cta_title2') ?></h3>
       <p class="ds-muted" style="margin:0 0 1.75rem 0;line-height:1.6"><?= __('index_cta_desc') ?></p>
-      <a href="<?= isset($user) ? './home.php' : './add-game.php' ?>" class="ds-btn ds-btn--primary ds-btn--lg"><?= __('index_cta_button') ?> <i class="fas fa-arrow-right"></i></a>
+      <a href="<?= isset($user) ? '/home' : '/games/new' ?>" class="ds-btn ds-btn--primary ds-btn--lg"><?= __('index_cta_button') ?> <i class="fas fa-arrow-right"></i></a>
     </div>
   </div>
 </div>
@@ -321,7 +321,7 @@ window.HERO_GAME_CONFIG = <?= json_encode([
   'mode'      => 'endless',
   'maxGears'  => HERO_GAME_MAX_GEARS,
   'maxScore'  => hero_game_max_points(),
-  'scoresUrl' => '/hero-scores.php',
+  'scoresUrl' => '/hero-scores',
   'signKey'   => $config['heroGameSignToken'] ?? '',
   'modelsUrl' => '/assets/models/hero/',
   'modelsVersion' => max(array_map(fn($m) => (int) asset_version("assets/models/hero/$m.glb"), ['drone', 'sprocket', 'zeppelin', 'platform', 'skyprops'])),

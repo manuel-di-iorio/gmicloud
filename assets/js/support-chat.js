@@ -217,10 +217,10 @@
   };
 
   var endpoints = {
-    start: '/api/support/start.php',
-    messages: '/api/support/messages.php',
-    send: '/api/support/send.php',
-    read: '/api/support/read.php'
+    start: '/api/support/start',
+    messages: '/api/support/messages',
+    send: '/api/support/send',
+    read: '/api/support/read'
   };
 
   function lsGet(key) {

@@ -9,7 +9,7 @@ require_once("models/Leaderboard.php");
 csrf_validate_request();
 
 if (!isset($_POST['leaderboard_id']) || !is_numeric($_POST['leaderboard_id']) || !isset($_POST['game_id']) || !is_numeric($_POST['game_id'])) {
-    header("Location: games.php");
+    redirect("games.php");
     exit;
 }
 
@@ -19,23 +19,23 @@ $gameId = (int)$_POST['game_id'];
 require_once("models/Team.php");
 $gameResult = Game::getByIdWithAccess($gameId, $user['id']);
 if (!$gameResult || !$gameResult->num_rows) {
-    header("Location: games.php");
+    redirect("games.php");
     exit;
 }
 
 $lb = Leaderboard::getById($leaderboardId);
 if (!$lb || $lb['game_id'] != $gameId) {
-    header("Location: game.php?id=$gameId&tab=leaderboards&error=" . urlencode("Classifica non trovata."));
+    redirect("game.php?id=$gameId&tab=leaderboards&error=" . urlencode("Classifica non trovata."));
     exit;
 }
 
 $allLbs = Leaderboard::listByGame($gameId);
 if (count($allLbs) <= 1) {
-    header("Location: game.php?id=$gameId&tab=leaderboards&error=" . urlencode("Non puoi eliminare l'unica classifica del gioco."));
+    redirect("game.php?id=$gameId&tab=leaderboards&error=" . urlencode("Non puoi eliminare l'unica classifica del gioco."));
     exit;
 }
 
 Leaderboard::delete($leaderboardId, $gameId);
 
-header("Location: game.php?id=$gameId&tab=leaderboards");
+redirect("game.php?id=$gameId&tab=leaderboards");
 exit;

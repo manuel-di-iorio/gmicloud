@@ -142,7 +142,8 @@ function render_table_filters(array $fields, array $options = []) {
                 $resetParams[$k] = $_GET[$k];
             }
         }
-        $resetUrl = ($formAction ?: $_SERVER['PHP_SELF']) . (count($resetParams) ? ('?' . http_build_query($resetParams)) : '');
+        $canonicalBase = parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
+        $resetUrl = ($formAction ?: $canonicalBase) . (count($resetParams) ? ('?' . http_build_query($resetParams)) : '');
         echo ui_button(__('filter_reset'), 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => $resetUrl, 'attrs' => $isAjax ? ['data-ajax-filter-reset' => '1'] : []]);
     }
 

@@ -6,7 +6,7 @@ require_once("lib/csrf.php");
 require_once("models/Score.php");
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
@@ -14,7 +14,7 @@ csrf_validate_request();
 
 $input = json_decode(file_get_contents('php://input'), true);
 $scoreIds = isset($input['score_ids']) ? $input['score_ids'] : [];
-$gameId = isset($input['game_id']) ? (int)$input['game_id'] : 0;
+$gameId = isset($input['game_id']) ? (int)$input['game_id'] : (isset($_POST['game_id']) ? (int)$_POST['game_id'] : 0);
 $leaderboardId = isset($input['leaderboard_id']) ? (int)$input['leaderboard_id'] : 0;
 
 if (empty($scoreIds) || !$gameId) {

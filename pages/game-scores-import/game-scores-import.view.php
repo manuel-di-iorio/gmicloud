@@ -8,7 +8,7 @@
         'info' => __('scores_import_format_info'),
         'required' => true,
       ]) . '<div class="flex justify-end gap-2 pt-2">
-            ' . ui_button(__('scores_import_cancel'), 'secondary', 'md', ['href' => 'game-scores.php?id=' . $gameId . ($leaderboardId ? '&leaderboard_id=' . $leaderboardId : '')]) . '
+            ' . ui_button(__('scores_import_cancel'), 'secondary', 'md', ['href' => '/games/' . $gameId . ($leaderboardId ? '/leaderboards/' . $leaderboardId . '/scores' : '/scores')]) . '
             ' . ui_button(__('scores_import_next'), 'primary', 'md', ['icon' => 'fa fa-arrow-right', 'attrs' => ['id' => 'btn-import-next', 'disabled' => '', 'onclick' => 'parseCsv()']]) . '
           </div>', [
         'title' => __('scores_import_upload_title'),
@@ -135,7 +135,7 @@
             <div id="import-complete-errors-list" class="max-h-40 overflow-y-auto text-xs text-red-600 bg-red-50 rounded-sm p-3"></div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
-            ' . ui_button(__('scores_import_complete_back'), 'primary', 'md', ['href' => 'game-scores.php?id=' . $gameId . ($leaderboardId ? '&leaderboard_id=' . $leaderboardId : '')]) . '
+            ' . ui_button(__('scores_import_complete_back'), 'primary', 'md', ['href' => '/games/' . $gameId . ($leaderboardId ? '/leaderboards/' . $leaderboardId . '/scores' : '/scores')]) . '
           </div>
         </div>', [
         'title' => __('scores_import_complete_title'),
@@ -190,7 +190,7 @@ function parseCsv() {
   formData.append('file', fileInput.files[0]);
   formData.append('csrf_token', csrfToken);
 
-  fetch('game-scores-import.php?id=<?= $gameId ?><?= $leaderboardId ? '&leaderboard_id=' . $leaderboardId : '' ?>', {
+  fetch('/games/<?= $gameId ?>/scores/import<?= $leaderboardId ? '?leaderboard_id=' . $leaderboardId : '' ?>', {
     method: 'POST',
     body: formData
   })
@@ -261,7 +261,7 @@ function executeImport() {
   formData.append('tmp_file', importTmpFile);
   formData.append('csrf_token', csrfToken);
 
-  fetch('game-scores-import.php?id=<?= $gameId ?><?= $leaderboardId ? '&leaderboard_id=' . $leaderboardId : '' ?>', {
+  fetch('/games/<?= $gameId ?>/scores/import<?= $leaderboardId ? '?leaderboard_id=' . $leaderboardId : '' ?>', {
     method: 'POST',
     body: formData
   })

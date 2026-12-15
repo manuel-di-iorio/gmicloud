@@ -4,7 +4,8 @@ require_once(__DIR__ . "/../lib/consent.php");
 $consentAnalytics = consent_has_analytics();
 $consentDecided = consent_has_decided();
 $pageURI = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
-$isIndexPage = basename($pageURI) === 'index.php' || $pageURI === '/';
+if (!is_string($pageURI) || $pageURI === '') { $pageURI = '/'; }
+$isIndexPage = $pageURI === '/' || $pageURI === '/index.php';
 // Chart.js is only needed by the pages that actually render charts. Keeping it
 // out of the other pages avoids a third-party request on every navigation.
 $needsChart = $needsChart ?? in_array($view ?? '', ['home', 'admin', 'game'], true);
@@ -12,7 +13,17 @@ $gameNameShowBackIcon = strpos($pageURI, "/game-scores.php") === 0 || strpos($pa
   strpos($pageURI, "/game.php") === 0 || strpos($pageURI, "/leaderboards.php") === 0 ||
   strpos($pageURI, "/add-team.php") === 0 || strpos($pageURI, "/team-move-game.php") === 0 ||
   strpos($pageURI, "/team.php") === 0;
-$backUrl = $backUrl ?? "games.php";
+$routeName = (string)($GLOBALS["gmi_route"]["name"] ?? "");
+$backIconRoutes = [
+  "games.show", "games.players", "games.leaderboards", "games.leaderboards.create",
+  "games.leaderboards.edit", "games.scores", "games.leaderboards.scores",
+  "games.scores.export", "games.scores.import", "games.bans", "games.move",
+  "teams.create", "teams.show", "teams.members", "teams.settings",
+];
+if ($routeName !== "" && $routeName !== "legacy" && $routeName !== "not-found") {
+  $gameNameShowBackIcon = in_array($routeName, $backIconRoutes, true);
+}
+$backUrl = $backUrl ?? "/games";
 $layoutPageTitle = $pageName ?? $pageTitle ?? $config["platformTitle"];
 $layoutPageDesc = $pageDesc ?? '';
 $layoutPageBackUrl = $gameNameShowBackIcon ? $backUrl : '';
@@ -37,6 +48,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <?php } ?>
 
     <meta charset="UTF-8">
+    <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="shortcut icon" href="/assets/images/favicon.ico">
 

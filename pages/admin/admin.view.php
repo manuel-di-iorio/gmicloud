@@ -39,7 +39,7 @@ foreach ($tabIds as $id) {
   if ($id === $activeTab) {
     $tab['content'] = $activeContent;
   } else {
-    $tab['url'] = '/admin.php?tab=' . $id . '&ajax=1';
+    $tab['url'] = '/admin/' . $id . '?ajax=1';
     $skeletonType = ($id === 'analytics' || $id === 'api-errors') ? 'chart' : 'table-row';
     $tab['content'] = ui_skeleton($skeletonType, $skeletonType === 'chart' ? 2 : 8);
   }
@@ -174,7 +174,7 @@ function syncIndexesConfirm() {
   output.style.display = 'block';
   output.innerHTML = '<div class="text-[#a6e3a1]">Running...</div>';
 
-  fetch('/sync-indexes.php', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+  fetch('/admin/sync-indexes', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
     .then(function(r) { return r.json(); })
     .then(function(data) {
       var html = '';

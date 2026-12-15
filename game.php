@@ -9,13 +9,13 @@ require_once("assets/ui-kit/kit.php");
 $baseApiPath = $config["host"] . "/api/v1";
 
 if (!isset($_GET["id"])) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
 $gameResult = Game::getByIdWithAccess((int)$_GET["id"], $user["id"]);
 if (!$gameResult || !$gameResult->num_rows) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 $game = $gameResult->fetch_assoc();

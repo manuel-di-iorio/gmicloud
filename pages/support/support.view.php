@@ -4,8 +4,7 @@ $supportCsrf = csrf_token();
 $supportLogo = "/" . ltrim((string)($config["logo"] ?? "assets/images/logo.svg"), "/");
 $supportTotalPages = max(1, (int)ceil($supportTotalConversations / $supportPerPage));
 $supportBaseQuery = $_GET;
-unset($supportBaseQuery["page"], $supportBaseQuery["conversation"], $supportBaseQuery["ajax"]);
-$supportBaseQuery["tab"] = "support";
+unset($supportBaseQuery["page"], $supportBaseQuery["conversation"], $supportBaseQuery["ajax"], $supportBaseQuery["tab"]);
 
 $supportStatusLabels = [
   "all" => "All",
@@ -43,8 +42,7 @@ $supportStatusBadge = function (string $status): string {
 
   <div class="ds-support-admin">
     <aside class="ds-support-admin__list">
-      <form class="ds-support-admin__toolbar" method="get" action="/admin.php">
-        <input type="hidden" name="tab" value="support">
+      <form class="ds-support-admin__toolbar" method="get" action="/admin/support">
         <input type="hidden" name="status" value="<?= htmlspecialchars($supportStatus) ?>">
         <div class="ds-support-admin__search">
           <?= ui_input("search", [
@@ -56,7 +54,7 @@ $supportStatusBadge = function (string $status): string {
           <?php foreach ($supportStatusLabels as $key => $label) {
             $query = $supportBaseQuery;
             $query["status"] = $key;
-            $url = "/admin.php?" . http_build_query($query);
+            $url = "/admin/support?" . http_build_query($query);
           ?>
             <a href="<?= htmlspecialchars($url) ?>"
                class="ds-btn ds-btn--sm <?= $supportStatus === $key ? "ds-btn--primary" : "ds-btn--ghost" ?>">
@@ -85,7 +83,7 @@ $supportStatusBadge = function (string $status): string {
             $isActive = $supportSelected && (int)$supportSelected["id"] === $conversationId;
             $query = $supportBaseQuery;
             $query["conversation"] = $conversationId;
-            $url = "/admin.php?" . http_build_query($query);
+            $url = "/admin/support?" . http_build_query($query);
             $avatarUrl = user_avatar_url($conversation);
             $preview = trim((string)($conversation["last_body"] ?? ""));
             if ($preview === "") $preview = "No messages";
@@ -127,7 +125,7 @@ $supportStatusBadge = function (string $status): string {
       <?php if ($supportTotalPages > 1) { ?>
         <div class="ds-support-admin__pagination">
           <?= ui_paginator($supportPage, $supportTotalPages, [
-            "url" => "/admin.php?" . http_build_query($supportBaseQuery) . "&page={page}",
+            "url" => "/admin/support?" . http_build_query($supportBaseQuery) . "&page={page}",
             "prevLabel" => "Previous",
             "nextLabel" => "Next",
           ]) ?>

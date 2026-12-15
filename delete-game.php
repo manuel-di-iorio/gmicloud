@@ -11,4 +11,4 @@ if (isset($_POST["id"])) {
   Game::deleteWithAccess((int)$_POST["id"], $user["id"]);
 }
 
-header("Location: games.php");
+redirect("games.php");

@@ -13,13 +13,13 @@ $configContent = '
           <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-muted">' . __('team_selector_label') . '</label>
           <div class="flex items-center justify-between">
             <span class="flex items-center gap-2 font-semibold text-content"><i class="fas fa-users text-secondary"></i>' . htmlspecialchars($gameTeam["name"]) . '</span>
-            ' . ($isTeamAdmin ? ui_button(__('team_games_move'), 'secondary', 'sm', ['icon' => 'fas fa-exchange-alt', 'href' => 'team-move-game.php?id=' . $gameId]) : '') . '
+            ' . ($isTeamAdmin ? ui_button(__('team_games_move'), 'secondary', 'sm', ['icon' => 'fas fa-exchange-alt', 'href' => '/games/' . $gameId . '/move']) : '') . '
           </div>
         </div>' : '<div class="mb-4 p-3 rounded-sm border border-default bg-surface-muted">
           <label class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-content-muted">' . __('team_selector_label') . '</label>
           <div class="flex items-center justify-between">
             <span class="flex items-center gap-2 text-content-muted"><i class="fas fa-user"></i>' . __('team_selector_personal') . '</span>
-            ' . ui_button(__('team_games_move'), 'secondary', 'sm', ['icon' => 'fas fa-exchange-alt', 'href' => 'team-move-game.php?id=' . $gameId]) . '
+            ' . ui_button(__('team_games_move'), 'secondary', 'sm', ['icon' => 'fas fa-exchange-alt', 'href' => '/games/' . $gameId . '/move']) . '
           </div>
         </div>') . '
 
@@ -72,9 +72,9 @@ if (in_array($activeTab, ['analytics', 'players', 'leaderboards'])) {
 
 echo ui_tabs([
   ["id" => "config", "label" => __('game_tab_config'), "icon" => "fas fa-cog", "content" => $configContent],
-  ["id" => "players", "label" => __('game_tab_players'), "icon" => "fas fa-users", "content" => $activeTab === 'players' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'players' ? "/game.php?id=$gameId&tab=players&ajax=1" : null],
-  ["id" => "leaderboards", "label" => __('game_tab_leaderboards_tab'), "icon" => "fas fa-trophy", "content" => $activeTab === 'leaderboards' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'leaderboards' ? "/game.php?id=$gameId&tab=leaderboards&ajax=1" : null],
-  ["id" => "analytics", "label" => __('game_tab_analytics'), "icon" => "fas fa-chart-pie", "content" => $activeTab === 'analytics' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'analytics' ? "/game.php?id=$gameId&tab=analytics&ajax=1" : null],
+  ["id" => "players", "label" => __('game_tab_players'), "icon" => "fas fa-users", "content" => $activeTab === 'players' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'players' ? "/games/$gameId/players?ajax=1" : null],
+  ["id" => "leaderboards", "label" => __('game_tab_leaderboards_tab'), "icon" => "fas fa-trophy", "content" => $activeTab === 'leaderboards' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'leaderboards' ? "/games/$gameId?tab=leaderboards&ajax=1" : null],
+  ["id" => "analytics", "label" => __('game_tab_analytics'), "icon" => "fas fa-chart-pie", "content" => $activeTab === 'analytics' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'analytics' ? "/games/$gameId?tab=analytics&ajax=1" : null],
 ], ["active" => $activeTab]);
 ?>
 
@@ -115,11 +115,11 @@ function onDeleteGameModalClose() {
 }
 
 function deleteGame() {
-  fetch("delete-game.php", {
+  fetch("/games/" + encodeURIComponent(modalSelectedGameId), {
     method: "POST",
     headers: {"Content-Type": "application/x-www-form-urlencoded"},
-    body: "id=" + encodeURIComponent(modalSelectedGameId) + "&csrf_token=" + encodeURIComponent(csrfToken)
-  }).then(function() { location.href = "games.php"; });
+    body: "csrf_token=" + encodeURIComponent(csrfToken)
+  }).then(function() { location.href = "/games"; });
 }
 
 function saveRequirePlayerAuth() {
@@ -135,7 +135,7 @@ function saveRequirePlayerAuth() {
     button: btn,
     spinner: spinner,
     fetch: {
-      url: "/api/internal/games/toggle-player-auth.php",
+      url: "/api/internal/games/<?= $gameId ?>/player-auth",
       options: {
         method: "POST",
         headers: {"Content-Type": "application/x-www-form-urlencoded"},

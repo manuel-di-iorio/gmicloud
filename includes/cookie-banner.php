@@ -1,7 +1,7 @@
 <?php $cmpEnabled = !empty($config["analytics"]); ?>
 <div id="cookie-banner" class="ds-cookie hidden" role="dialog" aria-live="polite" aria-label="<?= htmlspecialchars(__("cookie_banner_title")) ?>">
   <div style="flex:1">
-    <p><?= $cmpEnabled ? __("cookie_banner_text") : __("cookie_banner_text_tech") ?> <a class="ds-link" href="/cookie.php"><?= __("cookie_banner_link") ?></a></p>
+    <p><?= $cmpEnabled ? __("cookie_banner_text") : __("cookie_banner_text_tech") ?> <a class="ds-link" href="/cookie"><?= __("cookie_banner_link") ?></a></p>
   </div>
   <div class="ds-cookie__actions">
     <?php if ($cmpEnabled) { ?>

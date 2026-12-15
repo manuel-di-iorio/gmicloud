@@ -32,7 +32,7 @@
         $requirePlayerAuth = isset($_POST["require_player_auth"]) && $_POST["require_player_auth"] === "1";
           Game::create($user["id"], $gameName, $clientSecret, $selectedTeamId, $requirePlayerAuth);
           $gameId = $db->insert_id;
-         header("Location: game.php?id=$gameId");
+         redirect("game.php?id=$gameId");
          exit;
        }
      }

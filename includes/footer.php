@@ -4,6 +4,9 @@
  */
 $footerMarginLeft = $footerMarginLeft ?? '0!important';
 $footerFlush = $footerMarginLeft !== '' ? ' ds-footer--full' : '';
+$footerGo = function_exists('canonicalize_url')
+  ? canonicalize_url((string)($_SERVER['REQUEST_URI'] ?? '/'))
+  : (string)($_SERVER['REQUEST_URI'] ?? '/');
 ?>
 <footer class="ds-footer<?= $footerFlush ?>">
   <div class="ds-footer__grid">
@@ -15,11 +18,11 @@ $footerFlush = $footerMarginLeft !== '' ? ' ds-footer--full' : '';
     <div class="ds-footer__col">
       <h5><?= __("footer_links_title") ?></h5>
       <ul>
-        <li><a class="ds-footer__link" href="/documentation.php"><?= __("footer_documentation") ?></a></li>
-        <li><a class="ds-footer__link" href="/ui-kit.php"><?= __("footer_ui_kit") ?></a></li>
-        <li><a class="ds-footer__link" href="/terms.php"><?= __("footer_terms") ?></a></li>
-        <li><a class="ds-footer__link" href="/privacy.php"><?= __("footer_privacy") ?></a></li>
-        <li><a class="ds-footer__link" href="/cookie.php"><?= __("footer_cookie") ?></a></li>
+        <li><a class="ds-footer__link" href="/documentation"><?= __("footer_documentation") ?></a></li>
+        <li><a class="ds-footer__link" href="/ui-kit"><?= __("footer_ui_kit") ?></a></li>
+        <li><a class="ds-footer__link" href="/terms"><?= __("footer_terms") ?></a></li>
+        <li><a class="ds-footer__link" href="/privacy"><?= __("footer_privacy") ?></a></li>
+        <li><a class="ds-footer__link" href="/cookie"><?= __("footer_cookie") ?></a></li>
         <?php if (!empty($config["analytics"])) { ?><li><a class="ds-footer__link" href="#" onclick="window.openCookiePreferences&&window.openCookiePreferences();return false;"><?= __("footer_manage_consent") ?></a></li><?php } ?>
         <li><a class="ds-footer__link" href="https://github.com/manuel-di-iorio/gmicloud/issues" target="_blank" rel="noopener noreferrer"><?= __("footer_report_issue") ?></a></li>
       </ul>
@@ -34,15 +37,15 @@ $footerFlush = $footerMarginLeft !== '' ? ' ds-footer--full' : '';
   </div>
   <div class="ds-footer__bottom">
     <div class="ds-footer__langs" style="display:flex;align-items:center;gap:0.5rem;justify-content:center">
-      <a href="/switch-lang.php?lang=en&go=<?= urlencode($_SERVER["REQUEST_URI"]) ?>" <?= $currentLang === 'en' ? 'aria-current="true"' : '' ?>><?= __("lang_en") ?></a>
+      <a href="/switch-lang?lang=en&go=<?= urlencode($footerGo) ?>" <?= $currentLang === 'en' ? 'aria-current="true"' : '' ?>><?= __("lang_en") ?></a>
       <span style="opacity:.4">|</span>
-      <a href="/switch-lang.php?lang=it&go=<?= urlencode($_SERVER["REQUEST_URI"]) ?>" <?= $currentLang === 'it' ? 'aria-current="true"' : '' ?>><?= __("lang_it") ?></a>
+      <a href="/switch-lang?lang=it&go=<?= urlencode($footerGo) ?>" <?= $currentLang === 'it' ? 'aria-current="true"' : '' ?>><?= __("lang_it") ?></a>
       <span style="opacity:.4">|</span>
-      <a href="/switch-lang.php?lang=es&go=<?= urlencode($_SERVER["REQUEST_URI"]) ?>" <?= $currentLang === 'es' ? 'aria-current="true"' : '' ?>><?= __("lang_es") ?></a>
+      <a href="/switch-lang?lang=es&go=<?= urlencode($footerGo) ?>" <?= $currentLang === 'es' ? 'aria-current="true"' : '' ?>><?= __("lang_es") ?></a>
       <span style="opacity:.4">|</span>
-      <a href="/switch-lang.php?lang=fr&go=<?= urlencode($_SERVER["REQUEST_URI"]) ?>" <?= $currentLang === 'fr' ? 'aria-current="true"' : '' ?>><?= __("lang_fr") ?></a>
+      <a href="/switch-lang?lang=fr&go=<?= urlencode($footerGo) ?>" <?= $currentLang === 'fr' ? 'aria-current="true"' : '' ?>><?= __("lang_fr") ?></a>
       <span style="opacity:.4">|</span>
-      <a href="/switch-lang.php?lang=de&go=<?= urlencode($_SERVER["REQUEST_URI"]) ?>" <?= $currentLang === 'de' ? 'aria-current="true"' : '' ?>><?= __("lang_de") ?></a>
+      <a href="/switch-lang?lang=de&go=<?= urlencode($footerGo) ?>" <?= $currentLang === 'de' ? 'aria-current="true"' : '' ?>><?= __("lang_de") ?></a>
     </div>
   </div>
 </footer>

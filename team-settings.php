@@ -6,7 +6,7 @@ require_once("lib/csrf.php");
 require_once("models/Team.php");
 
 if (!isset($_GET["id"])) {
-  header("Location: teams.php");
+  redirect("teams.php");
   exit;
 }
 
@@ -14,7 +14,7 @@ $teamId = (int)$_GET["id"];
 $userId = $user["id"];
 
 if (!Team::isAdmin($teamId, $userId)) {
-  header("Location: teams.php");
+  redirect("teams.php");
   exit;
 }
 
@@ -24,15 +24,15 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
   if (!empty($teamName)) {
     Team::updateName($teamId, $userId, $teamName);
   }
-  header("Location: team.php?id=$teamId&tab=config");
+  redirect("team.php?id=$teamId&tab=config");
   exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === "DELETE") {
   csrf_validate_request();
   Team::delete($teamId, $userId);
-  header("Location: teams.php");
+  redirect("teams.php");
   exit;
 }
 
-header("Location: teams.php");
+redirect("teams.php");

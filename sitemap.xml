@@ -15,31 +15,31 @@
   </url>
 
   <url>
-    <loc>https://gmicloud.altervista.org/documentation.php</loc>
+    <loc>https://gmicloud.altervista.org/documentation</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://gmicloud.altervista.org/documentation.php" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://gmicloud.altervista.org/documentation.php" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://gmicloud.altervista.org/documentation.php" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://gmicloud.altervista.org/documentation.php" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://gmicloud.altervista.org/documentation.php" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://gmicloud.altervista.org/documentation.php" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gmicloud.altervista.org/documentation" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://gmicloud.altervista.org/documentation" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://gmicloud.altervista.org/documentation" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://gmicloud.altervista.org/documentation" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://gmicloud.altervista.org/documentation" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gmicloud.altervista.org/documentation" />
   </url>
 
   <url>
-    <loc>https://gmicloud.altervista.org/cookie.php</loc>
+    <loc>https://gmicloud.altervista.org/cookie</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
 
   <url>
-    <loc>https://gmicloud.altervista.org/privacy.php</loc>
+    <loc>https://gmicloud.altervista.org/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
 
   <url>
-    <loc>https://gmicloud.altervista.org/terms.php</loc>
+    <loc>https://gmicloud.altervista.org/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

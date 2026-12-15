@@ -8,7 +8,7 @@ require_once("includes/table-filters.php");
 require_once("includes/table.php");
 
 if (!isset($_GET["id"])) {
-  header("Location: teams.php");
+  redirect("teams.php");
   exit;
 }
 
@@ -16,13 +16,13 @@ $teamId = (int)$_GET["id"];
 $userId = $user["id"];
 
 if (!Team::isMember($teamId, $userId)) {
-  header("Location: teams.php");
+  redirect("teams.php");
   exit;
 }
 
 $team = Team::getById($teamId);
 if (!$team) {
-  header("Location: teams.php");
+  redirect("teams.php");
   exit;
 }
 

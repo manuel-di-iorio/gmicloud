@@ -25,7 +25,7 @@ $response = httpPost('https://discord.com/api/v10/oauth2/token', http_build_quer
   'scope' => 'identify'
 ]));
 if ($response === FALSE) {
-  header("Location: /home.php?error=GetTokensRequestError");
+  header("Location: /home?error=GetTokensRequestError");
   exit;
 }
 $tokens = json_decode($response, true);
@@ -33,7 +33,7 @@ $tokens = json_decode($response, true);
 // Get the user data
 $response = httpGet('https://discord.com/api/v10/users/@me', $tokens["access_token"]);
 if ($response === FALSE) {
-  header("Location: /home.php?error=GetUserDataRequestError");
+  header("Location: /home?error=GetUserDataRequestError");
   exit;
 }
 $discordUser = json_decode($response, true);

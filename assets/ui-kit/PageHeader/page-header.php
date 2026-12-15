@@ -9,6 +9,9 @@ function ui_page_header(string $title, array $options = []): string {
   $badge      = $options['badge']       ?? '';
   $badgeColor = $options['badge_color'] ?? '';
   $backUrl    = $options['back_url']    ?? '';
+  if ($backUrl && function_exists('canonicalize_url')) {
+    $backUrl = canonicalize_url((string) $backUrl);
+  }
   $backLabel  = $options['back_label']  ?? '';
   $extraClass = $options['class']       ?? '';
 
@@ -60,6 +63,9 @@ function ui_breadcrumbs(array $items, array $options = []): string {
   foreach ($items as $i => $item) {
     $label = $item['label'] ?? '';
     $href = $item['href'] ?? null;
+    if ($href && function_exists('canonicalize_url')) {
+      $href = canonicalize_url((string) $href);
+    }
     $isLast = $i === $n - 1;
     $isCurrent = $item['current'] ?? $isLast;
     $forceLink = !empty($item['link']);

@@ -1,7 +1,7 @@
 <div class="internal-page" id="teams-page">
   <?php if (!empty($teams)) { ?>
     <div class="mb-6 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">
-      <?= ui_button(__('teams_create_button'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-team.php']) ?>
+      <?= ui_button(__('teams_create_button'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/teams/new']) ?>
     </div>
   <?php } ?>
 
@@ -30,7 +30,7 @@
           <?php foreach ($teams as $t) { ?>
             <tr class="ds-table__row">
               <td class="ds-table__cell">
-                <a href="team.php?id=<?= $t['team_id'] ?>" class="link" data-tippy-content="<?= __('teams_action_view') ?>">
+                <a href="/teams/<?= $t['team_id'] ?>" class="link" data-tippy-content="<?= __('teams_action_view') ?>">
                   <?= htmlspecialchars($t['name']) ?>
                 </a>
               </td>
@@ -43,7 +43,7 @@
               </td>
               <td class="ds-table__cell"><?= (int)$t['member_count'] ?></td>
               <td class="ds-table__cell ds-table__cell--actions">
-                <a href="team.php?id=<?= $t['team_id'] ?>" class="admin-score-action" data-tippy-content="<?= __('teams_action_view') ?>">
+                <a href="/teams/<?= $t['team_id'] ?>" class="admin-score-action" data-tippy-content="<?= __('teams_action_view') ?>">
                   <i class="fas fa-cog"></i>
                 </a>
               </td>
@@ -60,13 +60,13 @@
         <?= ui_empty_state(__('teams_empty_filter_title'), [
           'icon' => 'fas fa-search',
           'description' => __('teams_empty_filter_desc'),
-          'action' => ui_button(__('teams_empty_filter_btn'), 'primary', 'md', ['href' => htmlspecialchars($_SERVER['PHP_SELF'])]),
+          'action' => ui_button(__('teams_empty_filter_btn'), 'primary', 'md', ['href' => '/teams']),
         ]) ?>
       <?php } else { ?>
         <?= ui_empty_state(__('teams_empty_title'), [
           'icon' => 'fas fa-users',
           'description' => __('teams_empty_desc'),
-          'action' => ui_button(__('teams_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-team.php']),
+          'action' => ui_button(__('teams_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/teams/new']),
         ]) ?>
       <?php } ?>
   <?php }

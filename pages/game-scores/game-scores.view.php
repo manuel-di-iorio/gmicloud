@@ -21,13 +21,13 @@
       [
         'label' => __('scores_export_button'),
         'icon' => 'fa fa-cloud-download-alt',
-        'href' => 'game-scores-export.php?id=' . $game['game_id'] . '&leaderboard_id=' . $leaderboardId,
+        'href' => '/games/' . $game['game_id'] . '/scores/export?leaderboard_id=' . $leaderboardId,
         'tooltip' => __('scores_export_button')
       ],
       [
         'label' => __('scores_import_button'),
         'icon' => 'fa fa-cloud-upload-alt',
-        'href' => 'game-scores-import.php?id=' . $game['game_id'] . '&leaderboard_id=' . $leaderboardId,
+        'href' => '/games/' . $game['game_id'] . '/scores/import?leaderboard_id=' . $leaderboardId,
         'tooltip' => __('scores_import_button')
       ],
     ];
@@ -179,7 +179,7 @@
         "items_per_page" => 100,
         "total_items" => $scoresCount
       ],
-      "base_url" => "game-scores.php?id=" . $game["game_id"] . "&leaderboard_id=" . $leaderboardId . "&",
+      "base_url" => "/games/" . $game["game_id"] . "/leaderboards/" . $leaderboardId . "/scores?",
       "primary_key" => "score_id",
       "selectable" => true
     ];
@@ -201,13 +201,13 @@
       <?= ui_empty_state(__('scores_empty_filter_title'), [
         'icon' => 'fas fa-search',
         'description' => __('scores_empty_filter_desc'),
-        'action' => ui_button(__('scores_empty_filter_btn'), 'primary', 'md', ['href' => htmlspecialchars($_SERVER['PHP_SELF']) . '?id=' . $game['game_id'] . '&leaderboard_id=' . $leaderboardId]),
+        'action' => ui_button(__('scores_empty_filter_btn'), 'primary', 'md', ['href' => '/games/' . $game['game_id'] . '/leaderboards/' . $leaderboardId . '/scores']),
       ]) ?>
     <?php } else { ?>
       <?= ui_empty_state(__('scores_empty_title'), [
         'icon' => 'fas fa-trophy',
         'description' => __('scores_empty_desc'),
-        'action' => ui_button(__('scores_empty_btn'), 'primary', 'md', ['icon' => 'fa fa-arrow-circle-right', 'href' => 'documentation.php']),
+        'action' => ui_button(__('scores_empty_btn'), 'primary', 'md', ['icon' => 'fa fa-arrow-circle-right', 'href' => '/documentation']),
       ]) ?>
     <?php } } ?>
     <?php echo '</div>'; ?>
@@ -225,7 +225,7 @@
 
 <?= ui_modal('modal-insert-score', [
   'title' => __('scores_modal_add_title'),
-  'content' => '<form id="form-add-score" class="mb-0" method="POST" action="/game-scores-add.php?id=' . $game["game_id"] . '&leaderboard_id=' . $leaderboardId . '">' . csrf_field() . '
+  'content' => '<form id="form-add-score" class="mb-0" method="POST" action="/games/' . $game["game_id"] . '/scores">' . csrf_field() . '
     <input type="hidden" name="leaderboard_id" value="' . $leaderboardId . '">
     <div class="mb-4">
       <label class="block font-semibold mb-1.5 text-sm text-[var(--ds-color-content)]">' . __('scores_modal_add_player') . '</label>
@@ -241,7 +241,7 @@
     </h5>
     <div class="accordion-content hidden">
       <div class="mb-4">
-        <label class="block font-semibold mb-1.5 text-sm text-[var(--ds-color-content)]">' . __('scores_modal_add_tags') . ' <a href="/documentation.php" target="_blank" data-tippy-content="' . __('scores_modal_add_tags_help') . '"><i class="fas fa-question-circle"></i></a></label>
+        <label class="block font-semibold mb-1.5 text-sm text-[var(--ds-color-content)]">' . __('scores_modal_add_tags') . ' <a href="/documentation" target="_blank" data-tippy-content="' . __('scores_modal_add_tags_help') . '"><i class="fas fa-question-circle"></i></a></label>
         <input id="input-insert-score__tags" name="tags" type="text" class="w-full px-3.5 py-2.5 border border-solid border-default rounded-sm text-[0.95rem] leading-normal bg-surface-solid text-content placeholder:text-content-muted transition-colors duration-200 box-border focus:border-content/40 focus:outline-none disabled:bg-surface-muted disabled:text-content-muted disabled:cursor-not-allowed">
       </div>
       <div class="mb-4">
@@ -249,7 +249,7 @@
         <textarea id="input-insert-score__data" name="data" class="w-full px-3.5 py-2.5 border border-solid border-default rounded-sm text-[0.95rem] leading-normal bg-surface-solid text-content placeholder:text-content-muted transition-colors duration-200 box-border focus:border-content/40 focus:outline-none disabled:bg-surface-muted disabled:text-content-muted disabled:cursor-not-allowed min-h-[80px] resize-y"></textarea>
       </div>
       <div class="mb-4">
-        <label class="block font-semibold mb-1.5 text-sm text-[var(--ds-color-content)]">' . __('scores_modal_add_mode') . ' <a href="/documentation.php" target="_blank" data-tippy-content="' . __('scores_modal_add_mode_help') . '"><i class="fas fa-question-circle"></i></a></label>
+        <label class="block font-semibold mb-1.5 text-sm text-[var(--ds-color-content)]">' . __('scores_modal_add_mode') . ' <a href="/documentation" target="_blank" data-tippy-content="' . __('scores_modal_add_mode_help') . '"><i class="fas fa-question-circle"></i></a></label>
         <select class="w-full px-3.5 py-2.5 border border-solid border-default rounded-sm text-[0.95rem] leading-normal bg-surface-solid text-content placeholder:text-content-muted transition-colors duration-200 box-border focus:border-content/40 focus:outline-none disabled:bg-surface-muted disabled:text-content-muted disabled:cursor-not-allowed" name="insertMode" required>
           <option value="higher" selected>' . __('scores_modal_add_mode_higher') . '</option>
           <option value="lower">' . __('scores_modal_add_mode_lower') . '</option>

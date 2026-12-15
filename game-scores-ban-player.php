@@ -11,7 +11,7 @@ require_once("models/Ban.php");
 csrf_validate_request();
 
 if (!isset($_POST["id"]) || !isset($_POST["game"])) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
@@ -21,13 +21,13 @@ $leaderboardId = isset($_POST["leaderboard_id"]) ? (int)$_POST["leaderboard_id"]
 
 $result = Game::getByIdWithAccess($gameId, $user["id"]);
 if (!$result || !$result->num_rows) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
 $result = Score::getById($scoreId);
 if (!$result->num_rows) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 $score = $result->fetch_assoc();
@@ -47,7 +47,7 @@ try {
   if ($leaderboardId) {
     $redirect .= "&leaderboard_id=" . $leaderboardId;
   }
-  header("Location: $redirect&error=" . urlencode("An error occurred."));
+  redirect("$redirect&error=" . urlencode("An error occurred."));
   exit;
 }
 
@@ -55,4 +55,4 @@ $redirect = "game-scores.php?id=" . $gameId;
 if ($leaderboardId) {
   $redirect .= "&leaderboard_id=" . $leaderboardId;
 }
-header("Location: $redirect");
+redirect("$redirect");

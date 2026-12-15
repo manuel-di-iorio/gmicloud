@@ -1,7 +1,7 @@
 <div class="internal-page">
   <div class="<?= ui_card_classes(['padding' => 'md', 'class' => 'max-w-[500px]']) ?>">
     <?= ui_card_title(__('team_games_move_title') . ': ' . $game['name'], ['icon' => 'fas fa-exchange-alt']) ?>
-    <form method="POST" action="/team-move-game.php?id=<?= $gameId ?>">
+    <form method="POST" action="/games/<?= $gameId ?>/move">
       <?= csrf_field() ?>
       <label class="mb-2 block font-semibold text-content"><?= __('team_games_move_to') ?></label>
       <div class="mb-5">

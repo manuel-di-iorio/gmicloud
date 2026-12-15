@@ -8,12 +8,12 @@ require_once("includes/table.php");
 
 // Get the game data
 if (!isset($_GET["id"])) {
-  header("Location: games.php");
+  redirect("games.php");
 }
 $gameId = (int)$_GET["id"];
 $result = Game::getByIdWithAccess($gameId, $user["id"]);
 if (!$result || !$result->num_rows) {
-  header("Location: games.php");
+  redirect("games.php");
 }
 $game = $result->fetch_assoc();
 

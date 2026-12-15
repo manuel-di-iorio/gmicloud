@@ -8,7 +8,7 @@ require_once("models/Ban.php");
 
 $isAdmin = isset($user["admin"]) && (int)$user["admin"] === 1;
 if (!$isAdmin) {
-  header("Location: /");
+  redirect("/");
   exit;
 }
 
@@ -27,13 +27,13 @@ if (!empty($sortBy)) $redirect .= "&scores_sort=" . urlencode($sortBy);
 if (!empty($sortDir)) $redirect .= "&scores_dir=" . urlencode($sortDir);
 
 if ($scoreId <= 0) {
-  header("Location: $redirect");
+  redirect("$redirect");
   exit;
 }
 
 $score = Score::getByIdForAdmin($scoreId);
 if (!$score) {
-  header("Location: $redirect");
+  redirect("$redirect");
   exit;
 }
 
@@ -46,9 +46,9 @@ try {
   if (!$db->commit()) throw new Exception("TransactionCommitFailed");
 } catch (Exception $e) {
   $db->rollback();
-  header("Location: $redirect&error=" . urlencode("An error occurred."));
+  redirect("$redirect&error=" . urlencode("An error occurred."));
   exit;
 }
 
-header("Location: $redirect");
+redirect("$redirect");
 exit;

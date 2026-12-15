@@ -576,7 +576,7 @@ HTML
     <ds-button variant="secondary" size="icon" icon="fas fa-cog" aria-label="Settings"></ds-button>
     <ds-button variant="primary" size="md" loading>Loading</ds-button>
     <ds-button variant="primary" size="md" disabled>Disabled</ds-button>
-    <ds-button variant="primary" size="md" href="/documentation.php">Link</ds-button>
+    <ds-button variant="primary" size="md" href="/documentation">Link</ds-button>
   </div>
   <div class="ds-panel" style="background:#111827;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center">
     <ds-button variant="light" size="md">Light</ds-button>
@@ -597,7 +597,7 @@ HTML
 <ds-button variant="primary" size="md" loading>Loading</ds-button>
 <ds-button variant="primary" size="md" disabled>Disabled</ds-button>
 <ds-button variant="primary" size="md" full>Full width</ds-button>
-<ds-button variant="primary" size="md" href="/documentation.php">Link</ds-button>
+<ds-button variant="primary" size="md" href="/documentation">Link</ds-button>
 HTML
   ) ?>
 
@@ -717,7 +717,7 @@ HTML
 
 <input type="range" class="ds-range" min="0" max="100" value="60">
 
-<ds-toggle on href="/settings.php" label-on="On" label-off="Off"></ds-toggle>
+<ds-toggle on href="/settings" label-on="On" label-off="Off"></ds-toggle>
 
 <ds-checkbox name="accept" checked label="Accept" description="Optional description"></ds-checkbox>
 
@@ -820,9 +820,9 @@ HTML
 
   <h2 class="mt-8 border-b border-default pb-2">Paginator</h2>
   <div class="ds-panel">
-    <ds-paginator page="1" total="5" url="/ui-kit.php?page={page}"></ds-paginator>
+    <ds-paginator page="1" total="5" url="/ui-kit?page={page}"></ds-paginator>
   </div>
-  <?= $dsSnippet('<ds-paginator page="1" total="5" url="/scores.php?page={page}"></ds-paginator>') ?>
+  <?= $dsSnippet('<ds-paginator page="1" total="5" url="/games?page={page}"></ds-paginator>') ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Modal</h2>
   <div class="ds-panel">
@@ -884,7 +884,7 @@ HTML
   </div>
   <?= $dsSnippet(<<<'HTML'
 <ds-actions-menu>
-  <a href="/edit.php"><i class="fas fa-edit"></i> <span>Edit</span></a>
+  <a href="/edit"><i class="fas fa-edit"></i> <span>Edit</span></a>
   <hr data-divider>
   <button type="button" data-danger><i class="fas fa-trash"></i> <span>Delete</span></button>
 </ds-actions-menu>
@@ -896,8 +896,8 @@ HTML
   <?= $dsSnippet('<ds-code code="gmi_init(GAME_ID, &quot;SECRET&quot;);"></ds-code>') ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Page header</h2>
-  <ds-page-header title="Page title" desc="Short description" badge="New" back-url="/home.php"></ds-page-header>
-  <?= $dsSnippet('<ds-page-header title="Page title" desc="Short description" badge="New" back-url="/home.php"></ds-page-header>') ?>
+  <ds-page-header title="Page title" desc="Short description" badge="New" back-url="/home"></ds-page-header>
+  <?= $dsSnippet('<ds-page-header title="Page title" desc="Short description" badge="New" back-url="/home"></ds-page-header>') ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Breadcrumbs</h2>
   <div class="ds-panel">
@@ -910,7 +910,7 @@ HTML
   <?= $dsSnippet(<<<'HTML'
 <ds-breadcrumbs>
   <ds-breadcrumb label="Home" href="/"></ds-breadcrumb>
-  <ds-breadcrumb label="Section" href="/section.php"></ds-breadcrumb>
+  <ds-breadcrumb label="Section" href="/documentation"></ds-breadcrumb>
   <ds-breadcrumb label="Current"></ds-breadcrumb>
 </ds-breadcrumbs>
 HTML
@@ -986,10 +986,10 @@ HTML
     <a href="/" class="navbar-logo-link"><img src="/assets/images/logo.webp" class="Logo" alt="Logo"></a>
   </div>
   <div class="ds-sidebar__menu">
-    <a href="/home.php" class="ds-sidebar__item ds-sidebar__item--active"><span class="navbar-item-label">Dashboard</span></a>
+    <a href="/home" class="ds-sidebar__item ds-sidebar__item--active"><span class="navbar-item-label">Dashboard</span></a>
   </div>
   <div class="ds-sidebar__user">
-    <a href="/logout.php" class="ds-sidebar__logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    <a href="/logout" class="ds-sidebar__logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </div>
 </div>
 HTML
@@ -1033,9 +1033,9 @@ HTML
   <h2 class="mt-8 border-b border-default pb-2">Link</h2>
   <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center">
     <a href="#" class="ds-link">Standard ds-link</a>
-    <a href="/documentation.php" class="ds-link">Read documentation</a>
+    <a href="/documentation" class="ds-link">Read documentation</a>
   </div>
-  <?= $dsSnippet('<a href="/documentation.php" class="ds-link">Read documentation</a>') ?>
+  <?= $dsSnippet('<a href="/documentation" class="ds-link">Read documentation</a>') ?>
 </div>
 
 <script>

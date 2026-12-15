@@ -1,7 +1,7 @@
 <div class="internal-page" id="games-page">
   <?php if (!empty($games)) { ?>
     <div class="mb-6 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">
-      <?= ui_button(__('games_add_button'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-game.php']) ?>
+      <?= ui_button(__('games_add_button'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/games/new']) ?>
     </div>
   <?php } ?>
 
@@ -21,7 +21,7 @@
         "key" => "name",
         "sortable" => true,
         "format_callback" => function ($value, $row) {
-          return '<a href="game.php?id=' . $row["game_id"] . '" class="link" data-tippy-content="' . __('games_row_tooltip') . '">' . htmlspecialchars($value) . '</a>';
+          return '<a href="/games/' . $row["game_id"] . '" class="link" data-tippy-content="' . __('games_row_tooltip') . '">' . htmlspecialchars($value) . '</a>';
         }
       ],
       ["label" => __('games_col_scores'), "key" => "_scoresCount", "sortable" => true],
@@ -33,7 +33,7 @@
         "label" => __('games_action_manage'),
         "icon" => "fas fa-cog",
         "url" => function ($data) {
-          return "game.php?id={$data['game_id']}";
+          return "/games/{$data['game_id']}";
         },
         "class" => "btn-link"
       ],  
@@ -41,7 +41,7 @@
         "label" => __('games_action_leaderboards'),
         "icon" => "fas fa-trophy",
         "url" => function ($data) {
-          return "game.php?id={$data['game_id']}&tab=leaderboards";
+          return "/games/{$data['game_id']}?tab=leaderboards";
         },
         "class" => "btn-link"
       ],
@@ -62,7 +62,7 @@
         "items_per_page" => 25,
         // total_items sarà calcolato automaticamente dalla funzione se non fornito e se si passa l'array completo dei dati
       ],
-      "base_url" => "games.php?",
+      "base_url" => "/games?",
       "primary_key" => "game_id"
     ];
 
@@ -75,13 +75,13 @@
         <?= ui_empty_state(__('games_empty_filter_title'), [
           'icon' => 'fas fa-search',
           'description' => __('games_empty_filter_desc'),
-          'action' => ui_button(__('games_empty_filter_btn'), 'primary', 'md', ['href' => htmlspecialchars($_SERVER['PHP_SELF'])]),
+          'action' => ui_button(__('games_empty_filter_btn'), 'primary', 'md', ['href' => '/games']),
         ]) ?>
       <?php } else { ?>
         <?= ui_empty_state(__('games_empty_title'), [
           'icon' => 'fas fa-gamepad',
           'description' => __('games_empty_desc'),
-          'action' => ui_button(__('games_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-game.php']),
+          'action' => ui_button(__('games_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/games/new']),
         ]) ?>
       <?php } }
     echo '</div>';
@@ -112,10 +112,10 @@
   }
 
   function deleteGame() {
-    fetch("delete-game.php", {
+    fetch("/games/" + encodeURIComponent(modalSelectedGame), {
       method: "POST",
       headers: {"Content-Type": "application/x-www-form-urlencoded"},
-      body: "id=" + encodeURIComponent(modalSelectedGame) + "&csrf_token=" + encodeURIComponent(csrfToken)
+      body: "csrf_token=" + encodeURIComponent(csrfToken)
     }).then(function() { location.reload(); });
   }
 

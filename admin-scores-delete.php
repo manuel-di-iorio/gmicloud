@@ -7,7 +7,7 @@ require_once("models/Score.php");
 
 $isAdmin = isset($user["admin"]) && (int)$user["admin"] === 1;
 if (!$isAdmin) {
-  header("Location: /");
+  redirect("/");
   exit;
 }
 
@@ -28,5 +28,5 @@ $redirect = "admin.php?tab=scores&scores_page=" . $page;
 if (!empty($search)) $redirect .= "&scores_search=" . urlencode($search);
 if (!empty($sortBy)) $redirect .= "&scores_sort=" . urlencode($sortBy);
 if (!empty($sortDir)) $redirect .= "&scores_dir=" . urlencode($sortDir);
-header("Location: $redirect");
+redirect("$redirect");
 exit;

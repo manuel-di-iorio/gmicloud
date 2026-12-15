@@ -392,7 +392,7 @@ function fetchWithSpinner(opts) {
     if (document.hidden || inflight) return Promise.resolve();
     inflight = true;
 
-    return fetch('/api/internal/support/unread.php', {
+    return fetch('/api/internal/support/unread', {
       credentials: 'same-origin',
       cache: 'no-store',
       headers: { 'Accept': 'application/json' }

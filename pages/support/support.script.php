@@ -138,7 +138,7 @@
 
   function markRead() {
     if (!conversationId) return;
-    api('/api/internal/support/read.php', {
+    api('/api/internal/support/read', {
       method: 'POST',
       body: { conversation_id: conversationId }
     }).catch(function () {});
@@ -154,7 +154,7 @@
     if (!conversationId || !isVisible() || inflight) return Promise.resolve();
     inflight = true;
 
-    return api('/api/internal/support/messages.php?conversation=' + encodeURIComponent(conversationId) + '&after_id=' + encodeURIComponent(lastId))
+    return api('/api/internal/support/messages?conversation=' + encodeURIComponent(conversationId) + '&after_id=' + encodeURIComponent(lastId))
       .then(function (data) {
         var added = false;
         (data.messages || []).forEach(function (message) {
@@ -187,7 +187,7 @@
 
       if (sendBtn) sendBtn.disabled = true;
 
-      api('/api/internal/support/reply.php', {
+      api('/api/internal/support/reply', {
         method: 'POST',
         body: { conversation_id: conversationId, body: body }
       })
@@ -227,7 +227,7 @@
       var next = statusBtn.getAttribute('data-status') === 'closed' ? 'closed' : 'open';
       statusBtn.disabled = true;
 
-      api('/api/internal/support/status.php', {
+      api('/api/internal/support/status', {
         method: 'POST',
         body: { conversation_id: conversationId, status: next }
       })
@@ -260,7 +260,7 @@
     if (!listEl || !isVisible()) return;
 
     var params = new URLSearchParams(window.location.search);
-    var url = '/api/internal/support/list.php?status=' + encodeURIComponent(params.get('status') || 'all')
+    var url = '/api/internal/support/list?status=' + encodeURIComponent(params.get('status') || 'all')
       + '&search=' + encodeURIComponent(params.get('search') || '')
       + '&page=' + encodeURIComponent(params.get('page') || '0');
 
@@ -271,12 +271,12 @@
       var frag = document.createDocumentFragment();
       items.forEach(function (c) {
         var linkParams = new URLSearchParams(window.location.search);
-        linkParams.set('tab', 'support');
+        linkParams.delete('tab');
         linkParams.set('conversation', String(c.id));
         linkParams.delete('ajax');
 
         var a = document.createElement('a');
-        a.href = '/admin.php?' + linkParams.toString();
+        a.href = '/admin/support?' + linkParams.toString();
         a.className = 'ds-support-admin__conv' + (c.id === conversationId ? ' is-active' : '');
 
         var avatar = document.createElement('span');

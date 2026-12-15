@@ -6,7 +6,7 @@ require_once("lib/csrf.php");
 
 $isAdmin = isset($user["admin"]) && (int)$user["admin"] === 1;
 if (!$isAdmin) {
-  header("Location: /");
+  redirect("/");
   exit;
 }
 
@@ -15,7 +15,7 @@ check_maintenance();
 csrf_validate_request();
 
 if (!isset($_POST["id"])) {
-  header("Location: admin.php");
+  redirect("admin.php");
   exit;
 }
 
@@ -33,5 +33,5 @@ if (!empty($_POST["page"])) {
 }
 
 $query = $params ? "?" . http_build_query($params) : "";
-header("Location: admin.php" . $query);
+redirect("admin.php" . $query);
 exit;

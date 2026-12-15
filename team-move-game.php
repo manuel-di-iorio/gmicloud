@@ -7,7 +7,7 @@ require_once("models/Team.php");
 require_once("models/Game.php");
 
 if (!isset($_GET["id"])) {
-  header("Location: teams.php");
+  redirect("teams.php");
   exit;
 }
 
@@ -22,23 +22,23 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
   Game::moveToTeamWithAccess($gameId, $userId, $targetTeamId);
 
   if ($targetTeamId !== null) {
-    header("Location: team.php?id=$targetTeamId&tab=games");
+    redirect("team.php?id=$targetTeamId&tab=games");
   } else {
-    header("Location: games.php");
+    redirect("games.php");
   }
   exit;
 }
 
 $gameResult = Game::getByIdWithAccess($gameId, $userId);
 if (!$gameResult || !$gameResult->num_rows) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 $game = $gameResult->fetch_assoc();
 $currentTeamId = $game["team_id"];
 
 if ($currentTeamId !== null && !Team::isAdmin($currentTeamId, $userId)) {
-  header("Location: team.php?id=$currentTeamId&tab=games");
+  redirect("team.php?id=$currentTeamId&tab=games");
   exit;
 }
 

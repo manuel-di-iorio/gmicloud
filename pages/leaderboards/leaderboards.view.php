@@ -1,6 +1,6 @@
 <div class="internal-page" id="leaderboards-page">
     <div class="mb-6 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">
-        <?= ui_button(__('leaderboards_create_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-leaderboard.php?game_id=' . $game['game_id']]) ?>
+        <?= ui_button(__('leaderboards_create_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/games/' . $game['game_id'] . '/leaderboards/new']) ?>
     </div>
 
     <?php
@@ -20,7 +20,7 @@
                 "key" => "leaderboard_id",
                 "sortable" => true,
                 "format_callback" => function ($value, $row) use ($game) {
-                    return '<a href="game-scores.php?id=' . $game['game_id'] . '&leaderboard_id=' . $row['leaderboard_id'] . '" class="link" data-tippy-content="' . __('leaderboards_row_tooltip') . '">' . htmlspecialchars($value) . '</a>';
+                    return '<a href="/games/' . $game['game_id'] . '/leaderboards/' . $row['leaderboard_id'] . '/scores" class="link" data-tippy-content="' . __('leaderboards_row_tooltip') . '">' . htmlspecialchars($value) . '</a>';
                 }
             ],
             [
@@ -60,15 +60,15 @@
                 "label" => __('leaderboards_action_view'),
                 "icon" => "fas fa-list-ol",
                 "url" => function($row) use ($game) {
-                    return "game-scores.php?id=" . $game['game_id'] . "&leaderboard_id=" . $row['leaderboard_id'];
+                    return "/games/" . $game['game_id'] . "/leaderboards/" . $row['leaderboard_id'] . "/scores";
                 },
                 "class" => "btn-link"
             ],
             [
                 "label" => __('leaderboards_action_edit'),
                 "icon" => "fas fa-edit",
-                 "url" => function($row) {
-                    return "edit-leaderboard.php?leaderboard_id=" . $row['leaderboard_id'];
+                 "url" => function($row) use ($game) {
+                    return "/games/" . $game['game_id'] . "/leaderboards/" . $row['leaderboard_id'] . "/edit";
                 },
                 "class" => "btn-link"
             ]
@@ -89,7 +89,7 @@
         $tableOptions = [
             "table_id" => "leaderboardsTable",
             "primary_key" => "leaderboard_id",
-            "base_url" => "leaderboards.php?game_id=" . $game["game_id"],
+            "base_url" => "/games/" . $game["game_id"] . "/leaderboards?",
             "default_sort_column" => "name",
             "default_sort_direction" => "asc",
         ];
@@ -99,7 +99,7 @@
         <?= ui_empty_state(__('leaderboards_empty_title'), [
             'icon' => 'fas fa-trophy',
             'description' => __('leaderboards_empty_desc'),
-            'action' => ui_button(__('leaderboards_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-leaderboard.php?game_id=' . $game['game_id']]),
+            'action' => ui_button(__('leaderboards_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/games/' . $game['game_id'] . '/leaderboards/new']),
         ]) ?>
     <?php } ?>
     <?php echo '</div>'; ?>
@@ -128,7 +128,7 @@ function deleteLeaderboard() {
         var body = 'leaderboard_id=' + encodeURIComponent(deleteLeaderboardData.leaderboard_id)
             + '&game_id=' + encodeURIComponent(deleteLeaderboardData.game_id)
             + '&csrf_token=' + encodeURIComponent(csrfToken);
-        fetch('delete-leaderboard.php', {
+        fetch('/games/<?= $game['game_id'] ?>/leaderboards/' + encodeURIComponent(deleteLeaderboardData.leaderboard_id) + '/delete', {
             method: 'POST',
             headers: {'Content-Type': 'application/x-www-form-urlencoded'},
             body: body

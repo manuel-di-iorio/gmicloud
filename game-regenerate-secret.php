@@ -8,7 +8,7 @@ require_once("models/Game.php");
 csrf_validate_request();
 
 if (!isset($_POST["id"])) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
@@ -16,4 +16,4 @@ $gameId = (int)$_POST["id"];
 $secret = bin2hex(random_bytes(16));
 Game::regenerateSecretWithAccess($gameId, $user["id"], $secret);
 
-header("Location: game.php?id=" . $gameId);
+redirect("game.php?id=" . $gameId);

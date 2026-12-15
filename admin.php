@@ -12,7 +12,7 @@ require_once("assets/ui-kit/kit.php");
 
 $isAdmin = isset($user["admin"]) && (int)$user["admin"] === 1;
 if (!$isAdmin) {
-  header("Location: /");
+  redirect("/");
   exit;
 }
 

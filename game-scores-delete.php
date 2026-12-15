@@ -18,7 +18,7 @@ if (isset($_POST["game"])) {
   if ($leaderboardId > 0) {
     $redirect .= "&leaderboard_id=" . $leaderboardId;
   }
-  header("Location: $redirect");
+  redirect("$redirect");
 } else {
-  header("Location: games.php");
+  redirect("games.php");
 }

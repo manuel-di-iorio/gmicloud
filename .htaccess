@@ -4,13 +4,38 @@
   Deny from all
 </Files>
 
-# Disable directory browsing
-Options -Indexes
+# Disable directory browsing and content negotiation (clean URLs without extension)
+Options -Indexes -MultiViews
+DirectorySlash Off
 
-# Deny direct access to files
+# Deny direct access to files, then route everything else through the front controller
 <IfModule mod_rewrite.c>
-  RewriteEngine on
-  RewriteRule ^(includes|pages) - [F]
+  RewriteEngine On
+
+  # 1. Internal areas are never served directly
+  RewriteRule ^(includes|pages)(/|$) - [F]
+
+  # 2. Entry points that must not pass through the router
+  RewriteRule ^index\.php$ - [L]
+  RewriteRule ^proxy\.php$ - [L]
+  RewriteRule ^404\.php$  - [L]
+
+  # 3. Frozen SDK / legacy / utility entry points
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^(api|player-auth|lib)/.*\.php$ - [L]
+
+  # 4. Real static files (not .php) are served directly
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteCond %{REQUEST_FILENAME} !\.php$ [NC]
+  RewriteRule ^ - [L]
+
+  # 5. Real directories (assets/...), but not api/player-auth route trees
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_URI} !^/(api|player-auth)(/|$)
+  RewriteRule ^ - [L]
+
+  # 6. Everything else goes to the front controller
+  RewriteRule ^ index.php [L,QSA]
 </IfModule>
 
 # Custom error pages

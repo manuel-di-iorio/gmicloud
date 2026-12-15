@@ -27,8 +27,11 @@ function check_maintenance() {
     if (!maintenance_enabled()) {
         return;
     }
+    if (function_exists("redirect")) {
+        redirect("/games", ["error" => maintenance_message()], 303);
+    }
     if (!headers_sent()) {
-        header("Location: games.php?error=" . urlencode(maintenance_message()), true, 303);
+        header("Location: /games?error=" . urlencode(maintenance_message()), true, 303);
     }
     exit;
 }

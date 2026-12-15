@@ -6,7 +6,7 @@ require_once("models/Leaderboard.php");
 require_once("includes/table.php");
 
 if (!isset($_GET['game_id']) || !is_numeric($_GET['game_id'])) {
-    header("Location: games.php?error=" . urlencode("ID gioco non valido."));
+    redirect("games.php?error=" . urlencode("ID gioco non valido."));
     exit;
 }
 
@@ -15,7 +15,7 @@ require_once("models/Team.php");
 $gameResult = Game::getByIdWithAccess($game_id, $user['id']);
 
 if (!$gameResult || !$gameResult->num_rows) {
-    header("Location: games.php?error=" . urlencode("Gioco non trovato o non autorizzato."));
+    redirect("games.php?error=" . urlencode("Gioco non trovato o non autorizzato."));
     exit;
 }
 $game = $gameResult->fetch_assoc();
@@ -27,7 +27,7 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
     if ($lb && $lb['game_id'] == $game_id) {
         Leaderboard::delete($deleteId, $game_id);
     }
-    header("Location: leaderboards.php?game_id=$game_id");
+    redirect("leaderboards.php?game_id=$game_id");
     exit;
 }
 

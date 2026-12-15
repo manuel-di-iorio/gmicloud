@@ -8,7 +8,7 @@ require_once("models/Score.php");
 csrf_validate_request();
 
 if (!isset($_POST["id"])) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
@@ -25,4 +25,4 @@ $redirect = "game-scores.php?id=$gameId";
 if ($leaderboardId) {
   $redirect .= "&leaderboard_id=$leaderboardId";
 }
-header("Location: $redirect");
+redirect("$redirect");

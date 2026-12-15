@@ -14,13 +14,12 @@ switch ($activeTab) {
 
     $html = '
 <div class="mb-4 flex flex-wrap items-center gap-2">
-  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-users" data-ajax-mode="content" data-ajax-loading-target="#admin-users-results" data-ajax-params="ajax=1">
-    <input type="hidden" name="tab" value="users">
+  <form method="GET" action="/admin/users" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-users" data-ajax-mode="content" data-ajax-loading-target="#admin-users-results" data-ajax-params="ajax=1">
     ' . ($pendingOnly ? '<input type="hidden" name="pending" value="1">' : '') . '
     <input type="text" name="search" class="h-10 w-full max-w-[220px] rounded-sm border border-solid border-default bg-surface-solid px-3.5 py-2 text-[0.95rem] leading-normal text-content transition-colors placeholder:text-content-muted focus:border-content/40 focus:outline-none" placeholder="' . 'Search by username...' . '" value="' . $searchValue . '">
     ' . ui_button('Apply filters', 'primary', 'md', ['icon' => 'fas fa-search', 'type' => 'submit']) . '
-    ' . (($search || $pendingOnly) ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=users', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
-    <a href="/admin.php?tab=users' . ($pendingOnly ? '' : '&pending=1') . ($search ? '&search=' . urlencode($search) : '') . '" class="inline-flex h-[38px] min-w-20 items-center gap-1.5 whitespace-nowrap rounded-sm border border-solid px-3.5 text-[0.85rem] font-semibold no-underline transition-colors ' . ($pendingOnly ? 'border-amber-500/30 bg-amber-500/15 text-amber-500' : 'border-default bg-surface-muted text-content-muted hover:bg-surface hover:text-content') . '" data-ajax-filter-link="1">
+    ' . (($search || $pendingOnly) ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin/users', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
+    <a href="/admin/users' . ($pendingOnly ? '' : '&pending=1') . ($search ? '&search=' . urlencode($search) : '') . '" class="inline-flex h-[38px] min-w-20 items-center gap-1.5 whitespace-nowrap rounded-sm border border-solid px-3.5 text-[0.85rem] font-semibold no-underline transition-colors ' . ($pendingOnly ? 'border-amber-500/30 bg-amber-500/15 text-amber-500' : 'border-default bg-surface-muted text-content-muted hover:bg-surface hover:text-content') . '" data-ajax-filter-link="1">
       <i class="fas fa-clock"></i> ' . 'Pending only' . '
       ' . ($unapprovedCount > 0 ? ui_badge((string)$unapprovedCount, 'warning', ['pill' => true]) : '') . '
     </a>
@@ -67,7 +66,7 @@ switch ($activeTab) {
             ? '<span class="text-secondary"><i class="fas fa-crown"></i></span>'
             : '') . '</td>
           <td class="ds-table__cell ds-table__cell--actions">
-            ' . ui_toggle($isUserApproved, '/admin-users-toggle.php', ['labelOn' => 'Disable user', 'labelOff' => 'Enable user', 'size' => 'md', 'method' => 'POST', 'postBody' => $togglePostBody]) . '
+            ' . ui_toggle($isUserApproved, '/admin/users/' . (int)$u["id"] . '/toggle', ['labelOn' => 'Disable user', 'labelOff' => 'Enable user', 'size' => 'md', 'method' => 'POST', 'postBody' => $togglePostBody]) . '
           </td>
         </tr>';
       }
@@ -77,9 +76,9 @@ switch ($activeTab) {
       $totalPages = ceil($totalUsers / $perPage) - 1;
       if ($totalPages > 0) {
         $urlParams = $_GET;
-        unset($urlParams['page'], $urlParams['ajax']);
+        unset($urlParams['page'], $urlParams['ajax'], $urlParams['tab']);
         $baseQuery = http_build_query($urlParams);
-        $urlPattern = $baseQuery ? '/admin.php?' . $baseQuery . '&page={page}' : '/admin.php?page={page}';
+        $urlPattern = $baseQuery ? '/admin/users?' . $baseQuery . '&page={page}' : '/admin/users?page={page}';
         $html .= '<div class="mt-4 text-center">' .
           ui_paginator($page, $totalPages, [
             'url' => $urlPattern,
@@ -99,11 +98,10 @@ switch ($activeTab) {
 
     $html = '
 <div class="mb-4 flex flex-wrap items-center gap-2">
-  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-games" data-ajax-mode="content" data-ajax-loading-target="#admin-games-results" data-ajax-params="ajax=1">
-    <input type="hidden" name="tab" value="games">
+  <form method="GET" action="/admin/games" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-games" data-ajax-mode="content" data-ajax-loading-target="#admin-games-results" data-ajax-params="ajax=1">
     <input type="text" name="games_search" class="h-10 w-full max-w-[220px] rounded-sm border border-solid border-default bg-surface-solid px-3.5 py-2 text-[0.95rem] leading-normal text-content transition-colors placeholder:text-content-muted focus:border-content/40 focus:outline-none" placeholder="Search by name..." value="' . $gamesSearchValue . '">
     ' . ui_button('Apply filters', 'primary', 'md', ['icon' => 'fas fa-search', 'type' => 'submit']) . '
-    ' . ($gamesSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=games', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
+    ' . ($gamesSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin/games', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
   </form>
   <div class="whitespace-nowrap text-[0.85rem] text-content-muted">
     Total games: ' . number_format($totalGames) . '
@@ -138,10 +136,9 @@ switch ($activeTab) {
       $gamesTotalPages = (int)ceil($totalGames / $gamesPerPage);
       if ($gamesTotalPages > 1) {
         $urlParams = $_GET;
-        unset($urlParams['games_page'], $urlParams['ajax']);
-        $urlParams['tab'] = 'games';
+        unset($urlParams['games_page'], $urlParams['ajax'], $urlParams['tab']);
         $baseQuery = http_build_query($urlParams);
-        $urlPattern = '/admin.php?' . $baseQuery . '&games_page={page}';
+        $urlPattern = $baseQuery ? '/admin/games?' . $baseQuery . '&games_page={page}' : '/admin/games?games_page={page}';
         $html .= '<div class="mt-4 text-center">' .
           ui_paginator($gamesPage, $gamesTotalPages, [
             'url' => $urlPattern,
@@ -162,9 +159,9 @@ switch ($activeTab) {
     $pCurrentDir = strtoupper($playersSortDir) === 'ASC' ? 'ASC' : 'DESC';
     $pBannedOnly = $playersBannedOnly ?? false;
 
-    $pSortUrlBase = '/admin.php?tab=players';
-    if ($playersSearch) $pSortUrlBase .= '&players_search=' . urlencode($playersSearch);
-    if ($pBannedOnly) $pSortUrlBase .= '&players_banned=1';
+    $pSortUrlBase = '/admin/players?';
+    if ($playersSearch) $pSortUrlBase .= 'players_search=' . urlencode($playersSearch) . '&';
+    if ($pBannedOnly) $pSortUrlBase .= 'players_banned=1&';
 
     function playerSortLink($label, $key, $pCurrentSort, $pCurrentDir, $pSortUrlBase) {
       $isActive = $pCurrentSort === $key;
@@ -175,22 +172,21 @@ switch ($activeTab) {
       } else {
         $icon = ' <i class="fas fa-sort opacity-30"></i>';
       }
-      $url = $pSortUrlBase . '&players_sort=' . $key . '&players_dir=' . $nextDir;
+      $url = $pSortUrlBase . 'players_sort=' . $key . '&players_dir=' . $nextDir;
       return '<a href="' . htmlspecialchars($url) . '" class="inline-flex items-center gap-1 text-inherit no-underline">' . $label . $icon . '</a>';
     }
 
     $bannedFilterActive = $pBannedOnly;
-    $bannedFilterUrl = '/admin.php?tab=players';
-    if ($playersSearch) $bannedFilterUrl .= '&players_search=' . urlencode($playersSearch);
-    if (!$bannedFilterActive) $bannedFilterUrl .= '&players_banned=1';
+    $bannedFilterUrl = '/admin/players?';
+    if ($playersSearch) $bannedFilterUrl .= 'players_search=' . urlencode($playersSearch) . '&';
+    if (!$bannedFilterActive) $bannedFilterUrl .= 'players_banned=1';
 
     $html = '
 <div class="mb-4 flex flex-wrap items-center gap-2">
-  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-players" data-ajax-mode="content" data-ajax-loading-target="#admin-players-results" data-ajax-params="ajax=1">
-    <input type="hidden" name="tab" value="players">
+  <form method="GET" action="/admin/players" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-players" data-ajax-mode="content" data-ajax-loading-target="#admin-players-results" data-ajax-params="ajax=1">
     <input type="text" name="players_search" class="h-10 w-full max-w-[220px] rounded-sm border border-solid border-default bg-surface-solid px-3.5 py-2 text-[0.95rem] leading-normal text-content transition-colors placeholder:text-content-muted focus:border-content/40 focus:outline-none" placeholder="' . 'Search by username...' . '" value="' . $playersSearchValue . '">
     ' . ui_button('Apply filters', 'primary', 'md', ['icon' => 'fas fa-search', 'type' => 'submit']) . '
-    ' . ($playersSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=players', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
+    ' . ($playersSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin/players', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
     <a href="' . htmlspecialchars($bannedFilterUrl) . '" class="inline-flex h-[38px] min-w-20 items-center gap-1.5 whitespace-nowrap rounded-sm border border-solid px-3.5 text-[0.85rem] font-semibold no-underline transition-colors ' . ($bannedFilterActive ? 'border-amber-500/30 bg-amber-500/15 text-amber-500' : 'border-default bg-surface-muted text-content-muted hover:bg-surface hover:text-content') . '" data-ajax-filter-link="1">
       <i class="fas fa-ban"></i> ' . 'Banned' . '
     </a>
@@ -234,7 +230,7 @@ switch ($activeTab) {
             ? ui_badge('Yes', 'danger', ['icon' => 'fas fa-ban'])
             : ui_badge('No', 'default', ['icon' => 'fas fa-check'])) . '</td>
           <td class="ds-table__cell ds-table__cell--actions">
-            ' . ui_toggle($isBanned, '/admin-players-toggle.php', ['labelOn' => 'Unban', 'labelOff' => 'Ban', 'size' => 'md', 'method' => 'POST', 'postBody' => $togglePostBody]) . '
+            ' . ui_toggle($isBanned, '/admin/players/' . (int)$p["player_id"] . '/toggle', ['labelOn' => 'Unban', 'labelOff' => 'Ban', 'size' => 'md', 'method' => 'POST', 'postBody' => $togglePostBody]) . '
           </td>
         </tr>';
       }
@@ -244,9 +240,9 @@ switch ($activeTab) {
       $playersTotalPages = ceil($totalPlayers / $playersPerPage) - 1;
       if ($playersTotalPages > 0) {
         $urlParams = $_GET;
-        unset($urlParams['players_page'], $urlParams['ajax']);
+        unset($urlParams['players_page'], $urlParams['ajax'], $urlParams['tab']);
         $baseQuery = http_build_query($urlParams);
-        $urlPattern = $baseQuery ? '/admin.php?' . $baseQuery . '&players_page={page}' : '/admin.php?players_page={page}';
+        $urlPattern = $baseQuery ? '/admin/players?' . $baseQuery . '&players_page={page}' : '/admin/players?players_page={page}';
         $html .= '<div class="mt-4 text-center">' .
           ui_paginator($playersPage, $playersTotalPages, [
             'url' => $urlPattern,
@@ -266,8 +262,8 @@ switch ($activeTab) {
     $currentSort = $scoresSortBy ?? 'date';
     $currentDir = strtoupper($scoresSortDir) === 'ASC' ? 'ASC' : 'DESC';
 
-    $sortUrlBase = '/admin.php?tab=scores';
-    if ($scoresSearch) $sortUrlBase .= '&scores_search=' . urlencode($scoresSearch);
+    $sortUrlBase = '/admin/scores?';
+    if ($scoresSearch) $sortUrlBase .= 'scores_search=' . urlencode($scoresSearch) . '&';
 
     function scoreSortLink($label, $key, $currentSort, $currentDir, $sortUrlBase) {
       $isActive = $currentSort === $key;
@@ -278,17 +274,16 @@ switch ($activeTab) {
       } else {
         $icon = ' <i class="fas fa-sort opacity-30"></i>';
       }
-      $url = $sortUrlBase . '&scores_sort=' . $key . '&scores_dir=' . $nextDir;
+      $url = $sortUrlBase . 'scores_sort=' . $key . '&scores_dir=' . $nextDir;
       return '<a href="' . htmlspecialchars($url) . '" class="inline-flex items-center gap-1 text-inherit no-underline">' . $label . $icon . '</a>';
     }
 
     $html = '
 <div class="mb-4 flex flex-wrap items-center gap-2">
-  <form method="GET" action="/admin.php" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-scores" data-ajax-mode="content" data-ajax-loading-target="#admin-scores-results" data-ajax-params="ajax=1">
-    <input type="hidden" name="tab" value="scores">
+  <form method="GET" action="/admin/scores" class="flex flex-1 flex-wrap items-center gap-2" data-ajax-filter="1" data-ajax-target="#panel-scores" data-ajax-mode="content" data-ajax-loading-target="#admin-scores-results" data-ajax-params="ajax=1">
     <input type="text" name="scores_search" class="h-10 w-full max-w-[220px] rounded-sm border border-solid border-default bg-surface-solid px-3.5 py-2 text-[0.95rem] leading-normal text-content transition-colors placeholder:text-content-muted focus:border-content/40 focus:outline-none" placeholder="' . 'Search by username...' . '" value="' . $scoresSearchValue . '">
     ' . ui_button('Apply filters', 'primary', 'md', ['icon' => 'fas fa-search', 'type' => 'submit']) . '
-    ' . ($scoresSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin.php?tab=scores', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
+    ' . ($scoresSearch ? ui_button('Reset', 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => '/admin/scores', 'attrs' => ['data-ajax-filter-link' => '1']]) : '') . '
   </form>
   <div class="whitespace-nowrap text-[0.85rem] text-content-muted">
     ' . 'Total scores' . ': ' . number_format($totalScores) . '
@@ -334,10 +329,10 @@ switch ($activeTab) {
           <td class="ds-table__cell">' . $gameName . '</td>
           <td class="ds-table__cell">' . $dateValue . '</td>
           <td class="ds-table__cell ds-table__cell--actions">
-            <a href="javascript:void(0)" class="admin-score-action admin-score-action--danger" data-admin-score-delete data-post-url="/admin-scores-delete.php" data-post-body="' . htmlspecialchars($deletePostBody) . '" data-player="' . $playerName . '" data-tippy-content="' . __('scores_action_delete') . '" aria-label="' . __('scores_action_delete') . '">
+            <a href="javascript:void(0)" class="admin-score-action admin-score-action--danger" data-admin-score-delete data-post-url="/admin/scores/' . (int)$scoreId . '/delete" data-post-body="' . htmlspecialchars($deletePostBody) . '" data-player="' . $playerName . '" data-tippy-content="' . __('scores_action_delete') . '" aria-label="' . __('scores_action_delete') . '">
               <i class="fas fa-trash"></i>
             </a>
-            <a href="javascript:void(0)" class="admin-score-action admin-score-action--danger" data-admin-score-ban data-post-url="/admin-scores-ban-player.php" data-post-body="' . htmlspecialchars($banPostBody) . '" data-player="' . $playerName . '" data-game="' . $gameName . '" data-tippy-content="' . __('scores_action_ban') . '" aria-label="' . __('scores_action_ban') . '">
+            <a href="javascript:void(0)" class="admin-score-action admin-score-action--danger" data-admin-score-ban data-post-url="/admin/scores/' . (int)$scoreId . '/ban-player" data-post-body="' . htmlspecialchars($banPostBody) . '" data-player="' . $playerName . '" data-game="' . $gameName . '" data-tippy-content="' . __('scores_action_ban') . '" aria-label="' . __('scores_action_ban') . '">
               <i class="fas fa-user-times"></i>
             </a>
           </td>
@@ -348,12 +343,12 @@ switch ($activeTab) {
 
       $scoresTotalPages = ceil($totalScores / $scoresPerPage) - 1;
       if ($scoresTotalPages > 0) {
-        $scoresUrlParams = ['tab' => 'scores'];
+        $scoresUrlParams = [];
         if ($scoresSearch) $scoresUrlParams['scores_search'] = $scoresSearch;
         if ($currentSort !== 'date') $scoresUrlParams['scores_sort'] = $currentSort;
         if ($currentDir !== 'DESC') $scoresUrlParams['scores_dir'] = $currentDir;
         $scoresBaseQuery = http_build_query($scoresUrlParams);
-        $scoresUrlPattern = '/admin.php?' . $scoresBaseQuery . '&scores_page={page}';
+        $scoresUrlPattern = $scoresBaseQuery ? '/admin/scores?' . $scoresBaseQuery . '&scores_page={page}' : '/admin/scores?scores_page={page}';
         $html .= '<div class="mt-4 text-center">' .
           ui_paginator($scoresPage, $scoresTotalPages, [
             'url' => $scoresUrlPattern,
@@ -593,7 +588,7 @@ switch ($activeTab) {
   function loadPage(page) {
     container.innerHTML = "<div class=\"px-5 py-10 text-center text-content-muted\"><i class=\"fas fa-spinner fa-spin text-2xl opacity-50\"></i></div>";
 
-    fetch("/api/internal/admin/api-errors.php?page=" + page + "&csrf_token=" + encodeURIComponent(csrfToken), {
+    fetch("/api/internal/admin/errors?page=" + page + "&csrf_token=" + encodeURIComponent(csrfToken), {
       credentials: "same-origin"
     })
     .then(function(r) { return r.json(); })
@@ -718,7 +713,7 @@ switch ($activeTab) {
 
       if ($pendingMigrateCount > 0) {
         $html .= '
-        <form method="POST" action="/admin.php?tab=migrate" class="mt-4">
+        <form method="POST" action="/admin/migrate" class="mt-4">
           ' . csrf_field() . '
           <input type="hidden" name="run" value="1">
           ' . ui_button('Run pending migrations (' . $pendingMigrateCount . ')', 'primary', 'md', ['icon' => 'fas fa-play', 'type' => 'submit']) . '

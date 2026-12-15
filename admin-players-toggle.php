@@ -8,7 +8,7 @@ require_once("models/Ban.php");
 
 $isAdmin = isset($user["admin"]) && (int)$user["admin"] === 1;
 if (!$isAdmin) {
-  header("Location: /");
+  redirect("/");
   exit;
 }
 
@@ -18,13 +18,13 @@ csrf_validate_request();
 
 $playerId = (int)($_POST["id"] ?? 0);
 if (!$playerId) {
-  header("Location: admin.php");
+  redirect("admin.php");
   exit;
 }
 
 $player = Player::getByIdWithScores($playerId);
 if (!$player || !$player["top_game_id"]) {
-  header("Location: admin.php?tab=players");
+  redirect("admin.php?tab=players");
   exit;
 }
 
@@ -55,5 +55,5 @@ if (!empty($_POST["players_banned"])) {
 }
 
 $query = $params ? "?" . http_build_query($params) : "";
-header("Location: admin.php" . $query);
+redirect("admin.php" . $query);
 exit;

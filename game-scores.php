@@ -9,21 +9,21 @@ require_once("includes/table.php");
 require_once("includes/table-filters.php");
 
 if (!isset($_GET["id"])) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
 $gameId = (int)$_GET["id"];
 $gameResult = Game::getByIdWithAccess($gameId, $user["id"]);
 if (!$gameResult || !$gameResult->num_rows) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 $game = $gameResult->fetch_assoc();
 
 // Require leaderboard_id
 if (!isset($_GET["leaderboard_id"]) || !is_numeric($_GET["leaderboard_id"])) {
-  header("Location: leaderboards.php?game_id=$gameId");
+  redirect("leaderboards.php?game_id=$gameId");
   exit;
 }
 
@@ -32,7 +32,7 @@ $leaderboardId = (int)$_GET["leaderboard_id"];
 // Verify leaderboard exists and belongs to this game
 $lb = Leaderboard::getById($leaderboardId);
 if (!$lb || $lb['game_id'] != $gameId) {
-  header("Location: leaderboards.php?game_id=$gameId");
+  redirect("leaderboards.php?game_id=$gameId");
   exit;
 }
 
@@ -52,8 +52,8 @@ $filters = [
 
 $scoresCount = Score::countByGame($gameId, $filters)->fetch_assoc()["count"];
 $pagesCount = max(1, ceil($scoresCount / 100));
-$paginationArrowPrevLink = $page == 0 ? "javascript:;" : "game-scores.php?id=" . $game["game_id"] . "&leaderboard_id=" . $leaderboardId . "&page=" . ($page-1);
-$paginationArrowNextLink = $page >= $pagesCount-1 ? "javascript:;" : "game-scores.php?id=" . $game["game_id"] . "&leaderboard_id=" . $leaderboardId . "&page=" . ($page+1);
+$paginationArrowPrevLink = $page == 0 ? "javascript:;" : "/games/" . $game["game_id"] . "/leaderboards/" . $leaderboardId . "/scores?page=" . ($page-1);
+$paginationArrowNextLink = $page >= $pagesCount-1 ? "javascript:;" : "/games/" . $game["game_id"] . "/leaderboards/" . $leaderboardId . "/scores?page=" . ($page+1);
 
 $sort = isset($_GET["sort"]) ? $_GET["sort"] : "updated_at";
 

@@ -1,7 +1,7 @@
 <div class="internal-page">
   <div class="<?= ui_card_classes(['padding' => 'md', 'class' => 'max-w-[500px]']) ?>">
     <?= ui_card_title(__('teams_create_title'), ['icon' => 'fas fa-users']) ?>
-    <form method="POST" action="/add-team.php">
+    <form method="POST" action="/teams/new">
       <?= csrf_field() ?>
       <label class="mb-2 block font-semibold text-content"><?= __('teams_create_name') ?></label>
       <div class="mb-5">

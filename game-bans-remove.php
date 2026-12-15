@@ -34,7 +34,7 @@ if (isset($_POST["game"])) {
 }
 
 if ($gameId) {
-  header("Location: game.php?id=" . $gameId . "&tab=players");
+  redirect("game.php?id=" . $gameId . "&tab=players");
 } else {
-  header("Location: games.php");
+  redirect("games.php");
 }

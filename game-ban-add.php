@@ -12,7 +12,7 @@ require_once("models/Ban.php");
 csrf_validate_request();
 
 if (!isset($_POST["player_id"]) || !isset($_POST["game_id"])) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
@@ -21,19 +21,19 @@ $gameId = (int)$_POST["game_id"];
 
 $result = Game::getByIdWithAccess($gameId, $user["id"]);
 if (!$result || !$result->num_rows) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
 $existingBan = Ban::getByPlayerAndGame($playerId, $gameId);
 if ($existingBan->num_rows) {
-  header("Location: game.php?id=$gameId&tab=players");
+  redirect("game.php?id=$gameId&tab=players");
   exit;
 }
 
 $playerResult = Player::getByIdWithScores($playerId);
 if (!$playerResult) {
-  header("Location: game.php?id=$gameId&tab=players");
+  redirect("game.php?id=$gameId&tab=players");
   exit;
 }
 
@@ -49,8 +49,8 @@ try {
   if (!$db->commit()) throw new Exception("TransactionCommitFailed");
 } catch (Exception $e) {
   $db->rollback();
-  header("Location: game.php?id=$gameId&tab=players");
+  redirect("game.php?id=$gameId&tab=players");
   exit;
 }
 
-header("Location: game.php?id=$gameId&tab=players");
+redirect("game.php?id=$gameId&tab=players");

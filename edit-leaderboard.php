@@ -6,21 +6,21 @@ require_once("models/Game.php");
 require_once("models/Leaderboard.php");
 
 if (!isset($_GET['leaderboard_id']) || !is_numeric($_GET['leaderboard_id'])) {
-    header("Location: games.php?error=" . urlencode("ID classifica non valido."));
+    redirect("games.php?error=" . urlencode("ID classifica non valido."));
     exit;
 }
 
 $lb_id = (int)$_GET['leaderboard_id'];
 $lb = Leaderboard::getById($lb_id);
 if (!$lb) {
-    header("Location: games.php?error=" . urlencode("Classifica non trovata."));
+    redirect("games.php?error=" . urlencode("Classifica non trovata."));
     exit;
 }
 
 require_once("models/Team.php");
 $gameResult = Game::getByIdWithAccess($lb['game_id'], $user['id']);
 if (!$gameResult || !$gameResult->num_rows) {
-    header("Location: games.php?error=" . urlencode("Non autorizzato."));
+    redirect("games.php?error=" . urlencode("Non autorizzato."));
     exit;
 }
 $game = $gameResult->fetch_assoc();
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $isPrivate = isset($_POST['is_private']) && $_POST['is_private'] === '1';
         Leaderboard::update($lb_id, $name, $description ?: null, $lb['game_id'], $isPrivate);
-        header("Location: leaderboards.php?game_id=" . $lb['game_id']);
+        redirect("leaderboards.php?game_id=" . $lb['game_id']);
         exit;
     }
 }

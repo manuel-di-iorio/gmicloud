@@ -33,7 +33,7 @@
 
       $tableOptions = [
         "primary_key" => "ban_id",
-        "base_url" => "game-bans.php?id=" . $game["game_id"] . "&",
+        "base_url" => "/games/" . $game["game_id"] . "/bans?",
       ];
 
       render_table($records, $tableColumns, $tableActions, $tableOptions);
@@ -44,7 +44,7 @@
         <?= ui_empty_state(__('bans_empty_filter_title'), [
           'icon' => 'fas fa-search',
           'description' => __('bans_empty_filter_desc'),
-          'action' => ui_button(__('bans_empty_filter_btn'), 'primary', 'md', ['href' => htmlspecialchars($_SERVER['PHP_SELF']) . '?id=' . $game['game_id']]),
+          'action' => ui_button(__('bans_empty_filter_btn'), 'primary', 'md', ['href' => '/games/' . $game['game_id'] . '/bans']),
         ]) ?>
       <?php } else { ?>
         <?= ui_empty_state(__('bans_empty_title'), [
@@ -79,7 +79,7 @@ function onDeleteBanModalClose() {
 }
 
 function deleteBan() {
-  fetch("game-bans-remove.php", {
+  fetch("/games/<?= $game["game_id"]; ?>/bans/remove", {
     method: "POST",
     headers: {"Content-Type": "application/x-www-form-urlencoded"},
     body: "id=" + encodeURIComponent(modalSelectedBan) + "&game=<?= $game["game_id"]; ?>&csrf_token=" + encodeURIComponent("<?= csrf_token() ?>")

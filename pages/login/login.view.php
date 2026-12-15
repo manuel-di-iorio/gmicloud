@@ -11,9 +11,9 @@
 
     <div class="ds-hint" style="margin-top:1.5rem;line-height:1.6">
       <?= __('login_disclaimer') ?>
-      <a class="ds-link" href="terms.php" target="_blank"><?= __('login_terms') ?></a>,
-      <a class="ds-link" href="privacy.php" target="_blank"><?= __('login_privacy') ?></a>,
-      <a class="ds-link" href="cookie.php" target="_blank"><?= __('login_cookie') ?></a>.
+      <a class="ds-link" href="/terms" target="_blank"><?= __('login_terms') ?></a>,
+      <a class="ds-link" href="/privacy" target="_blank"><?= __('login_privacy') ?></a>,
+      <a class="ds-link" href="/cookie" target="_blank"><?= __('login_cookie') ?></a>.
     </div>
   </div>
 </div>

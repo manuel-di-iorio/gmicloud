@@ -1,5 +1,9 @@
 <?php
 $params = $_GET;
-$params["tab"] = "support";
-header("Location: /admin.php?" . http_build_query($params), true, 302);
+unset($params["tab"]);
+if (function_exists("redirect")) {
+  redirect("/admin/support", $params, 302);
+}
+$target = "/admin/support" . ($params ? "?" . http_build_query($params) : "");
+header("Location: " . $target, true, 302);
 exit;

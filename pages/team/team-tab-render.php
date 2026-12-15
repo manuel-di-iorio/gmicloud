@@ -12,7 +12,7 @@ switch ($activeTab) {
     $html .= '<div class="max-w-[500px]">
       <div class="' . ui_card_classes(['padding' => 'md']) . '">
         ' . ui_card_title(__('team_settings_title'), ['icon' => 'fas fa-edit']) . '
-        <form method="POST" action="/team-settings.php?id=' . $teamId . '">
+        <form method="POST" action="/teams/' . $teamId . '/settings">
           ' . csrf_field() . '
           <label class="mb-2 block font-semibold text-content">' . __('team_settings_name') . '</label>
           <div class="mb-5">
@@ -32,7 +32,7 @@ switch ($activeTab) {
       $html .= '<div class="' . ui_card_classes(['padding' => 'md', 'class' => 'mb-5']) . '">
         ' . ui_card_title(__('team_members_add_title'), ['icon' => 'fas fa-user-plus']) . '
         <p class="mb-4 mt-0 text-sm text-content-muted">' . __('team_members_add_note', ['site' => $config['platformTitle']]) . '</p>
-        <form method="POST" action="/team-members.php?id=' . $teamId . '" class="flex flex-wrap items-end gap-3">
+        <form method="POST" action="/teams/' . $teamId . '/members" class="flex flex-wrap items-end gap-3">
           ' . csrf_field() . '
           <div class="min-w-[200px] flex-1">
             <label class="mb-2 block font-semibold text-content">' . __('team_members_add_discord_id') . '</label>
@@ -82,7 +82,7 @@ switch ($activeTab) {
           $html .= '<td class="ds-table__cell ds-table__cell--actions">';
           if (!$isSelf) {
             $postBody = http_build_query(['id' => $teamId, 'user_id' => $m['user_id'], 'csrf_token' => csrf_token()]);
-            $html .= '<a href="javascript:void(0)" class="admin-score-action admin-score-action--danger" data-tippy-content="' . __('team_members_remove') . '" onclick="if(confirm(\'' . __('team_members_remove') . '?\'))fetch(\'/team-members-remove.php\',{method:\'POST\',headers:{\'Content-Type\':\'application/x-www-form-urlencoded\'},body:\'' . addslashes($postBody) . '\'}).then(function(){location.reload();})">
+            $html .= '<a href="javascript:void(0)" class="admin-score-action admin-score-action--danger" data-tippy-content="' . __('team_members_remove') . '" onclick="if(confirm(\'' . __('team_members_remove') . '?\'))fetch(\'/teams/' . $teamId . '/members/' . $m['user_id'] . '/remove\',{method:\'POST\',headers:{\'Content-Type\':\'application/x-www-form-urlencoded\'},body:\'' . addslashes($postBody) . '\'}).then(function(){location.reload();})">
               <i class="fas fa-times-circle"></i>
             </a>';
           }
@@ -105,7 +105,7 @@ switch ($activeTab) {
 
     if ($isTeamAdmin) {
       $html .= '<div class="mb-5 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">
-        ' . ui_button(__('add_game_submit'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => 'add-game.php']) . '
+        ' . ui_button(__('add_game_submit'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/games/new']) . '
       </div>';
     }
 
@@ -130,7 +130,7 @@ switch ($activeTab) {
           "key" => "name",
           "sortable" => true,
           "format_callback" => function ($value, $row) {
-            return '<a href="game.php?id=' . $row["game_id"] . '" class="link" data-tippy-content="' . __('games_row_tooltip') . '">' . htmlspecialchars($value) . '</a>';
+            return '<a href="/games/' . $row["game_id"] . '" class="link" data-tippy-content="' . __('games_row_tooltip') . '">' . htmlspecialchars($value) . '</a>';
           }
         ],
         ["label" => __('games_col_scores'), "key" => "_scoresCount", "sortable" => true],
@@ -142,7 +142,7 @@ switch ($activeTab) {
           "label" => __('games_action_leaderboards'),
           "icon" => "fas fa-trophy",
           "url" => function ($data) {
-            return "leaderboards.php?game_id={$data['game_id']}";
+            return "/games/{$data['game_id']}/leaderboards";
           },
           "class" => "btn-link"
         ],
@@ -153,14 +153,14 @@ switch ($activeTab) {
           "label" => __('team_games_move'),
           "icon" => "fas fa-exchange-alt",
           "url" => function ($data) {
-            return "team-move-game.php?id={$data['game_id']}";
+            return "/games/{$data['game_id']}/move";
           },
           "class" => "btn-link"
         ];
       }
 
       $tableOptions = [
-        "base_url" => "team.php?id=$teamId&tab=games&",
+        "base_url" => "/teams/$teamId?tab=games&",
         "primary_key" => "game_id"
       ];
 
@@ -173,7 +173,7 @@ switch ($activeTab) {
         $html .= ui_empty_state(__('games_empty_filter_title'), [
           'icon' => 'fas fa-search',
           'description' => __('games_empty_filter_desc'),
-          'action' => ui_button(__('games_empty_filter_btn'), 'primary', 'md', ['href' => '/team.php?id=' . $teamId . '&tab=games']),
+          'action' => ui_button(__('games_empty_filter_btn'), 'primary', 'md', ['href' => '/teams/' . $teamId . '?tab=games']),
         ]);
       } else {
         $html .= ui_empty_state(__('team_games_empty'), ['icon' => 'fas fa-gamepad']);

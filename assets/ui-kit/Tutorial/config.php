@@ -17,7 +17,7 @@ return [
     [
       'id'     => 'create-game',
       'page'   => 'games',
-      'target' => 'a[href="add-game.php"]',
+      'target' => 'a[href="/games/new"]',
       'title'  => __('tutorial_create_game_title'),
       'desc'   => __('tutorial_create_game_desc'),
       'pos'    => 'bottom',

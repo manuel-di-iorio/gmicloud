@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== "POST") {
 csrf_validate_request();
 
 if (!isset($_GET["id"])) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
@@ -43,14 +43,14 @@ if (empty($data)) $data = NULL;
 
 $result = Game::getByIdWithAccess($gameId, $userId);
 if (!$result || !$result->num_rows) {
-  header("Location: games.php");
+  redirect("games.php");
   exit;
 }
 
 // Verify leaderboard exists and belongs to this game
 $lb = Leaderboard::getById($leaderboardId);
 if (!$lb || $lb['game_id'] != $gameId) {
-  header("Location: game-scores.php?id=$gameId&leaderboard_id=$leaderboardId&error=" . urlencode("Leaderboard non valida."));
+  redirect("game-scores.php?id=$gameId&leaderboard_id=$leaderboardId&error=" . urlencode("Leaderboard non valida."));
   exit;
 }
 
@@ -86,4 +86,4 @@ $country = isset($_POST["country"]) && $_POST["country"] !== '' ? (string)$_POST
   "userId" => null
 ]);
 
-header("Location: game-scores.php?id=$gameId&leaderboard_id=$leaderboardId");
+redirect("game-scores.php?id=$gameId&leaderboard_id=$leaderboardId");

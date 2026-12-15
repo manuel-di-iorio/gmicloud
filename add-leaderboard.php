@@ -7,7 +7,7 @@ require_once("lib/csrf.php");
 require_once("models/Leaderboard.php");
 
 if (!isset($_GET['game_id']) || !is_numeric($_GET['game_id'])) {
-    header("Location: games.php?error=" . urlencode("ID gioco non valido."));
+    redirect("games.php?error=" . urlencode("ID gioco non valido."));
     exit;
 }
 
@@ -15,7 +15,7 @@ $game_id = (int)$_GET['game_id'];
 require_once("models/Team.php");
 $gameResult = Game::getByIdWithAccess($game_id, $user['id']);
 if (!$gameResult || !$gameResult->num_rows) {
-    header("Location: games.php?error=" . urlencode("Gioco non trovato."));
+    redirect("games.php?error=" . urlencode("Gioco non trovato."));
     exit;
 }
 $game = $gameResult->fetch_assoc();
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $isPrivate = isset($_POST['is_private']) && $_POST['is_private'] === '1';
         Leaderboard::create($game_id, $name, $description ?: null, $user['id'], $isPrivate);
-        header("Location: leaderboards.php?game_id=$game_id");
+        redirect("leaderboards.php?game_id=$game_id");
         exit;
     }
 }

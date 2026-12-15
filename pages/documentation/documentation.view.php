@@ -56,7 +56,7 @@
         <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
           <i class="far fa-copy"></i>
         </button>
-        <div class="code-block jsHigh">// <?= __('docs_security_example_comment') ?><br/>var data = "game=" + game_id + "&amp;leaderboard_id=" + lb_id + "&amp;score=" + score + "&amp;player=" + base64_encode(player);<br/>var secret = "SECRET_DEL_GIOCO";<br/>var hash = sha1_string_utf8(data + secret);<br/><br/>// <?= __('docs_security_example_send') ?><br/>http_post_string(ENDPOINT + "/scores/add.php", data + "&amp;hash=" + hash);</div>
+        <div class="code-block jsHigh">// <?= __('docs_security_example_comment') ?><br/>var data = "game=" + game_id + "&amp;leaderboard_id=" + lb_id + "&amp;score=" + score + "&amp;player=" + base64_encode(player);<br/>var secret = "SECRET_DEL_GIOCO";<br/>var hash = sha1_string_utf8(data + secret);<br/><br/>// <?= __('docs_security_example_send') ?><br/>http_post_string(ENDPOINT + "/scores", data + "&amp;hash=" + hash);</div>
       </div>
     </div>
 
@@ -545,11 +545,15 @@ Cloud-&gt;Login(OnLogin);</pre>
     <p><i class="fas fa-info-circle mr-2"></i><?= __('docs_api_advanced_banner') ?></p>
   </div>
 
+  <div class="panel-info mb-6">
+    <p><i class="fas fa-code-branch mr-2"></i><?= __('docs_api_legacy_note') ?></p>
+  </div>
+
   <p class="documentation-text font-semibold mb-4"><?= __('docs_subtitle') ?></p>
 
-  <!-- POST /scores/add.php Accordion -->
+  <!-- POST /scores Accordion -->
   <?php
-  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--post">POST</span><span class="font-mono font-semibold">/scores/add.php</span></div>';
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--post">POST</span><span class="font-mono font-semibold">/scores</span></div>';
   ob_start();
   ?>
       
@@ -702,7 +706,7 @@ Cloud-&gt;Login(OnLogin);</pre>
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <pre class="code-block engine-code" data-lang="bash">curl -X POST "<?= $config["host"] ?>/api/v1/scores/add.php" \
+              <pre class="code-block engine-code" data-lang="bash">curl -X POST "<?= $config["host"] ?>/api/v1/scores" \
   --data-urlencode "game=123" \
   --data-urlencode "leaderboard_id=30" \
   --data-urlencode "score=5000" \
@@ -721,7 +725,7 @@ Cloud-&gt;Login(OnLogin);</pre>
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <div class="code-block jsHigh">var points = 100; // <?= __('docs_code_points') ?><br/>var player = "Harry"; // <?= __('docs_code_player') ?><br/>var data = "game=ID&amp;leaderboard_id=ID_LEADERBOARD&amp;score=" + string(points) + "&amp;player=" + base64_encode(player);<br/>var secret = "SECRET_DEL_GIOCO"; // <?= __('docs_code_secret') ?><br/>var hash = "&amp;hash=" + sha1_string_utf8(data + secret);<br/>http_post_string("<?= $baseApiPath ?>/scores/add.php", data + hash);</div>
+              <div class="code-block jsHigh">var points = 100; // <?= __('docs_code_points') ?><br/>var player = "Harry"; // <?= __('docs_code_player') ?><br/>var data = "game=ID&amp;leaderboard_id=ID_LEADERBOARD&amp;score=" + string(points) + "&amp;player=" + base64_encode(player);<br/>var secret = "SECRET_DEL_GIOCO"; // <?= __('docs_code_secret') ?><br/>var hash = "&amp;hash=" + sha1_string_utf8(data + secret);<br/>http_post_string("<?= $baseApiPath ?>/scores", data + hash);</div>
             </div>
           </div>
           </div>
@@ -754,9 +758,9 @@ if result.ok:
   echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
   ?>
 
-  <!-- GET /scores/list.php Accordion -->
+  <!-- GET /scores Accordion -->
   <?php
-  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--get">GET</span><span class="font-mono font-semibold">/scores/list.php</span></div>';
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--get">GET</span><span class="font-mono font-semibold">/scores</span></div>';
   ob_start();
   ?>
       
@@ -953,7 +957,7 @@ if result.ok:
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <pre class="code-block engine-code" data-lang="bash">curl -G "<?= $config["host"] ?>/api/v1/scores/list.php" \
+              <pre class="code-block engine-code" data-lang="bash">curl -G "<?= $config["host"] ?>/api/v1/scores" \
   --data-urlencode "game=123" \
   --data-urlencode "leaderboard_id=30" \
   --data-urlencode "limit=10" \
@@ -971,7 +975,7 @@ if result.ok:
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <div class="code-block jsHigh">// <?= __('docs_code_create_comment') ?><br/>// <?= __('docs_code_request_comment') ?><br/>scores = noone;<br/>getScores = http_get("<?= $baseApiPath ?>/scores/list.php?game=ID");</div>
+              <div class="code-block jsHigh">// <?= __('docs_code_create_comment') ?><br/>// <?= __('docs_code_request_comment') ?><br/>scores = noone;<br/>getScores = http_get("<?= $baseApiPath ?>/scores?game=ID");</div>
             </div>
           </div>
 
@@ -1015,9 +1019,9 @@ for row in result.data.get("scores", []):
   echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
   ?>
 
-  <!-- POST /sync.php Accordion -->
+  <!-- POST /sync Accordion -->
   <?php
-  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--post">POST</span><span class="font-mono font-semibold">/sync.php</span></div>';
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--post">POST</span><span class="font-mono font-semibold">/sync</span></div>';
   ob_start();
   ?>
       
@@ -1097,7 +1101,7 @@ for row in result.data.get("scores", []):
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <pre class="code-block engine-code" data-lang="bash">curl -X POST "<?= $config["host"] ?>/api/v1/sync.php" \
+              <pre class="code-block engine-code" data-lang="bash">curl -X POST "<?= $config["host"] ?>/api/v1/sync" \
   -H "Content-Type: application/json" \
   -d '{"operations":[{"op_id":"op_1","type":"score.submit","payload":{"game":123,"leaderboard_id":30,"score":5000,"player":"SGFycnk=","hash":"HASH"}}]}'</pre>
             </div>
@@ -1113,7 +1117,7 @@ for row in result.data.get("scores", []):
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <div class="code-block jsHigh">// <?= __('docs_sync_sdk_example_comment') ?><br/>var _body = {<br/>&nbsp;&nbsp;operations: [{<br/>&nbsp;&nbsp;&nbsp;&nbsp;op_id: "a1b2c3d4-...",<br/>&nbsp;&nbsp;&nbsp;&nbsp;type: "score.submit",<br/>&nbsp;&nbsp;&nbsp;&nbsp;payload: {<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;game: GAME_ID,<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score: 5000,<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;player: base64_encode("Harry"),<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hash: "..."<br/>&nbsp;&nbsp;&nbsp;&nbsp;}<br/>&nbsp;&nbsp;}]<br/>};<br/>http_request("<?= $baseApiPath ?>/sync.php", "POST", json_stringify(_body));</div>
+              <div class="code-block jsHigh">// <?= __('docs_sync_sdk_example_comment') ?><br/>var _body = {<br/>&nbsp;&nbsp;operations: [{<br/>&nbsp;&nbsp;&nbsp;&nbsp;op_id: "a1b2c3d4-...",<br/>&nbsp;&nbsp;&nbsp;&nbsp;type: "score.submit",<br/>&nbsp;&nbsp;&nbsp;&nbsp;payload: {<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;game: GAME_ID,<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score: 5000,<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;player: base64_encode("Harry"),<br/>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hash: "..."<br/>&nbsp;&nbsp;&nbsp;&nbsp;}<br/>&nbsp;&nbsp;}]<br/>};<br/>http_request("<?= $baseApiPath ?>/sync", "POST", json_stringify(_body));</div>
             </div>
           </div>
           </div>
@@ -1147,9 +1151,9 @@ print(result.data.get("results", []))</pre>
     <p class="documentation-text mb-4"><?= __('docs_auth_intro') ?></p>
   </div>
 
-  <!-- POST /player-auth/login-start.php -->
+  <!-- POST /player-auth/sessions -->
   <?php
-  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--post">POST</span><span class="font-mono font-semibold">/player-auth/login-start.php</span></div>';
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--post">POST</span><span class="font-mono font-semibold">/player-auth/sessions</span></div>';
   ob_start();
   ?>
       <div class="api-endpoint-grid">
@@ -1182,7 +1186,7 @@ print(result.data.get("results", []))</pre>
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <div class="code-block jsHigh">curl -X POST "<?= $config["host"] ?>/player-auth/login-start.php"</div>
+              <div class="code-block jsHigh">curl -X POST "<?= $config["host"] ?>/player-auth/sessions"</div>
             </div>
           </div>
         </div>
@@ -1193,9 +1197,9 @@ print(result.data.get("results", []))</pre>
   echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
   ?>
 
-  <!-- GET /player-auth/discord/login.php -->
+  <!-- GET /player-auth/discord/login -->
   <?php
-  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--get">GET</span><span class="font-mono font-semibold">/player-auth/discord/login.php?session={token}</span></div>';
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--get">GET</span><span class="font-mono font-semibold">/player-auth/discord/login?session={token}</span></div>';
   ob_start();
   ?>
       <div class="api-endpoint-grid">
@@ -1227,7 +1231,7 @@ print(result.data.get("results", []))</pre>
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <div class="code-block jsHigh"><?= $config["host"] ?>/player-auth/discord/login.php?session=a1b2c3d4...<br/><br/>// <?= __('docs_auth_browser_redirect') ?><br/>// <?= __('docs_auth_after_login') ?></div>
+              <div class="code-block jsHigh"><?= $config["host"] ?>/player-auth/discord/login?session=a1b2c3d4...<br/><br/>// <?= __('docs_auth_browser_redirect') ?><br/>// <?= __('docs_auth_after_login') ?></div>
             </div>
           </div>
         </div>
@@ -1238,9 +1242,9 @@ print(result.data.get("results", []))</pre>
   echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
   ?>
 
-  <!-- GET /player-auth/check-session.php -->
+  <!-- GET /player-auth/sessions/{token} -->
   <?php
-  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--get">GET</span><span class="font-mono font-semibold">/player-auth/check-session.php?session={token}</span></div>';
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--get">GET</span><span class="font-mono font-semibold">/player-auth/sessions/{token}</span></div>';
   ob_start();
   ?>
       <div class="api-endpoint-grid">
@@ -1251,7 +1255,7 @@ print(result.data.get("results", []))</pre>
           <div class="api-params-list">
             <div class="api-param-row">
               <div class="api-param-header">
-                <span class="api-param-name">session</span>
+                <span class="api-param-name">{token}</span>
                 <span class="api-param-type">string</span>
                 <span class="api-param-badge api-param-badge--required">required</span>
               </div>
@@ -1298,7 +1302,7 @@ print(result.data.get("results", []))</pre>
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <div class="code-block jsHigh">curl "<?= $config["host"] ?>/player-auth/check-session.php?session=a1b2c3d4..."</div>
+              <div class="code-block jsHigh">curl "<?= $config["host"] ?>/player-auth/sessions/a1b2c3d4..."</div>
             </div>
           </div>
         </div>
@@ -1309,9 +1313,9 @@ print(result.data.get("results", []))</pre>
   echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
   ?>
 
-  <!-- GET /player-auth/check-token.php -->
+  <!-- GET /player-auth/tokens/{token} -->
   <?php
-  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--get">GET</span><span class="font-mono font-semibold">/player-auth/check-token.php?token={token}&amp;game={game}</span></div>';
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--get">GET</span><span class="font-mono font-semibold">/player-auth/tokens/{token}?game={game}</span></div>';
   ob_start();
   ?>
       <div class="api-endpoint-grid">
@@ -1322,7 +1326,7 @@ print(result.data.get("results", []))</pre>
           <div class="api-params-list">
             <div class="api-param-row">
               <div class="api-param-header">
-                <span class="api-param-name">token</span>
+                <span class="api-param-name">{token}</span>
                 <span class="api-param-type">string</span>
                 <span class="api-param-badge api-param-badge--required">required</span>
               </div>
@@ -1390,7 +1394,7 @@ print(result.data.get("results", []))</pre>
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <div class="code-block jsHigh">curl "<?= $config["host"] ?>/player-auth/check-token.php?token=eyJ0eXAiOiJKV1Qi..."&amp;game=1<br/><br/>// <?= __('docs_code_secret') ?>:<br/>curl "<?= $config["host"] ?>/player-auth/check-token.php?token=...&amp;game=1"</div>
+              <div class="code-block jsHigh">curl "<?= $config["host"] ?>/player-auth/tokens/eyJ0eXAiOiJKV1Qi...?game=1"<br/><br/>// <?= __('docs_code_secret') ?>:<br/>curl "<?= $config["host"] ?>/player-auth/tokens/...?game=1"</div>
             </div>
           </div>
         </div>

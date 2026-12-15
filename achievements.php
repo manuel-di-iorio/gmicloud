@@ -1,7 +1,6 @@
 <?php 
 require_once __DIR__ . '/lib/config.php';
 require_once __DIR__ . '/lib/db.php';
-require_once __DIR__ . '/lib/utils.php';
 
 $pageTitle = "Achievements";
 $pageName = __("achievements_title");

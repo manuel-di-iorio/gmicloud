@@ -33,7 +33,7 @@ function deleteSelectedScores() {
   var ids = getSelectedScoreIds();
   if (ids.length === 0) return;
 
-  fetch('game-scores-delete-batch.php', {
+  fetch('/games/<?= $game["game_id"]; ?>/scores/delete-batch', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
     body: JSON.stringify({
@@ -73,7 +73,7 @@ function onDeleteScoreModalClose() {
 }
 
 function deleteScore() {
-  fetch("game-scores-delete.php", {
+  fetch("/games/<?= $game["game_id"]; ?>/scores/" + encodeURIComponent(modalSelectedScore), {
     method: "POST",
     headers: {"Content-Type": "application/x-www-form-urlencoded"},
     body: "id=" + encodeURIComponent(modalSelectedScore) + "&game=<?= $game["game_id"]; ?>&leaderboard_id=<?= $leaderboardId; ?>&csrf_token=" + encodeURIComponent(csrfToken)
@@ -82,7 +82,7 @@ function deleteScore() {
 
 // MODAL: Clear scores
 function clearScores() {
-  fetch("game-scores-clear.php", {
+  fetch("/games/<?= $game["game_id"]; ?>/scores/clear", {
     method: "POST",
     headers: {"Content-Type": "application/x-www-form-urlencoded"},
     body: "id=<?= $game["game_id"]; ?>&leaderboard_id=<?= $leaderboardId; ?>&csrf_token=" + encodeURIComponent(csrfToken)
@@ -91,11 +91,11 @@ function clearScores() {
 
 // MODAL: Delete leaderboard
 function deleteLeaderboard() {
-  fetch("delete-leaderboard.php", {
+  fetch("/games/<?= $game["game_id"]; ?>/leaderboards/<?= $leaderboardId; ?>/delete", {
     method: "POST",
     headers: {"Content-Type": "application/x-www-form-urlencoded"},
     body: "leaderboard_id=<?= $leaderboardId; ?>&game_id=<?= $game["game_id"]; ?>&csrf_token=" + encodeURIComponent(csrfToken)
-  }).then(function() { location.href = "leaderboards.php?game_id=<?= $game["game_id"]; ?>"; });
+  }).then(function() { location.href = "/games/<?= $game["game_id"]; ?>/leaderboards"; });
 }
 
 // MODAL: Ban Player
@@ -111,7 +111,7 @@ function onBanPlayerModalClose() {
 }
 
 function banPlayer() {
-  fetch("game-scores-ban-player.php", {
+  fetch("/games/<?= $game["game_id"]; ?>/scores/" + encodeURIComponent(modalSelectedScore) + "/ban-player", {
     method: "POST",
     headers: {"Content-Type": "application/x-www-form-urlencoded"},
     body: "id=" + encodeURIComponent(modalSelectedScore) + "&game=<?= $game["game_id"]; ?>&leaderboard_id=<?= $leaderboardId; ?>&csrf_token=" + encodeURIComponent(csrfToken)
@@ -159,7 +159,7 @@ function editScore() {
   var country = document.getElementById('input-edit-score__country').value;
   var env     = document.getElementById('input-edit-score__env').value;
 
-  fetch('game-scores-edit.php', {
+  fetch('/games/<?= $game["game_id"]; ?>/scores/' + encodeURIComponent(modalEditScoreId) + '/edit', {
     method: 'POST',
     headers: {'Content-Type': 'application/x-www-form-urlencoded'},
     body: 'score_id='     + encodeURIComponent(modalEditScoreId)

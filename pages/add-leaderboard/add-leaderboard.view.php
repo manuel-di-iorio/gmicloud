@@ -26,7 +26,7 @@
 
         <div class="mt-5 flex gap-2.5">
             <?= ui_button(__('add_lb_submit'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'type' => 'submit']) ?>
-            <?= ui_button(__('add_lb_cancel'), 'secondary', 'md', ['href' => 'leaderboards.php?game_id=' . $game_id]) ?>
+            <?= ui_button(__('add_lb_cancel'), 'secondary', 'md', ['href' => '/games/' . $game_id . '/leaderboards']) ?>
         </div>
     </form>
 </div>
