@@ -41,8 +41,7 @@ $discordUserId = $discordUser["id"];
 
 // Get the user avatar URL
 if (isset($discordUser["avatar"])) {
-  $discordUser["_avatarUrl"] = "https://cdn.discordapp.com/avatars/" . $discordUser["id"] . "/" . 
-                              $discordUser["avatar"] . ".png";
+  $discordUser["_avatarUrl"] = discord_avatar_cdn_url((string)$discordUser["id"], (string)$discordUser["avatar"]);
 }
 
 // Store the user in the database

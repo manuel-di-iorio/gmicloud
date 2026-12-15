@@ -33,19 +33,19 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
 <!DOCTYPE html>
 <html lang="<?= __("html_lang") ?>">
   <head>
-    <script>
+    <?php /* <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-    </script>
-    <?php if ($config["analytics"] && $consentAnalytics) { ?>
+    </script> */
+    /*if ($config["analytics"] && $consentAnalytics) { ?>
     <script async src="https://www.googletagmanager.com/gtag/js?id=<?= htmlspecialchars($config["analyticsId"]) ?>"></script>
     <script>
       gtag('js', new Date());
       gtag('consent', 'update', { ad_storage: 'denied', analytics_storage: 'granted' });
       gtag('config', '<?= htmlspecialchars($config["analyticsId"]) ?>', { anonymize_ip: true });
     </script>
-    <?php } ?>
+    <?php }*/ ?>
 
     <meta charset="UTF-8">
     <base href="/">

@@ -7,8 +7,9 @@ const AVATAR_CACHE_URL = "/assets/images/avatars";
 const AVATAR_MAX_BYTES = 2097152; // 2 MB
 
 /**
- * Build the Discord CDN url of an avatar.
- * Discord hashes look like "0123..." (png) or "a_0123..." (animated gif).
+ * Build the Discord CDN url of an avatar, requesting WebP from the CDN.
+ * Discord hashes look like "0123..." (static) or "a_0123..." (animated).
+ * Animated avatars are served as animated WebP with the animated=true flag.
  */
 function discord_avatar_cdn_url(?string $discordUserId, ?string $avatarHash, int $size = 128): ?string {
   if (empty($discordUserId) || empty($avatarHash)) return null;
@@ -16,8 +17,9 @@ function discord_avatar_cdn_url(?string $discordUserId, ?string $avatarHash, int
   if (!preg_match('/^[0-9]+$/', (string)$discordUserId)) return null;
   if (!in_array($size, [16, 32, 64, 128, 256, 512, 1024], true)) $size = 128;
 
-  $extension = strpos($avatarHash, "a_") === 0 ? "gif" : "png";
-  return "https://cdn.discordapp.com/avatars/" . $discordUserId . "/" . $avatarHash . "." . $extension . "?size=" . $size;
+  $url = "https://cdn.discordapp.com/avatars/" . $discordUserId . "/" . $avatarHash . ".webp?size=" . $size;
+  if (strpos($avatarHash, "a_") === 0) $url .= "&animated=true";
+  return $url;
 }
 
 /** Path of the locally cached avatar of a Discord user, if it exists. */
@@ -25,7 +27,7 @@ function cached_avatar_path(string $discordUserId): ?string {
   $safeId = preg_replace('/[^0-9]/', '', $discordUserId);
   if ($safeId === '') return null;
 
-  foreach (["png", "gif", "jpg", "webp"] as $extension) {
+  foreach (["webp", "png", "gif", "jpg"] as $extension) {
     $path = AVATAR_CACHE_DIR . "/" . $safeId . "." . $extension;
     if (is_file($path)) return $path;
   }
