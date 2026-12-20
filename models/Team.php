@@ -105,22 +105,32 @@ class Team {
     exec_query($sql, ["ii", $teamId, $userId]);
   }
 
-  public static function addMember(int $teamId, int $addedByUserId, string $discordUserId, string $role = 'member') {
+  /**
+   * Add a member by Discord user ID.
+   *
+   * @return string 'added', 'already_member' or 'not_found'
+   */
+  public static function addMember(int $teamId, int $addedByUserId, string $discordUserId, string $role = 'member'): string {
     global $dbTableTeamMembers;
     global $dbTableUsers;
 
     $sql = "SELECT id FROM $dbTableUsers WHERE auth_discord_id = ?";
     $result = exec_query($sql, ["s", $discordUserId]);
-    if (!$result->num_rows) return false;
+    if (!$result->num_rows) return 'not_found';
     $targetUser = $result->fetch_assoc();
+    $targetUserId = (int)$targetUser["id"];
+
+    if (self::isMember($teamId, $targetUserId)) {
+      return 'already_member';
+    }
 
     $sql = "INSERT INTO $dbTableTeamMembers (team_id, user_id, role, added_by)
             SELECT ?, ?, ?, ?
             WHERE NOT EXISTS (
               SELECT 1 FROM $dbTableTeamMembers WHERE team_id = ? AND user_id = ?
             )";
-    exec_query($sql, ["iisiii", $teamId, $targetUser["id"], $role, $addedByUserId, $teamId, $targetUser["id"]]);
-    return true;
+    exec_query($sql, ["iisiii", $teamId, $targetUserId, $role, $addedByUserId, $teamId, $targetUserId]);
+    return 'added';
   }
 
   public static function removeMember(int $teamId, int $removedByUserId, int $targetUserId) {

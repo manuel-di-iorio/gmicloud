@@ -31,7 +31,11 @@ switch ($activeTab) {
     if ($isTeamAdmin) {
       $html .= '<div class="' . ui_card_classes(['padding' => 'md', 'class' => 'mb-5']) . '">
         ' . ui_card_title(__('team_members_add_title'), ['icon' => 'fas fa-user-plus']) . '
-        <p class="mb-4 mt-0 text-sm text-content-muted">' . __('team_members_add_note', ['site' => $config['platformTitle']]) . '</p>
+        <p class="mb-4 mt-0 text-sm text-content-muted">' . __('team_members_add_note', ['site' => $config['platformTitle']]) . '</p>';
+      if (!empty($membersError)) {
+        $html .= ui_alert($membersError, 'danger', ['class' => 'mb-4']);
+      }
+      $html .= '
         <form method="POST" action="/teams/' . $teamId . '/members" class="flex flex-wrap items-end gap-3">
           ' . csrf_field() . '
           <div class="min-w-[200px] flex-1">

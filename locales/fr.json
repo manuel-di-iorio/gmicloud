@@ -818,6 +818,8 @@
   "team_members_add_discord_id": "ID Discord",
   "team_members_add_role": "Rôle",
   "team_members_add_submit": "Ajouter",
+  "team_members_error_not_found": "Aucun utilisateur trouvé avec cet ID Discord. L'utilisateur doit s'être connecté à {site} au moins une fois.",
+  "team_members_error_already_member": "Cet utilisateur est déjà membre de cette équipe.",
   "team_members_role_admin": "Admin",
   "team_members_role_member": "Membre",
   "team_members_remove": "Retirer",

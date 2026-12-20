@@ -36,6 +36,14 @@ switch ($activeTab) {
     while ($row = $membersResult->fetch_assoc()) {
       $members[] = $row;
     }
+    $membersError = null;
+    if (isset($_GET['error'])) {
+      $memberErrorMessages = [
+        'member_not_found' => __('team_members_error_not_found', ['site' => $config['platformTitle']]),
+        'member_already_exists' => __('team_members_error_already_member'),
+      ];
+      $membersError = $memberErrorMessages[$_GET['error']] ?? null;
+    }
     break;
   case 'games':
     $nameFilter = isset($_GET['name']) ? trim($_GET['name']) : null;

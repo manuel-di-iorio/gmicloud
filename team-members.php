@@ -25,7 +25,15 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
 
   if (!empty($discordId)) {
     if ($role !== "admin") $role = "member";
-    Team::addMember($teamId, $userId, $discordId, $role);
+    $result = Team::addMember($teamId, $userId, $discordId, $role);
+    if ($result === 'not_found') {
+      redirect("team.php?id=$teamId&tab=members&error=member_not_found");
+      exit;
+    }
+    if ($result === 'already_member') {
+      redirect("team.php?id=$teamId&tab=members&error=member_already_exists");
+      exit;
+    }
   }
   redirect("team.php?id=$teamId&tab=members");
   exit;
