@@ -32,3 +32,5 @@ import './tabs.js';
 import './accordion.js';
 import './modal.js';
 import './actions-menu.js';
+
+export * from './toast.js';

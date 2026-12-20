@@ -1,6 +1,7 @@
 <?php
-$dsSnippet = static function (string $html): string {
-  return '<div class="ui-kit-code"><button type="button" class="ui-kit-code__copy" aria-label="Copy code">Copy</button>'
+$dsSnippet = static function (string $html, string $lang = ''): string {
+  $langAttr = $lang !== '' ? ' data-lang="' . htmlspecialchars($lang, ENT_QUOTES, 'UTF-8') . '"' : '';
+  return '<div class="ui-kit-code"' . $langAttr . '><button type="button" class="ui-kit-code__copy" aria-label="Copy code">Copy</button>'
     . '<pre><code>' . htmlspecialchars($html, ENT_QUOTES, 'UTF-8') . '</code></pre></div>';
 };
 ?>
@@ -67,6 +68,10 @@ $dsSnippet = static function (string $html): string {
   .ui-kit-tok-attr { color: var(--ui-kit-brand); }
   .ui-kit-tok-string { color: var(--ds-color-success); }
   .ui-kit-tok-punct { color: var(--ds-color-content-muted); }
+  .ui-kit-tok-keyword { color: #4615B2; font-weight: 600; }
+  .ui-kit-tok-fn { color: var(--ui-kit-brand); }
+  .ui-kit-tok-number { color: #b45309; }
+  .ui-kit-tok-comment { color: var(--ds-color-content-muted); font-style: italic; }
 
   .ui-kit-page {
     padding-top: 1.5rem;
@@ -850,7 +855,11 @@ HTML
   </div>
   <?= $dsSnippet(<<<'HTML'
 <ds-spinner size="md"></ds-spinner>
-<?= ui_spinner_block('Loading data...', 'md') ?>
+
+<div style="display:flex;flex-direction:column;align-items:center;gap:1rem">
+  <ds-spinner size="md"></ds-spinner>
+  <span class="ds-muted">Loading data...</span>
+</div>
 HTML
   ) ?>
 
@@ -1008,6 +1017,95 @@ uiToastWarning('Warning', 'Check your input.');
 uiToastInfo('Info', 'New update available.');
 HTML
   ) ?>
+  <p class="mt-4 mb-0 text-sm text-content-muted">
+    Toast is a JavaScript helper, not a custom element. Include <code>gmi-ui-kit.css</code> and Font Awesome, then import the functions from <code>js/components/toast.js</code> (or from <code>js/components/index.js</code>). The toast container is created automatically on the first call.
+  </p>
+
+  <h3 class="mb-0 mt-5 text-base font-semibold">Vanilla JS</h3>
+  <?= $dsSnippet(<<<'HTML'
+<button id="save-btn" class="ds-btn ds-btn--primary ds-btn--md">Save</button>
+
+<script type="module">
+  import { uiToastSuccess } from './js/components/toast.js';
+
+  document.getElementById('save-btn').addEventListener('click', () => {
+    uiToastSuccess('Saved', 'Changes saved successfully.');
+  });
+</script>
+HTML
+  ) ?>
+
+  <h3 class="mb-0 mt-5 text-base font-semibold">React</h3>
+  <?= $dsSnippet(<<<'REACT'
+import { uiToastSuccess } from './ui-kit/js/components/index.js';
+
+export function SaveButton() {
+  return (
+    <button
+      type="button"
+      className="ds-btn ds-btn--primary ds-btn--md"
+      onClick={() => uiToastSuccess('Saved', 'Changes saved successfully.')}
+    >
+      Save
+    </button>
+  );
+}
+REACT
+  ) ?>
+
+  <h3 class="mb-0 mt-5 text-base font-semibold">Vue</h3>
+  <?= $dsSnippet(<<<'VUE'
+<script setup>
+import { uiToastSuccess } from './ui-kit/js/components/index.js';
+
+function save() {
+  uiToastSuccess('Saved', 'Changes saved successfully.');
+}
+</script>
+
+<template>
+  <button type="button" class="ds-btn ds-btn--primary ds-btn--md" @click="save">
+    Save
+  </button>
+</template>
+VUE
+  ) ?>
+
+  <h3 class="mb-0 mt-5 text-base font-semibold">Angular</h3>
+  <?= $dsSnippet(<<<'ANGULAR'
+import { Component } from '@angular/core';
+import { uiToastSuccess } from './ui-kit/js/components/index.js';
+
+@Component({
+  selector: 'app-save-button',
+  template: `
+    <button type="button" class="ds-btn ds-btn--primary ds-btn--md" (click)="save()">
+      Save
+    </button>
+  `,
+})
+export class SaveButtonComponent {
+  save() {
+    uiToastSuccess('Saved', 'Changes saved successfully.');
+  }
+}
+ANGULAR
+  ) ?>
+
+  <h3 class="mb-0 mt-5 text-base font-semibold">Options</h3>
+  <?= $dsSnippet(<<<'JS'
+uiToast({
+  title: 'Upload complete',
+  message: '3 files were imported.',
+  variant: 'success', // success | error | warning | info
+  duration: 5000,
+  closable: true,
+});
+
+const id = uiToastInfo('Heads up', 'New update available.');
+uiToastDismiss(id);
+JS, 'js'
+  ) ?>
 
   <h2 class="mt-8 border-b border-default pb-2">Tooltips</h2>
   <div class="ds-panel" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center">
@@ -1071,6 +1169,85 @@ HTML
     return out;
   }
 
+  var jsKeywords = /^(?:import|from|export|default|const|let|var|function|return|new|true|false|null|undefined|if|else|for|while|of|in|class|extends|async|await|typeof|instanceof|this)$/;
+
+  function highlightJs(source) {
+    var out = '';
+    var index = 0;
+    var length = source.length;
+
+    while (index < length) {
+      var rest = source.slice(index);
+      var ch = source[index];
+
+      // Single-line comment
+      if (source.substr(index, 2) === '//') {
+        var lineEnd = source.indexOf('\n', index);
+        if (lineEnd === -1) lineEnd = length;
+        out += '<span class="ui-kit-tok-comment">' + escapeHtml(source.slice(index, lineEnd)) + '</span>';
+        index = lineEnd;
+        continue;
+      }
+
+      // Block comment
+      if (source.substr(index, 2) === '/*') {
+        var blockEnd = source.indexOf('*/', index + 2);
+        blockEnd = blockEnd === -1 ? length : blockEnd + 2;
+        out += '<span class="ui-kit-tok-comment">' + escapeHtml(source.slice(index, blockEnd)) + '</span>';
+        index = blockEnd;
+        continue;
+      }
+
+      // Quoted strings (single, double, template literal)
+      if (ch === "'" || ch === '"' || ch === '`') {
+        var quoteEnd = index + 1;
+        while (quoteEnd < length) {
+          if (source[quoteEnd] === '\\') {
+            quoteEnd += 2;
+            continue;
+          }
+          if (source[quoteEnd] === ch) {
+            quoteEnd++;
+            break;
+          }
+          quoteEnd++;
+        }
+        out += '<span class="ui-kit-tok-string">' + escapeHtml(source.slice(index, quoteEnd)) + '</span>';
+        index = quoteEnd;
+        continue;
+      }
+
+      // Numbers
+      var numberMatch = rest.match(/^\d+(?:\.\d+)?/);
+      if (numberMatch) {
+        out += '<span class="ui-kit-tok-number">' + numberMatch[0] + '</span>';
+        index += numberMatch[0].length;
+        continue;
+      }
+
+      // Keywords, function calls and identifiers
+      var wordMatch = rest.match(/^[A-Za-z_$][\w$]*/);
+      if (wordMatch) {
+        var word = wordMatch[0];
+        var after = rest.slice(word.length);
+        var tokenClass = '';
+        if (jsKeywords.test(word)) {
+          tokenClass = 'ui-kit-tok-keyword';
+        } else if (/^\s*\(/.test(after)) {
+          tokenClass = 'ui-kit-tok-fn';
+        }
+        out += tokenClass ? '<span class="' + tokenClass + '">' + word + '</span>' : word;
+        index += word.length;
+        continue;
+      }
+
+      out += escapeHtml(ch);
+      index++;
+    }
+
+    return out;
+  }
+
   function copyFallback(text) {
     return new Promise(function (resolve, reject) {
       var area = document.createElement('textarea');
@@ -1103,7 +1280,9 @@ HTML
     if (!code || !button) return;
 
     var text = code.textContent;
-    code.innerHTML = highlight(text);
+    var language = block.getAttribute('data-lang');
+    if (!language) language = text.indexOf('<') === -1 ? 'js' : 'html';
+    code.innerHTML = language === 'js' ? highlightJs(text) : highlight(text);
 
     button.addEventListener('click', function () {
       copyText(text).then(function () {
