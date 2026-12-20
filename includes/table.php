@@ -48,6 +48,20 @@ function render_table(array $data, array $columns, array $actions = [], array $o
     $baseUrl = $options["base_url"] ?? '';
     $queryBase = $_GET;
     unset($queryBase['ajax']);
+    // Drop parameters injected from the route path/defaults: they are already
+    // part of the URL path and would only be duplicated in sort/pagination links.
+    $routeName = (string)($GLOBALS['gmi_route']['name'] ?? '');
+    if ($routeName !== '' && function_exists('gmi_route_definition')) {
+        $routeDef = gmi_route_definition($routeName);
+        if (is_array($routeDef)) {
+            foreach (array_merge(
+                array_keys((array)($routeDef['get'] ?? [])),
+                array_keys((array)($routeDef['query'] ?? []))
+            ) as $routeKey) {
+                unset($queryBase[$routeKey]);
+            }
+        }
+    }
     $primaryKey = $options["primary_key"] ?? 'id';
     $selectable = $options["selectable"] ?? false;
 

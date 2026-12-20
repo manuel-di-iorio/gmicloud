@@ -117,6 +117,7 @@ switch ($activeTab) {
     render_table_filters([
       ['name' => 'name', 'label' => __('games_filter_name'), 'type' => 'text', 'placeholder' => __('games_filter_placeholder')],
     ], [
+      'action' => "/teams/$teamId?tab=games",
       'reset_preserve' => ['id', 'tab', 'sort', 'dir'],
       'target' => '#panel-games',
       'mode' => 'content',

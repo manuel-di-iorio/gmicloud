@@ -55,6 +55,8 @@ export class DsTabs extends DsElement {
       button.setAttribute('role', 'tab');
       button.setAttribute('data-tab', id);
       button.setAttribute('aria-controls', `panel-${id}`);
+      const href = tab.getAttribute('href');
+      if (href) button.setAttribute('data-href', href);
       const glyph = tab.getAttribute('icon');
       if (glyph) {
         const node = el('i', glyph);
@@ -148,10 +150,18 @@ export class DsTabs extends DsElement {
       .catch(() => panel.setAttribute('data-loaded', 'false'));
   }
 
-  /** Keeps ?tab=<id> in the URL so a reload reopens the selected panel. */
+  /** Keeps the active tab in the URL so a reload reopens the selected panel. */
   syncUrl(tabId) {
+    if (!window.history || !window.history.replaceState) return;
+    const active = this._root?.querySelector(`.ds-tabs__btn[data-tab="${CSS.escape(tabId)}"]`);
+    const href = active?.getAttribute('data-href');
+    if (href) {
+      const target = new URL(href, window.location.href);
+      window.history.replaceState(null, '', target.toString());
+      return;
+    }
     const param = this.getAttribute('url-param');
-    if (!param || !window.history || !window.history.replaceState) return;
+    if (!param) return;
     const url = new URL(window.location.href);
     url.searchParams.set(param, tabId);
     window.history.replaceState(null, '', url.toString());

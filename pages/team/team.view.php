@@ -23,9 +23,9 @@ if ($activeTab === 'games') {
 }
 
 echo ui_tabs([
-  ["id" => "config", "label" => __('team_tab_config'), "icon" => "fas fa-cog", "content" => $activeTab === 'config' ? $settingsContent : ui_skeleton('table-row', 3), "url" => $activeTab !== 'config' ? "/teams/$teamId/settings?ajax=1" : null],
-  ["id" => "members", "label" => __('team_tab_members'), "icon" => "fas fa-users", "content" => $activeTab === 'members' ? $membersContent : ui_skeleton('table-row', 5), "url" => $activeTab !== 'members' ? "/teams/$teamId/members?ajax=1" : null],
-  ["id" => "games", "label" => __('team_tab_games'), "icon" => "fas fa-gamepad", "content" => $activeTab === 'games' ? $gamesContent : ui_skeleton('table-row', 5), "url" => $activeTab !== 'games' ? "/teams/$teamId?tab=games&ajax=1" : null],
+  ["id" => "config", "label" => __('team_tab_config'), "icon" => "fas fa-cog", "content" => $activeTab === 'config' ? $settingsContent : ui_skeleton('table-row', 3), "url" => $activeTab !== 'config' ? "/teams/$teamId/settings?ajax=1" : null, "href" => "/teams/$teamId?tab=config"],
+  ["id" => "members", "label" => __('team_tab_members'), "icon" => "fas fa-users", "content" => $activeTab === 'members' ? $membersContent : ui_skeleton('table-row', 5), "url" => $activeTab !== 'members' ? "/teams/$teamId/members?ajax=1" : null, "href" => "/teams/$teamId?tab=members"],
+  ["id" => "games", "label" => __('team_tab_games'), "icon" => "fas fa-gamepad", "content" => $activeTab === 'games' ? $gamesContent : ui_skeleton('table-row', 5), "url" => $activeTab !== 'games' ? "/teams/$teamId?tab=games&ajax=1" : null, "href" => "/teams/$teamId?tab=games"],
 ], ["active" => $activeTab]);
 ?>
 

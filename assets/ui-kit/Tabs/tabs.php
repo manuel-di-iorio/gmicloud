@@ -17,7 +17,11 @@ function ui_tabs($tabs, $options = []) {
 
     $html .= '<button class="ds-tabs__btn' . ($isActive ? ' is-active' : '') . '"';
     $html .= ' role="tab" aria-selected="' . ($isActive ? 'true' : 'false') . '"';
-    $html .= ' data-tab="' . htmlspecialchars($tabId) . '">';
+    $html .= ' data-tab="' . htmlspecialchars($tabId) . '"';
+    if (isset($tab['href'])) {
+      $html .= ' data-href="' . htmlspecialchars($tab['href']) . '"';
+    }
+    $html .= '>';
     $html .= $icon . '<span>' . htmlspecialchars($tab['label'] ?? 'Tab') . '</span>';
     $html .= '</button>';
   }

@@ -28,6 +28,7 @@ switch ($activeTab) {
       ['name' => 'banned', 'label' => __('game_players_filter_banned'), 'type' => 'select', 'options' => ['0' => __('game_players_filter_banned_no'), '1' => __('game_players_filter_banned_yes')]],
     ];
     render_table_filters($playerFilters, [
+      'action' => "/games/$gameId?tab=players",
       'reset_preserve' => ['id', 'tab', 'sort', 'dir'],
       'target' => '#panel-players',
       'mode' => 'content',
@@ -170,6 +171,7 @@ function performPlayerAction() {
     ];
     $lbBaseUrl = "/games/$gameId?tab=leaderboards";
     render_table_filters($lbFilters, [
+      'action' => "/games/$gameId?tab=leaderboards",
       'reset_preserve' => ['id', 'tab', 'sort', 'dir'],
       'target' => '#panel-leaderboards',
       'mode' => 'content',

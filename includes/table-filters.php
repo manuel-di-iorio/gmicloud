@@ -48,6 +48,35 @@ function render_table_filters(array $fields, array $options = []) {
 
     $exclude = array_merge($filterNames, ['page'], array_keys($ajaxParams));
 
+    // Parameters injected by the matched route (path placeholders and route
+    // defaults) already live in the URL path, so echoing them as hidden GET
+    // fields only duplicates them (e.g. ?id=5) or overrides the active tab.
+    $routeContextKeys = [];
+    if (function_exists('gmi_route_definition')) {
+        $routeName = (string)($GLOBALS['gmi_route']['name'] ?? '');
+        if ($routeName !== '') {
+            $routeDef = gmi_route_definition($routeName);
+            if (is_array($routeDef)) {
+                $routeContextKeys = array_values(array_unique(array_merge(
+                    array_keys((array)($routeDef['get'] ?? [])),
+                    array_keys((array)($routeDef['query'] ?? []))
+                )));
+            }
+        }
+    }
+
+    $formActionPath = '';
+    $formActionQuery = [];
+    if ($formAction !== '') {
+        $actionParts = parse_url($formAction);
+        if (is_array($actionParts)) {
+            $formActionPath = isset($actionParts['path']) ? (string)$actionParts['path'] : '';
+            if (isset($actionParts['query'])) {
+                parse_str((string)$actionParts['query'], $formActionQuery);
+            }
+        }
+    }
+
     if ($isAjax) {
         // The layout uses this flag to load table-filters.js only on pages
         // that actually render an AJAX filter form.
@@ -82,9 +111,26 @@ function render_table_filters(array $fields, array $options = []) {
         echo '<input type="hidden" name="' . htmlspecialchars($k) . '" value="' . htmlspecialchars($v) . '">';
     }
 
+    // A GET form replaces the action query string with its fields, so any
+    // query parameter present in the action URL (for example tab=games) must
+    // also be rendered as a hidden field.
+    $actionHiddenKeys = [];
+    foreach ($formActionQuery as $k => $v) {
+        if (in_array($k, array_keys($ajaxParams), true)) continue;
+        $actionHiddenKeys[] = $k;
+        if (is_array($v)) {
+            foreach ($v as $sub) {
+                echo '<input type="hidden" name="' . htmlspecialchars($k) . '[]" value="' . htmlspecialchars($sub) . '">';
+            }
+            continue;
+        }
+        echo '<input type="hidden" name="' . htmlspecialchars($k) . '" value="' . htmlspecialchars($v) . '">';
+    }
+
     foreach ($_GET as $k => $v) {
         if (in_array($k, $exclude, true)) continue;
-        if ($formAction && in_array($k, ['id', 'tab'])) continue;
+        if (in_array($k, $routeContextKeys, true)) continue;
+        if (in_array($k, $actionHiddenKeys, true)) continue;
         if (is_array($v)) {
             foreach ($v as $sub) {
                 echo '<input type="hidden" name="' . htmlspecialchars($k) . '[]" value="' . htmlspecialchars($sub) . '">';
@@ -138,12 +184,20 @@ function render_table_filters(array $fields, array $options = []) {
     if ($hasFilter) {
         $resetParams = [];
         foreach ($resetPreserve as $k) {
-            if (isset($_GET[$k]) && $_GET[$k] !== '') {
+            if (in_array($k, $routeContextKeys, true)) continue;
+            if (isset($_GET[$k]) && $_GET[$k] !== '' && $_GET[$k] !== null) {
                 $resetParams[$k] = $_GET[$k];
             }
         }
         $canonicalBase = parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
-        $resetUrl = ($formAction ?: $canonicalBase) . (count($resetParams) ? ('?' . http_build_query($resetParams)) : '');
+        if ($formAction !== '') {
+            $resetBase = $formActionPath !== '' ? $formActionPath : $canonicalBase;
+            $resetQuery = array_merge($formActionQuery, $resetParams);
+        } else {
+            $resetBase = $canonicalBase;
+            $resetQuery = $resetParams;
+        }
+        $resetUrl = $resetBase . (count($resetQuery) ? ('?' . http_build_query($resetQuery)) : '');
         echo ui_button(__('filter_reset'), 'secondary', 'md', ['icon' => 'fas fa-times', 'href' => $resetUrl, 'attrs' => $isAjax ? ['data-ajax-filter-reset' => '1'] : []]);
     }
 

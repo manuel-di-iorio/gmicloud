@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
   if (!empty($teamName)) {
     Team::updateName($teamId, $userId, $teamName);
   }
-  redirect("team.php?id=$teamId&tab=config");
+  redirect("/teams/$teamId?tab=config");
   exit;
 }
 

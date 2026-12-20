@@ -34,6 +34,7 @@ foreach ($tabIds as $id) {
     'id' => $id,
     'label' => $tabLabels[$id],
     'icon' => $tabIcons[$id],
+    'href' => '/admin/' . $id,
   ];
 
   if ($id === $activeTab) {
