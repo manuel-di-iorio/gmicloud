@@ -82,18 +82,33 @@ class LoginSession {
   }
 
   /**
+   * Number of active login sessions of a user.
+   */
+  public static function countByUser(int $userId): int {
+    global $dbTableUserLoginSessions;
+
+    $sql = "SELECT COUNT(*) AS total
+            FROM $dbTableUserLoginSessions
+            WHERE user_id = ? AND revoked_at IS NULL";
+    $result = exec_query($sql, ["i", $userId]);
+    $row = $result ? $result->fetch_assoc() : null;
+    return $row ? (int)$row["total"] : 0;
+  }
+
+  /**
    * Recent login sessions of a user, newest first.
    */
-  public static function listByUser(int $userId, int $limit = 30): array {
+  public static function listByUser(int $userId, int $limit = 30, int $offset = 0): array {
     global $dbTableUserLoginSessions;
 
     $limit = max(1, min(100, $limit));
+    $offset = max(0, $offset);
     $sql = "SELECT id, user_id, token_hash, ip, country_code, location, user_agent,
                    created_at, last_activity_at, revoked_at
             FROM $dbTableUserLoginSessions
             WHERE user_id = ? AND revoked_at IS NULL
             ORDER BY created_at DESC, id DESC
-            LIMIT $limit";
+            LIMIT $limit OFFSET $offset";
     $result = exec_query($sql, ["i", $userId]);
 
     $rows = [];

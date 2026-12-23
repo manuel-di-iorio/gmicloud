@@ -22,16 +22,11 @@ function login_session_client_ip(): ?string {
 }
 
 /**
- * Country code and location label from Cloudflare headers.
- * Matches the score API (lib/insertScore.php): the label is localized in Italian
- * through Locale::getDisplayRegion('-CC', 'it').
+ * Country code and "City, Country" location label: Cloudflare headers when
+ * available, otherwise the shared IP lookup fallback in lib/ipLocation.php.
  */
 function login_session_client_location(): array {
-  $code = ip_location_country_code_for_request(login_session_client_ip());
-  return [
-    "country_code" => $code,
-    "location" => ip_location_display_name($code, "it"),
-  ];
+  return ip_location_request_location(login_session_client_ip(), "it");
 }
 
 /** Normalized browser user agent, truncated to the column size. */

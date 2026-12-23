@@ -4,7 +4,18 @@ require_once("lib/checkSession.php");
 require_once("lib/maintenance.php"); check_maintenance();
 require_once("lib/csrf.php");
 
-$sessions = LoginSession::listByUser((int)$user["id"], 50);
+$settingsSessionsPerPage = 10;
+$settingsSessionsTotal = LoginSession::countByUser((int)$user["id"]);
+$settingsSessionsTotalPages = max(1, (int)ceil($settingsSessionsTotal / $settingsSessionsPerPage));
+$settingsSessionsPage = max(0, (int)($_GET["page"] ?? 0));
+if ($settingsSessionsPage >= $settingsSessionsTotalPages) {
+  $settingsSessionsPage = $settingsSessionsTotalPages - 1;
+}
+$sessions = LoginSession::listByUser(
+  (int)$user["id"],
+  $settingsSessionsPerPage,
+  $settingsSessionsPage * $settingsSessionsPerPage
+);
 $currentSessionHash = login_session_current_hash();
 
 $view = "settings";

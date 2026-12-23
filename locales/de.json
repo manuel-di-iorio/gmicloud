@@ -912,7 +912,7 @@
   "cookie_support_storage": "Der Support-Chat verwendet den lokalen Speicher des Browsers (localStorage), um das Gesprächs-Token, Ihren Namen und die zuletzt gelesene Nachricht zu speichern. Dies sind keine Cookies und sie werden nicht bei jeder Anfrage gesendet; Sie können sie in den Browsereinstellungen löschen.",
   "nav_settings": "Einstellungen",
   "settings_title": "Einstellungen",
-  "settings_desc": "Verwalten Sie Ihr Profil, Ihre Verbindungen, letzten Anmeldungen und Ihr Konto.",
+  "settings_desc": "Verwalten Sie Ihr Profil, Ihre letzten Anmeldungen und Ihr Konto.",
   "settings_profile_title": "Profil",
   "settings_profile_username": "Benutzername",
   "settings_profile_discord_id": "Discord-ID",

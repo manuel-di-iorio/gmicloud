@@ -120,6 +120,11 @@
   font-size: 0.85rem;
   color: var(--ds-color-content-muted);
 }
+.settings-sessions__pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
 .settings-danger-card {
   border-color: rgba(var(--ds-rgb-error), 0.35);
 }

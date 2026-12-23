@@ -912,7 +912,7 @@
   "cookie_support_storage": "Le chat d'assistance utilise le stockage local du navigateur (localStorage) pour mémoriser le jeton de conversation, votre nom et le dernier message lu. Ce ne sont pas des cookies et ils ne sont pas envoyés à chaque requête ; vous pouvez les supprimer dans les paramètres de votre navigateur.",
   "nav_settings": "Paramètres",
   "settings_title": "Paramètres",
-  "settings_desc": "Gérez votre profil, vos connexions, vos connexions récentes et votre compte.",
+  "settings_desc": "Gérez votre profil, vos connexions récentes et votre compte.",
   "settings_profile_title": "Profil",
   "settings_profile_username": "Nom d'utilisateur",
   "settings_profile_discord_id": "ID Discord",

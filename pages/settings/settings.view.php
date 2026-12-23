@@ -95,6 +95,10 @@ $platformName = isset($config['platformTitle']) ? (string)$config['platformTitle
               $createdTs = !empty($session['created_at']) ? strtotime((string)$session['created_at']) : false;
               $lastActivityTs = !empty($session['last_activity_at']) ? strtotime((string)$session['last_activity_at']) : false;
               $createdLabel = $createdTs ? date('Y-m-d H:i', $createdTs) : '—';
+              $createdIso = $createdTs ? date('c', $createdTs) : '';
+              $lastActivityLabel = $lastActivityTs ? date('Y-m-d H:i', $lastActivityTs) : '';
+              $lastActivityIso = $lastActivityTs ? date('c', $lastActivityTs) : '';
+              $lastActivityParts = $lastActivityTs ? explode('{date}', __('settings_sessions_last_activity'), 2) : [];
               $revokeConfirm = json_encode(__('settings_sessions_revoke_confirm'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
             ?>
               <tr class="ds-table__row">
@@ -106,9 +110,9 @@ $platformName = isset($config['platformTitle']) ? (string)$config['platformTitle
                 <td class="ds-table__cell"><?= htmlspecialchars(isset($session['ip']) && $session['ip'] !== '' ? (string)$session['ip'] : 'N/A', ENT_QUOTES, 'UTF-8') ?></td>
                 <td class="ds-table__cell"><?= htmlspecialchars(isset($session['location']) && $session['location'] !== '' ? (string)$session['location'] : 'N/A', ENT_QUOTES, 'UTF-8') ?></td>
                 <td class="ds-table__cell">
-                  <span><?= htmlspecialchars($createdLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                  <span><?php if ($createdTs) { ?><time datetime="<?= htmlspecialchars($createdIso, ENT_QUOTES, 'UTF-8') ?>" data-local-date><?= htmlspecialchars($createdLabel, ENT_QUOTES, 'UTF-8') ?></time><?php } else { ?>—<?php } ?></span>
                   <?php if ($lastActivityTs) { ?>
-                    <span class="settings-session-meta"><?= htmlspecialchars(__('settings_sessions_last_activity', ['date' => date('Y-m-d H:i', $lastActivityTs)]), ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="settings-session-meta"><?= htmlspecialchars($lastActivityParts[0] ?? '', ENT_QUOTES, 'UTF-8') ?><time datetime="<?= htmlspecialchars($lastActivityIso, ENT_QUOTES, 'UTF-8') ?>" data-local-date><?= htmlspecialchars($lastActivityLabel, ENT_QUOTES, 'UTF-8') ?></time><?= htmlspecialchars($lastActivityParts[1] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
                   <?php } ?>
                 </td>
                 <td class="ds-table__cell">
@@ -133,6 +137,15 @@ $platformName = isset($config['platformTitle']) ? (string)$config['platformTitle
           </tbody>
         </table>
       </div>
+      <?php if ($settingsSessionsTotalPages > 1) { ?>
+        <div class="settings-sessions__pagination">
+          <?= ui_paginator($settingsSessionsPage, $settingsSessionsTotalPages, [
+            'url' => '/settings?page={page}',
+            'prevLabel' => htmlspecialchars(__('table_prev'), ENT_QUOTES, 'UTF-8'),
+            'nextLabel' => htmlspecialchars(__('table_next'), ENT_QUOTES, 'UTF-8'),
+          ]) ?>
+        </div>
+      <?php } ?>
     <?php } else { ?>
       <?= ui_empty_state(__('settings_sessions_empty_title'), [
         'icon' => 'fas fa-history',

@@ -1,3 +1,34 @@
+// Format server-rendered timestamps with the browser locale and timezone.
+(function () {
+  var nodes = document.querySelectorAll('time[data-local-date]');
+  if (!nodes.length || !window.Intl || !Intl.DateTimeFormat) return;
+
+  var locale = (navigator.languages && navigator.languages.length)
+    ? navigator.languages
+    : (navigator.language || undefined);
+
+  var formatter;
+  try {
+    formatter = new Intl.DateTimeFormat(locale, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch (e) {
+    return;
+  }
+
+  for (var i = 0; i < nodes.length; i++) {
+    var iso = nodes[i].getAttribute('datetime');
+    if (!iso) continue;
+    var date = new Date(iso);
+    if (isNaN(date.getTime())) continue;
+    nodes[i].textContent = formatter.format(date);
+  }
+})();
+
 // Sidebar
 function w3_open() {
   var nav = document.getElementById("navbar");
