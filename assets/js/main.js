@@ -254,7 +254,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
   });
 });
 
-// Tabs — style driven by .is-active in CSS only
+// Tabs - style driven by .is-active in CSS only
 document.addEventListener('click', function (e) {
   var btn = e.target.closest('.ds-tabs__btn, .ui-tabs__btn');
   if (!btn) return;
@@ -558,4 +558,93 @@ function fetchWithSpinner(opts) {
   document.addEventListener('tabloaded', schedule);
 
   check().finally(schedule);
+})();
+
+// API tokens (Settings): copy the one-time token, clear it from the DOM, scope presets.
+(function () {
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function markCopied(btn, ok) {
+    if (!ok) return;
+    if (!btn.getAttribute('data-original-html')) {
+      btn.setAttribute('data-original-html', btn.innerHTML);
+    }
+    var label = btn.getAttribute('data-copied-label') || 'Copied';
+    var span = btn.querySelector('span');
+    var icon = btn.querySelector('i');
+    if (icon) icon.className = 'fas fa-check';
+    if (span) span.textContent = label;
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(function () {
+      btn.innerHTML = btn.getAttribute('data-original-html') || btn.innerHTML;
+    }, 2000);
+  }
+
+  document.addEventListener('click', function (e) {
+    var copyBtn = e.target.closest('[data-copy-token]');
+    if (copyBtn) {
+      e.preventDefault();
+      var id = copyBtn.getAttribute('data-copy-token');
+      var el = id ? document.getElementById(id) : null;
+      var text = el ? (el.textContent || '').trim() : '';
+      if (!text) return;
+      var done = function (ok) { markCopied(copyBtn, ok); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+      } else {
+        done(fallbackCopy(text));
+      }
+      return;
+    }
+
+    var clearBtn = e.target.closest('[data-clear-token]');
+    if (clearBtn) {
+      e.preventDefault();
+      var clearId = clearBtn.getAttribute('data-clear-token');
+      var target = clearId ? document.getElementById(clearId) : null;
+      if (target) target.textContent = '';
+      var box = clearBtn.closest('.settings-token-flash');
+      if (box) {
+        var value = box.querySelector('.settings-token-value');
+        if (value) value.textContent = '';
+        if (box.parentNode) box.parentNode.removeChild(box);
+      }
+      try {
+        if (window.history && history.replaceState) {
+          var url = new URL(window.location.href);
+          url.searchParams.delete('success');
+          history.replaceState(null, '', url.pathname + (url.search || '') + url.hash);
+        }
+      } catch (err) {}
+      return;
+    }
+
+    var presetBtn = e.target.closest('[data-scope-preset]');
+    if (presetBtn) {
+      e.preventDefault();
+      var form = presetBtn.closest('form') || document.getElementById('create-api-token-form');
+      if (!form) return;
+      var preset = presetBtn.getAttribute('data-scope-preset');
+      form.querySelectorAll('[data-scope-group]').forEach(function (group) {
+        var groupName = group.getAttribute('data-scope-group');
+        group.querySelectorAll('input[type="checkbox"]').forEach(function (input) {
+          if (preset === 'none') input.checked = false;
+          else if (preset === 'all') input.checked = true;
+          else input.checked = groupName === 'read';
+        });
+      });
+    }
+  });
 })();

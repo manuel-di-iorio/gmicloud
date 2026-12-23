@@ -1211,7 +1211,7 @@ function syncHash($overrides = []) {
   return sha1($salt . $secret);
 }
 
-// 1. Single op → applied (sequential — needed for test 2)
+// 1. Single op → applied (sequential - needed for test 2)
 clearScores();
 $opId1 = syncOpId();
 $hash1 = syncHash(["score" => 200]);
@@ -1416,7 +1416,7 @@ clearRateLimit('add_score');
 clearScores();
 
 // =========================================================================
-// INSERT SCORE MODAL — direct insert_score() unit tests
+// INSERT SCORE MODAL - direct insert_score() unit tests
 // =========================================================================
 echo "</ul></section>\n<section>\n<h2>INSERT SCORE MODAL &mdash; insert_score() Direct Tests</h2>\n<ul>\n";
 
@@ -1582,7 +1582,7 @@ assertTest(
 clearScores();
 
 // =========================================================================
-// LEGACY ENDPOINT TESTS — /api/v1/list.php and /api/v1/add.php
+// LEGACY ENDPOINT TESTS - /api/v1/list.php and /api/v1/add.php
 // =========================================================================
 echo "</ul></section>\n<section>\n<h2>LEGACY ENDPOINTS &mdash; /api/v1/add.php &amp; /api/v1/list.php</h2>\n<ul>\n";
 
@@ -1708,7 +1708,7 @@ assertTest(
 clearScores();
 
 // =========================================================================
-// LEGACY PROXY CHAIN — /proxy.php?path=api/v1/... (simula vecchio server)
+// LEGACY PROXY CHAIN - /proxy.php?path=api/v1/... (simula vecchio server)
 // =========================================================================
 echo "</ul></section>\n<section>\n<h2>LEGACY PROXY CHAIN &mdash; via proxy.php (old-server simulation)</h2>\n<ul>\n";
 
@@ -1789,6 +1789,362 @@ assertTest(
 clearScores();
 
 // =========================================================================
+// =========================================================================
+// API TOKENS, OPENAPI, SWAGGER, LLMS
+// =========================================================================
+require_once(__DIR__ . "/../models/Team.php");
+echo "</ul></section>\n<section>\n<h2>API TOKENS &amp; OPENAPI</h2>\n<ul>\n";
+
+function apiTokenTestHttp($method, $url, $headers = [], $body = null) {
+  $ch = curl_init($url);
+  $hdrs = array_merge($headers, ['X-Test-Run: 1']);
+  if ($body !== null) {
+    $hdrs[] = 'Content-Type: application/json';
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+  }
+  curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_CUSTOMREQUEST => $method,
+    CURLOPT_HTTPHEADER => $hdrs,
+    CURLOPT_TIMEOUT => 20,
+    CURLOPT_HEADER => true,
+  ]);
+  $raw = curl_exec($ch);
+  $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  $headerSize = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+  curl_close($ch);
+  $headerText = substr((string)$raw, 0, $headerSize);
+  $bodyText = substr((string)$raw, $headerSize);
+  $contentType = '';
+  if (preg_match('/^content-type:\s*(.+)$/mi', $headerText, $m)) {
+    $contentType = trim($m[1]);
+  }
+  return [
+    'status' => $status,
+    'headers' => $headerText,
+    'content_type' => $contentType,
+    'body' => $bodyText,
+    'json' => json_decode($bodyText, true),
+  ];
+}
+
+function apiTokenTestUrl($path) {
+  global $config;
+  return rtrim((string)$config['host'], '/') . $path;
+}
+
+$atSuffix = bin2hex(random_bytes(4));
+$atUserIds = [];
+$atGameIds = [];
+$atTeamIds = [];
+$atUserA = 0;
+$atUserB = 0;
+try {
+  exec_query("INSERT INTO $dbTableUsers (auth_discord_id, username, approved, admin) VALUES (?, ?, 1, 0)", ["ss", "at_a_$atSuffix", "at_a_$atSuffix"]);
+  $atUserA = (int)$db->insert_id;
+  exec_query("INSERT INTO $dbTableUsers (auth_discord_id, username, approved, admin) VALUES (?, ?, 1, 0)", ["ss", "at_b_$atSuffix", "at_b_$atSuffix"]);
+  $atUserB = (int)$db->insert_id;
+  $atUserIds = [$atUserA, $atUserB];
+
+  Game::create($atUserA, "AT Game $atSuffix", "at_secret_$atSuffix", null, true);
+  $atGameA = (int)$db->insert_id;
+  $atGameIds[] = $atGameA;
+  Leaderboard::create($atGameA, "AT LB $atSuffix", null, $atUserA, true);
+  $atLbA = (int)$db->insert_id;
+
+  // --- Token creation: raw once, hash stored, scopes and expiry validated ---
+  $atCreated = api_token_create($atUserA, 'at read token', ['games:read', 'scores:read', 'leaderboards:read', 'analytics:read'], 90);
+  $atReadToken = $atCreated['token'];
+  $atReadRow = ApiToken::findByIdForUser((int)$atCreated['record']['id'], $atUserA);
+  assertTest('api token: raw format gmi_ + 43 base64url chars', (bool)preg_match('/^gmi_[A-Za-z0-9_-]{43}$/', $atReadToken), $atReadToken === '' ? 'empty' : 'bad format');
+  $atHashRow = ApiToken::findByHash(hash('sha256', $atReadToken));
+  assertTest('api token: only SHA-256 hash stored', $atHashRow && $atHashRow['token_hash'] === hash('sha256', $atReadToken) && $atHashRow['token_hash'] !== $atReadToken);
+  assertTest('api token: raw token not found by raw hash lookup', ApiToken::findByHash($atReadToken) === null);
+  assertTest('api token: prefix is first 8 chars', $atReadRow && $atReadRow['token_prefix'] === substr($atReadToken, 0, 8));
+  assertTest('api token: scopes stored as JSON array', $atReadRow && ApiToken::decodeScopes($atReadRow['scopes']) === ['games:read', 'scores:read', 'leaderboards:read', 'analytics:read']);
+  $atExpiresTs = $atReadRow ? strtotime((string)$atReadRow['expires_at']) : 0;
+  assertTest('api token: expiry capped at 90 days', $atExpiresTs > time() + 89 * 86400 && $atExpiresTs <= time() + 90 * 86400 + 60);
+  $atInvalidScope = false;
+  try { api_token_validate_scopes(['games:read', 'admin:all']); } catch (InvalidArgumentException $e) { $atInvalidScope = true; }
+  assertTest('api token: unknown scope rejected', $atInvalidScope);
+  $atInvalidExpiry = false;
+  try { api_token_create($atUserA, 'too long', ['games:read'], 91); } catch (InvalidArgumentException $e) { $atInvalidExpiry = true; }
+  assertTest('api token: expiry over 90 days rejected', $atInvalidExpiry);
+
+  $atWriteAllScopes = api_token_allowed_scopes();
+  $atWriteToken = api_token_create($atUserA, 'at write token', $atWriteAllScopes, 90)['token'];
+  $atOtherToken = api_token_create($atUserB, 'at other token', $atWriteAllScopes, 90)['token'];
+  $atReadH = ['Authorization: Bearer ' . $atReadToken];
+  $atWriteH = ['Authorization: Bearer ' . $atWriteToken];
+  $atOtherH = ['Authorization: Bearer ' . $atOtherToken];
+
+  // --- Auth errors ---
+  clearRateLimit();
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'));
+  assertTest('api token auth: missing header → 401 AuthenticationRequired', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'AuthenticationRequired', $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Bearer not-a-token']);
+  assertTest('api token auth: malformed header → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Basic dXNlcjpwYXNz']);
+  assertTest('api token auth: non-bearer scheme → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Bearer ' . api_token_generate_raw()]);
+  assertTest('api token auth: unknown token → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
+
+  $atRevoked = api_token_create($atUserA, 'at revoked token', ['games:read'], 30);
+  ApiToken::revoke((int)$atRevoked['record']['id'], $atUserA);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Bearer ' . $atRevoked['token']]);
+  assertTest('api token auth: revoked token → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
+
+  $atExpired = api_token_create($atUserA, 'at expired token', ['games:read'], 30);
+  exec_query("UPDATE $dbTableApiTokens SET expires_at = DATE_SUB(NOW(), INTERVAL 1 DAY) WHERE id = ?", ["i", (int)$atExpired['record']['id']]);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Bearer ' . $atExpired['token']]);
+  assertTest('api token auth: expired token → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
+
+  // --- Read endpoints, scopes, isolation ---
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), $atReadH);
+  $atIds = array_map('intval', array_column($r['json']['games'] ?? [], 'game_id'));
+  assertTest('api token: GET /api/v1/games → 200 with own game', $r['status'] === 200 && in_array($atGameA, $atIds, true), $r['body']);
+  assertTest('api token: games response never exposes client_secret', strpos($r['body'], 'client_secret') === false && strpos($r['body'], "at_secret_$atSuffix") === false);
+
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA), $atReadH);
+  assertTest('api token: GET /api/v1/games/{game} → 200 without secret', $r['status'] === 200 && ($r['json']['game']['name'] ?? '') === "AT Game $atSuffix" && strpos($r['body'], 'client_secret') === false, $r['body']);
+
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), $atOtherH);
+  $atOtherIds = array_map('intval', array_column($r['json']['games'] ?? [], 'game_id'));
+  assertTest('api token isolation: other user list excludes game', $r['status'] === 200 && !in_array($atGameA, $atOtherIds, true), $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA), $atOtherH);
+  assertTest('api token isolation: other user game detail → 404', $r['status'] === 404, $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/analytics'), $atOtherH);
+  assertTest('api token isolation: other user game analytics → 404', $r['status'] === 404, $r['body']);
+
+  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/games'), $atReadH, ['name' => 'Should fail']);
+  assertTest('api token scope: write scope missing → 403 InsufficientScope', $r['status'] === 403 && ($r['json']['code'] ?? '') === 'InsufficientScope', $r['body']);
+
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards'), $atReadH);
+  assertTest('api token: GET leaderboards → 200', $r['status'] === 200 && count($r['json']['leaderboards'] ?? []) === 1, $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLbA), $atReadH);
+  assertTest('api token: GET leaderboard detail → 200 private flag', $r['status'] === 200 && ($r['json']['leaderboard']['is_private'] ?? null) === true, $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/analytics'), $atReadH);
+  assertTest('api token: GET analytics → 200', $r['status'] === 200 && isset($r['json']['scores_total'], $r['json']['leaderboards']), $r['body']);
+
+  // --- Scores read: Bearer scores:read bypasses player auth and private leaderboard ---
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/scores?game=' . $atGameA . '&leaderboard_id=' . $atLbA));
+  assertTest('scores read: no header on player-auth private game keeps 401', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'AuthenticationRequired', $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/scores?game=' . $atGameA . '&leaderboard_id=' . $atLbA), $atReadH);
+  assertTest('scores read: owner Bearer token reads player-auth private leaderboard → 200', $r['status'] === 200 && is_array($r['json']['scores'] ?? null), $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/scores'), $atReadH);
+  assertTest('scores read: canonical /games/{game}/scores with Bearer → 200', $r['status'] === 200 && is_array($r['json']['scores'] ?? null), $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/scores?game=' . $atGameA . '&leaderboard_id=' . $atLbA), $atOtherH);
+  assertTest('scores read: non-owner Bearer does not bypass player auth → 401', $r['status'] === 401, $r['body']);
+
+  // --- Write endpoints ---
+  clearRateLimit();
+  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/scores'), $atWriteH, ['player' => 'AT Player', 'score' => 777, 'leaderboard_id' => $atLbA, 'env' => 'test']);
+  $atScoreId = (int)($r['json']['score_id'] ?? 0);
+  assertTest('api token write: submit score (scores:write) → 200 inserted', $r['status'] === 200 && ($r['json']['scoreAction'] ?? '') === 'inserted' && $atScoreId > 0, $r['body']);
+  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/scores'), $atWriteH, ['game' => $atGameA, 'player' => 'AT Player', 'score' => 888, 'leaderboard_id' => $atLbA, 'env' => 'test']);
+  assertTest('api token write: POST /api/v1/scores management mode → 200 updated', $r['status'] === 200 && ($r['json']['scoreAction'] ?? '') === 'updated', $r['body']);
+  $r = apiTokenTestHttp('PATCH', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/scores/' . $atScoreId), $atWriteH, ['score' => 999]);
+  assertTest('api token write: PATCH score → 200', $r['status'] === 200 && (float)($r['json']['score']['score'] ?? 0) === 999.0, $r['body']);
+  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/scores/' . $atScoreId), $atWriteH, []);
+  assertTest('api token write: DELETE score without confirm → 400', $r['status'] === 400, $r['body']);
+  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/scores/' . $atScoreId), $atWriteH, ['confirm' => 'DELETE']);
+  assertTest('api token write: DELETE score with confirm=DELETE → 200', $r['status'] === 200, $r['body']);
+  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/scores/' . $atScoreId), $atWriteH, ['confirm' => 'DELETE']);
+  assertTest('api token write: deleted score is gone → 404', $r['status'] === 404, $r['body']);
+
+  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards'), $atWriteH, ['name' => "AT LB2 $atSuffix", 'description' => 'second', 'is_private' => false]);
+  $atLb2 = (int)($r['json']['leaderboard']['leaderboard_id'] ?? 0);
+  assertTest('api token write: create leaderboard → 201', $r['status'] === 201 && $atLb2 > 0, $r['body']);
+  $r = apiTokenTestHttp('PATCH', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLb2), $atWriteH, ['name' => "AT LB2E $atSuffix", 'is_private' => true]);
+  assertTest('api token write: PATCH leaderboard → 200', $r['status'] === 200 && ($r['json']['leaderboard']['name'] ?? '') === "AT LB2E $atSuffix" && ($r['json']['leaderboard']['is_private'] ?? false) === true, $r['body']);
+  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLb2), $atWriteH, ['confirm' => 'wrong']);
+  assertTest('api token write: DELETE leaderboard wrong confirm → 400', $r['status'] === 400, $r['body']);
+  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLb2), $atWriteH, ['confirm' => "AT LB2E $atSuffix"]);
+  assertTest('api token write: DELETE leaderboard with name confirm → 200', $r['status'] === 200, $r['body']);
+  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLbA), $atWriteH, ['confirm' => "AT LB $atSuffix"]);
+  assertTest('api token write: deleting only leaderboard → 400', $r['status'] === 400, $r['body']);
+  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLbA), $atOtherH, ['confirm' => "AT LB $atSuffix"]);
+  assertTest('api token isolation: other user delete leaderboard → 404', $r['status'] === 404, $r['body']);
+
+  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), $atWriteH, ['player_name' => "ATBan$atSuffix", 'ip' => '203.0.113.7']);
+  $atBanId = (int)($r['json']['ban']['ban_id'] ?? 0);
+  assertTest('api token write: create ban (players:write) → 201', $r['status'] === 201 && $atBanId > 0, $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), $atWriteH);
+  assertTest('api token write: list bans → 200', $r['status'] === 200 && count($r['json']['bans'] ?? []) >= 1, $r['body']);
+  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans/' . $atBanId), $atWriteH, ['confirm' => 'DELETE']);
+  assertTest('api token write: delete ban with confirm=DELETE → 200', $r['status'] === 200, $r['body']);
+
+  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/games'), $atWriteH, ['name' => "AT New Game $atSuffix"]);
+  $atNewGame = (int)($r['json']['game']['game_id'] ?? 0);
+  if ($atNewGame > 0) { $atGameIds[] = $atNewGame; }
+  assertTest('api token write: create game → 201 without client_secret', $r['status'] === 201 && $atNewGame > 0 && strpos($r['body'], 'client_secret') === false, $r['body']);
+  $r = apiTokenTestHttp('PATCH', apiTokenTestUrl('/api/v1/games/' . $atNewGame), $atWriteH, ['name' => "AT Renamed $atSuffix", 'require_player_auth' => true]);
+  assertTest('api token write: PATCH game → 200', $r['status'] === 200 && ($r['json']['game']['name'] ?? '') === "AT Renamed $atSuffix" && ($r['json']['game']['require_player_auth'] ?? false) === true, $r['body']);
+  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atNewGame), $atWriteH, ['confirm' => 'wrong']);
+  assertTest('api token write: DELETE game wrong confirm → 400', $r['status'] === 400, $r['body']);
+  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atNewGame), $atWriteH, ['confirm' => "AT Renamed $atSuffix"]);
+  assertTest('api token write: DELETE game with name confirm → 200', $r['status'] === 200, $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atNewGame), $atWriteH);
+  assertTest('api token write: deleted game → 404', $r['status'] === 404, $r['body']);
+
+  // --- Team access: members read, team admins write ---
+  $atTeamId = Team::create($atUserA, "AT Team $atSuffix");
+  $atTeamIds[] = $atTeamId;
+  exec_query("INSERT INTO $dbTableTeamMembers (team_id, user_id, role, added_by) VALUES (?, ?, 'member', ?)", ["iii", $atTeamId, $atUserB, $atUserA]);
+  Game::create($atUserA, "AT Team Game $atSuffix", "at_team_secret_$atSuffix", $atTeamId, false);
+  $atTeamGame = (int)$db->insert_id;
+  $atGameIds[] = $atTeamGame;
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atTeamGame), $atOtherH);
+  assertTest('api token team: member can read team game → 200', $r['status'] === 200, $r['body']);
+  $r = apiTokenTestHttp('PATCH', apiTokenTestUrl('/api/v1/games/' . $atTeamGame), $atOtherH, ['name' => 'Member should fail']);
+  assertTest('api token team: member cannot write team game → 404', $r['status'] === 404, $r['body']);
+  exec_query("UPDATE $dbTableTeamMembers SET role = 'admin' WHERE team_id = ? AND user_id = ?", ["ii", $atTeamId, $atUserB]);
+  $r = apiTokenTestHttp('PATCH', apiTokenTestUrl('/api/v1/games/' . $atTeamGame), $atOtherH, ['name' => "AT Team Game Renamed $atSuffix"]);
+  assertTest('api token team: team admin can write team game → 200', $r['status'] === 200 && ($r['json']['game']['name'] ?? '') === "AT Team Game Renamed $atSuffix", $r['body']);
+
+  // --- Renewal ---
+  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/tokens/renew'), $atReadH, ['expires_in_days' => 90]);
+  $atRenewedToken = (string)($r['json']['token'] ?? '');
+  assertTest('api token renew: returns new gmi_ token once', $r['status'] === 200 && preg_match('/^gmi_[A-Za-z0-9_-]{43}$/', $atRenewedToken) === 1 && $atRenewedToken !== $atReadToken, $r['body']);
+  assertTest('api token renew: response never includes token_hash', strpos($r['body'], 'token_hash') === false);
+  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/tokens/renew'), $atReadH, ['expires_in_days' => 91]);
+  assertTest('api token renew: more than 90 days → 400', $r['status'] === 400, $r['body']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), $atReadH);
+  assertTest('api token renew: old token stays valid by default', $r['status'] === 200, $r['body']);
+  apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/tokens/renew'), ['Authorization: Bearer ' . $atRenewedToken], ['revoke_previous' => true]);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Bearer ' . $atRenewedToken]);
+  assertTest('api token renew: revoke_previous revokes the used token → 401', $r['status'] === 401, $r['body']);
+
+  // --- last_used_at throttle ---
+  $atWriteId = (int)(ApiToken::findByHash(api_token_hash($atWriteToken))['id'] ?? 0);
+  assertTest('api token: last_used_at set after requests', !empty(ApiToken::findByIdForUser($atWriteId, $atUserA)['last_used_at']));
+  exec_query("UPDATE $dbTableApiTokens SET last_used_at = DATE_SUB(NOW(), INTERVAL 5 MINUTE) WHERE id = ?", ["i", $atWriteId]);
+  $atBefore = ApiToken::findByIdForUser($atWriteId, $atUserA)['last_used_at'];
+  apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), $atWriteH);
+  $atAfter = ApiToken::findByIdForUser($atWriteId, $atUserA)['last_used_at'];
+  assertTest('api token: last_used_at updates after the 60s window', $atAfter !== $atBefore, "$atBefore -> $atAfter");
+  apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), $atWriteH);
+  $atAfter2 = ApiToken::findByIdForUser($atWriteId, $atUserA)['last_used_at'];
+  assertTest('api token: last_used_at throttled within 60s', $atAfter2 === $atAfter, "$atAfter -> $atAfter2");
+
+  // --- Audit log ---
+  $atAuditRes = exec_query("SELECT COUNT(*) AS c FROM $dbTableApiAuditLog WHERE user_id = ?", ["i", $atUserA]);
+  assertTest('api token: write actions recorded in audit log', (int)($atAuditRes->fetch_assoc()['c'] ?? 0) >= 5);
+
+  // --- Cascade on account deletion ---
+  exec_query("INSERT INTO $dbTableUsers (auth_discord_id, username, approved, admin) VALUES (?, ?, 1, 0)", ["ss", "at_c_$atSuffix", "at_c_$atSuffix"]);
+  $atUserC = (int)$db->insert_id;
+  $atUserIds[] = $atUserC;
+  api_token_create($atUserC, 'at cascade token', ['games:read'], 30);
+  User::deleteAccount($atUserC);
+  $atCascade = exec_query("SELECT COUNT(*) AS c FROM $dbTableApiTokens WHERE user_id = ?", ["i", $atUserC]);
+  assertTest('api token: tokens deleted by account cascade', (int)($atCascade->fetch_assoc()['c'] ?? 1) === 0);
+  $atUserIds = array_values(array_filter($atUserIds, static fn($id) => (int)$id !== $atUserC));
+
+  // --- OpenAPI, Swagger UI, llms.txt, Markdown ---
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/openapi.json'));
+  $atSpec = $r['json'];
+  assertTest('openapi.json: 200 application/json', $r['status'] === 200 && stripos($r['content_type'], 'application/json') !== false, $r['content_type']);
+  assertTest('openapi.json: OpenAPI 3.1.0 + host server', is_array($atSpec) && ($atSpec['openapi'] ?? '') === '3.1.0' && ($atSpec['servers'][0]['url'] ?? '') === rtrim((string)$config['host'], '/'));
+  $atRequiredPaths = ['/api/v1/scores', '/api/v1/games/{game}/scores', '/api/v1/sync', '/api/v1/players/logout', '/api/v1/auth/discord/callback', '/player-auth/sessions', '/player-auth/sessions/{token}', '/player-auth/tokens/{token}', '/player-auth/discord/login', '/player-auth/discord/callback', '/api/v1/games', '/api/v1/games/{game}', '/api/v1/games/{game}/leaderboards', '/api/v1/games/{game}/analytics', '/api/v1/games/{game}/bans', '/api/v1/tokens/renew'];
+  $atMissingPaths = array_values(array_filter($atRequiredPaths, static fn($p) => !isset($atSpec['paths'][$p])));
+  assertTest('openapi.json: required public and management paths present', empty($atMissingPaths), implode(', ', $atMissingPaths));
+  $atSchemasOk = true;
+  foreach (['Error', 'Score', 'ScoreList', 'SyncRequest', 'SyncResponse', 'PlayerSessionStart', 'ApiToken'] as $atSchemaName) {
+    if (!isset($atSpec['components']['schemas'][$atSchemaName])) { $atSchemasOk = false; }
+  }
+  assertTest('openapi.json: common schemas and security schemes declared', $atSchemasOk && isset($atSpec['components']['securitySchemes']['bearerAuth'], $atSpec['components']['securitySchemes']['gameHash'], $atSpec['components']['securitySchemes']['playerToken']));
+  require_once(__DIR__ . '/OpenApiSpec.php');
+  $atRoutes = require __DIR__ . '/../routes/api.php';
+  $atErrors = OpenApiSpec::validate(OpenApiSpec::build((string)$config['host']), $atRoutes, (string)$config['host']);
+  assertTest('openapi: validation passes (refs, operationIds, route coverage)', empty($atErrors), implode('; ', array_slice($atErrors, 0, 5)));
+
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api'));
+  assertTest('swagger UI: /docs/api → 200 HTML self-hosted assets', $r['status'] === 200 && stripos($r['content_type'], 'text/html') !== false && strpos($r['body'], '/assets/vendor/swagger-ui/swagger-ui-bundle.js') !== false && strpos($r['body'], '/openapi.json') !== false, $r['content_type']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/assets/vendor/swagger-ui/swagger-ui-bundle.js'));
+  assertTest('swagger UI: self-hosted bundle served', $r['status'] === 200 && strlen($r['body']) > 100000, 'status=' . $r['status']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api'));
+  assertTest('swagger UI: no CDN dependency in page', stripos($r['body'], 'cdn.jsdelivr') === false && stripos($r['body'], 'unpkg.com') === false);
+
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/llms.txt'));
+  $atLlms = $r['body'];
+  assertTest('llms.txt: 200 markdown/text', $r['status'] === 200 && (stripos($r['content_type'], 'text/markdown') !== false || stripos($r['content_type'], 'text/plain') !== false), $r['content_type']);
+  $atLlmsOk = true;
+  foreach (['/openapi.json', '/docs/api', '/llms-full.txt', '/docs/api/agent-quickstart.md', '/docs/api/authentication.md', '/docs/api/tokens.md', '/sdk/PROTOCOL.md'] as $atLink) {
+    if (strpos($atLlms, $atLink) === false) { $atLlmsOk = false; }
+  }
+  assertTest('llms.txt: links to spec, Swagger, full docs, markdown and SDK protocol', $atLlmsOk);
+
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/llms-full.txt'));
+  assertTest('llms-full.txt: 200 extended concatenated corpus', $r['status'] === 200 && strlen($r['body']) > strlen($atLlms) && strpos($r['body'], '# Authentication') !== false && strpos($r['body'], '# Account API tokens') !== false, 'len=' . strlen($r['body']));
+
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/agent-quickstart.md'));
+  assertTest('docs markdown: agent-quickstart.md → 200 markdown', $r['status'] === 200 && stripos($r['content_type'], 'text/markdown') !== false && strpos($r['body'], 'curl') !== false && strpos($r['body'], 'Python') !== false && strpos($r['body'], 'JavaScript') !== false, $r['content_type']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/authentication.md'));
+  assertTest('docs markdown: authentication.md → 200 markdown', $r['status'] === 200 && stripos($r['content_type'], 'text/markdown') !== false && strpos($r['body'], 'SHA-1') !== false && strpos($r['body'], 'Bearer') !== false, $r['content_type']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/tokens.md'));
+  assertTest('docs markdown: tokens.md → 200 markdown with scopes', $r['status'] === 200 && stripos($r['content_type'], 'text/markdown') !== false && strpos($r['body'], 'games:read') !== false && strpos($r['body'], 'games:write') !== false, $r['content_type']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/errors.md'));
+  assertTest('docs markdown: errors.md → 200 markdown', $r['status'] === 200 && stripos($r['content_type'], 'text/markdown') !== false && strpos($r['body'], 'InsufficientScope') !== false, $r['content_type']);
+
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/agent-quickstart'));
+  assertTest('docs page: /docs/api/agent-quickstart → 200 HTML site layout with code blocks', $r['status'] === 200 && stripos($r['content_type'], 'text/html') !== false && strpos($r['body'], 'api-guide-layout') !== false && strpos($r['body'], 'api-guide-code__pre') !== false && strpos($r['body'], '```') === false && strpos($r['body'], 'Authorization: Bearer') !== false && strpos($r['body'], 'href="/docs/api/authentication"') !== false, $r['content_type']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/authentication'));
+  assertTest('docs page: /docs/api/authentication → 200 HTML with credential table', $r['status'] === 200 && stripos($r['content_type'], 'text/html') !== false && strpos($r['body'], '<table>') !== false && strpos($r['body'], 'gameHash') !== false && strpos($r['body'], 'Bearer') !== false && strpos($r['body'], '```') === false, $r['content_type']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/tokens'));
+  assertTest('docs page: /docs/api/tokens → 200 HTML with scopes table', $r['status'] === 200 && stripos($r['content_type'], 'text/html') !== false && strpos($r['body'], '<table>') !== false && strpos($r['body'], 'games:read') !== false && strpos($r['body'], 'games:write') !== false && strpos($r['body'], '```') === false, $r['content_type']);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/not-a-guide'));
+  assertTest('docs page: unknown guide → 404', $r['status'] === 404, 'status=' . $r['status']);
+  $atLocaleOk = true;
+  $atLocaleDetail = '';
+  foreach (['it' => 'Il contratto canonico', 'es' => 'El contrato canónico', 'fr' => 'Le contrat canonique', 'de' => 'Der kanonische Vertrag'] as $atLocale => $atHeading) {
+    $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/agent-quickstart'), ['Cookie: lang=' . $atLocale]);
+    if ($r['status'] !== 200 || strpos($r['body'], $atHeading) === false) { $atLocaleOk = false; $atLocaleDetail = $atLocale . ' status=' . $r['status']; }
+  }
+  foreach (['it' => 'Classifiche private', 'es' => 'Clasificaciones privadas', 'fr' => 'Classements privés', 'de' => 'Private Bestenlisten'] as $atLocale => $atHeading) {
+    $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/authentication'), ['Cookie: lang=' . $atLocale]);
+    if ($r['status'] !== 200 || strpos($r['body'], $atHeading) === false) { $atLocaleOk = false; $atLocaleDetail = $atLocale . ' status=' . $r['status']; }
+  }
+  foreach (['it' => 'Gli scope di scrittura sono potenti', 'es' => 'Los alcances de escritura son potentes', 'fr' => 'Les portées d\'écriture sont puissantes', 'de' => 'Schreib-Scopes sind mächtig'] as $atLocale => $atHeading) {
+    $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/tokens'), ['Cookie: lang=' . $atLocale]);
+    if ($r['status'] !== 200 || strpos($r['body'], $atHeading) === false) { $atLocaleOk = false; $atLocaleDetail = $atLocale . ' status=' . $r['status']; }
+  }
+  assertTest('docs page: guides available in it, es, fr and de', $atLocaleOk, $atLocaleDetail);
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/documentation'));
+  assertTest('documentation page: links to human-readable API guides', $r['status'] === 200 && strpos($r['body'], 'href="/docs/api/agent-quickstart"') !== false && strpos($r['body'], 'href="/docs/api/authentication"') !== false && strpos($r['body'], 'href="/docs/api/tokens"') !== false, 'status=' . $r['status']);
+
+  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/robots.txt'));
+  assertTest('robots.txt: allows /openapi.json, /docs/, /llms.txt and keeps /api/ disallowed', $r['status'] === 200 && strpos($r['body'], 'Allow: /openapi.json') !== false && strpos($r['body'], 'Allow: /docs/') !== false && strpos($r['body'], 'Allow: /llms.txt') !== false && strpos($r['body'], 'Disallow: /api/') !== false, $r['body']);
+
+  $r = apiTokenTestHttp('OPTIONS', apiTokenTestUrl('/api/v1/games'));
+  assertTest('CORS: OPTIONS allows Authorization header', $r['status'] === 204 && stripos($r['headers'], 'Access-Control-Allow-Headers:') !== false && stripos($r['headers'], 'Authorization') !== false, $r['status'] . ' ' . $r['headers']);
+} finally {
+  foreach ($atGameIds as $atGid) {
+    if ((int)$atGid <= 0) continue;
+    exec_query("DELETE FROM $dbTableScores WHERE game_id = ?", ["i", (int)$atGid]);
+    exec_query("DELETE FROM $dbTableBans WHERE game_id = ?", ["i", (int)$atGid]);
+    exec_query("DELETE FROM $dbTableLeaderboards WHERE game_id = ?", ["i", (int)$atGid]);
+    exec_query("DELETE FROM $dbTableSyncOperations WHERE game_id = ?", ["i", (int)$atGid]);
+    exec_query("DELETE FROM $dbTablePlayers WHERE game_id = ?", ["i", (int)$atGid]);
+    exec_query("DELETE FROM $dbTableGames WHERE game_id = ?", ["i", (int)$atGid]);
+  }
+  foreach ($atTeamIds as $atTid) {
+    exec_query("DELETE FROM $dbTableTeamMembers WHERE team_id = ?", ["i", (int)$atTid]);
+    exec_query("DELETE FROM $dbTableTeams WHERE team_id = ?", ["i", (int)$atTid]);
+  }
+  if (!empty($atUserIds)) {
+    $atPlaceholders = implode(',', array_fill(0, count($atUserIds), '?'));
+    $atTypes = 'i' . str_repeat('i', count($atUserIds) - 1);
+    $atParams = array_merge([$atTypes], array_map('intval', $atUserIds));
+    exec_query("DELETE FROM $dbTableApiAuditLog WHERE user_id IN ($atPlaceholders)", $atParams);
+    exec_query("DELETE FROM $dbTableApiTokens WHERE user_id IN ($atPlaceholders)", $atParams);
+    exec_query("DELETE FROM $dbTableUsers WHERE id IN ($atPlaceholders)", $atParams);
+  }
+  foreach (['api_token_ip', 'api_token_120_60', 'api_token_30_60', 'api_token_10_60'] as $atEndpoint) {
+    $db->query("DELETE FROM api_rate_limits WHERE endpoint = '" . $db->real_escape_string($atEndpoint) . "'");
+  }
+}
+
 // Cleanup & Summary
 // =========================================================================
 clearAllScores();

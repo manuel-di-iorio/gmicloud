@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-alert — web component for inline messages.
+ * ds-alert - web component for inline messages.
  */
 function ui_alert(string $message, string $variant = 'info', array $options = []): string {
   $title = $options['title'] ?? '';

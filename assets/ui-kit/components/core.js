@@ -1,9 +1,9 @@
 /**
- * GMI UI Kit — shared helpers for the design-system web components.
+ * GMI UI Kit - shared helpers for the design-system web components.
  *
  * The components live in the light DOM on purpose: they reuse the same
  * `.ds-*` classes as the PHP helpers, so markup rendered on the server keeps
- * working (and keeps its styles) before — or without — JavaScript.
+ * working (and keeps its styles) before - or without - JavaScript.
  *
  * Two usage modes are supported:
  *   1. server rendered: `<ds-button variant="primary"><a class="ds-btn …">…</a></ds-button>`

@@ -1,6 +1,6 @@
 <?php
 /**
- * Site footer — white, bordered, uppercase titles, square social icons.
+ * Site footer - white, bordered, uppercase titles, square social icons.
  */
 $footerMarginLeft = $footerMarginLeft ?? '0!important';
 $footerFlush = $footerMarginLeft !== '' ? ' ds-footer--full' : '';

@@ -12,6 +12,13 @@ return [
     ['name' => 'approval', 'methods' => ['GET'], 'path' => '/approval', 'handler' => 'approval.php'],
     ['name' => 'support', 'methods' => ['GET'], 'path' => '/support', 'handler' => 'support.php'],
     ['name' => 'documentation', 'methods' => ['GET'], 'path' => '/documentation', 'handler' => 'documentation.php'],
+
+    // Machine-readable API documentation
+    ['name' => 'openapi.json', 'methods' => ['GET'], 'path' => '/openapi.json', 'handler' => 'openapi.php'],
+    ['name' => 'docs.api', 'methods' => ['GET'], 'path' => '/docs/api', 'handler' => 'api-docs.php'],
+    ['name' => 'docs.api.guide', 'methods' => ['GET'], 'path' => '/docs/api/{guide}', 'handler' => 'api-guide.php', 'get' => ['guide' => 'guide'], 'where' => ['guide' => '[a-z][a-z0-9-]*'], 'allow' => ['guide' => ['agent-quickstart', 'authentication', 'tokens']]],
+    ['name' => 'llms.txt', 'methods' => ['GET'], 'path' => '/llms.txt', 'handler' => 'llms.php'],
+    ['name' => 'llms-full.txt', 'methods' => ['GET'], 'path' => '/llms-full.txt', 'handler' => 'llms.php'],
     ['name' => 'achievements', 'methods' => ['GET'], 'path' => '/achievements', 'handler' => 'achievements.php'],
     ['name' => 'privacy', 'methods' => ['GET'], 'path' => '/privacy', 'handler' => 'privacy.php'],
     ['name' => 'terms', 'methods' => ['GET'], 'path' => '/terms', 'handler' => 'terms.php'],
@@ -60,6 +67,8 @@ return [
 
     // Settings
     ['name' => 'settings.index', 'methods' => ['GET'], 'path' => '/settings', 'handler' => 'settings.php'],
+    ['name' => 'settings.api-tokens.create', 'methods' => ['POST'], 'path' => '/settings/api-tokens', 'handler' => 'settings-api-token-create.php'],
+    ['name' => 'settings.api-tokens.revoke', 'methods' => ['POST'], 'path' => '/settings/api-tokens/{id}/revoke', 'handler' => 'settings-api-token-revoke.php', 'post' => ['id' => 'id']],
     ['name' => 'settings.sessions.revoke', 'methods' => ['POST'], 'path' => '/settings/sessions/{id}/revoke', 'handler' => 'settings-session-revoke.php', 'post' => ['id' => 'id']],
     ['name' => 'settings.account.delete', 'methods' => ['POST', 'DELETE'], 'path' => '/settings/account/delete', 'handler' => 'settings-account-delete.php'],
 

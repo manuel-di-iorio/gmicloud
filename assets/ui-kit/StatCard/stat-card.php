@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-stat — web component for the metric tiles.
+ * ds-stat - web component for the metric tiles.
  */
 function ui_stat_card($value, string $label, array $options = []): string {
   $icon = $options['icon'] ?? null;

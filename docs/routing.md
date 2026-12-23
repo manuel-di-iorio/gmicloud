@@ -44,24 +44,24 @@ Browser / SDK
 
 | Method(s) | Canonical path | Handler | Injection |
 |---|---|---|---|
-| GET | `/` | `app/Pages/landing.php` | — |
-| GET | `/home` | `home.php` | — |
-| GET | `/login` | `login.php` | — |
-| GET, POST | `/logout` | `logout.php` | — |
-| GET | `/approval` | `approval.php` | — |
-| GET | `/support` | `support.php` (302 → `/admin/support`) | — |
-| GET | `/documentation` | `documentation.php` | — |
-| GET | `/achievements` | `achievements.php` | — |
-| GET | `/privacy` | `privacy.php` | — |
-| GET | `/terms` | `terms.php` | — |
-| GET | `/cookie` | `cookie.php` | — |
-| GET | `/ui-kit` | `ui-kit.php` | — |
-| GET | `/switch-lang` | `switch-lang.php` | — |
-| GET, POST | `/hero-scores` | `hero-scores.php` | — |
-| POST | `/api/tutorial-progress` | `api/tutorial-progress.php` | — |
-| GET | `/404` | `404.php` (status 404) | — |
-| GET | `/games` | `games.php` | — |
-| GET, POST | `/games/new` | `add-game.php` | — |
+| GET | `/` | `app/Pages/landing.php` | - |
+| GET | `/home` | `home.php` | - |
+| GET | `/login` | `login.php` | - |
+| GET, POST | `/logout` | `logout.php` | - |
+| GET | `/approval` | `approval.php` | - |
+| GET | `/support` | `support.php` (302 → `/admin/support`) | - |
+| GET | `/documentation` | `documentation.php` | - |
+| GET | `/achievements` | `achievements.php` | - |
+| GET | `/privacy` | `privacy.php` | - |
+| GET | `/terms` | `terms.php` | - |
+| GET | `/cookie` | `cookie.php` | - |
+| GET | `/ui-kit` | `ui-kit.php` | - |
+| GET | `/switch-lang` | `switch-lang.php` | - |
+| GET, POST | `/hero-scores` | `hero-scores.php` | - |
+| POST | `/api/tutorial-progress` | `api/tutorial-progress.php` | - |
+| GET | `/404` | `404.php` (status 404) | - |
+| GET | `/games` | `games.php` | - |
+| GET, POST | `/games/new` | `add-game.php` | - |
 | GET | `/games/{id}` | `game.php` | `$_GET['id']` |
 | GET | `/games/{id}/players` | `game.php` | `$_GET['id']`, `tab=players` |
 | GET | `/games/{id}/leaderboards` | `leaderboards.php` | `$_GET['game_id']` |
@@ -85,26 +85,34 @@ Browser / SDK
 | POST | `/games/{id}/regenerate-secret` | `game-regenerate-secret.php` | `$_POST['id']` |
 | POST, DELETE | `/games/{id}` | `delete-game.php` | `$_POST['id']` |
 | GET, POST | `/games/{id}/move` | `team-move-game.php` | `$_GET['id']` |
-| GET | `/teams` | `teams.php` | — |
-| GET, POST | `/teams/new` | `add-team.php` | — |
+| GET | `/teams` | `teams.php` | - |
+| GET, POST | `/teams/new` | `add-team.php` | - |
 | GET | `/teams/{id}` | `team.php` | `$_GET['id']` |
 | GET | `/teams/{id}/members` | `team.php` | `$_GET['id']`, `tab=members` |
 | POST | `/teams/{id}/members` | `team-members.php` | `$_GET['id']` |
 | POST | `/teams/{id}/members/{userId}/remove` | `team-members-remove.php` | `$_POST['id']`, `$_POST['user_id']` |
 | GET | `/teams/{id}/settings` | `team.php` | `$_GET['id']`, `tab=config` |
 | POST, DELETE | `/teams/{id}/settings` | `team-settings.php` | `$_GET['id']` |
-| GET | `/settings` | `settings.php` | — |
+| GET | `/settings` | `settings.php` | - |
 | POST | `/settings/sessions/{id}/revoke` | `settings-session-revoke.php` | `$_POST['id']` |
-| POST, DELETE | `/settings/account/delete` | `settings-account-delete.php` | — |
-| GET | `/admin` | `admin.php` | — |
+| POST | `/settings/api-tokens` | `settings-api-token-create.php` | CSRF form; name, scopes[], expires_in_days (30/90) |
+| POST | `/settings/api-tokens/{id}/revoke` | `settings-api-token-revoke.php` | `$_POST['id']`; owner check |
+| POST, DELETE | `/settings/account/delete` | `settings-account-delete.php` | - |
+| GET | `/admin` | `admin.php` | - |
 | GET, POST | `/admin/{tab}` | `admin.php` | `tab` (support, users, games, players, scores, analytics, api-errors, migrate) |
 | POST | `/admin/users/{id}/toggle` | `admin-users-toggle.php` | `$_POST['id']` |
 | POST | `/admin/players/{id}/toggle` | `admin-players-toggle.php` | `$_POST['id']` |
 | POST | `/admin/scores/{id}/delete` | `admin-scores-delete.php` | `$_POST['id']` |
 | POST | `/admin/scores/{id}/ban-player` | `admin-scores-ban-player.php` | `$_POST['id']` |
-| GET | `/admin/locales` | `admin-locales.php` | — |
-| GET | `/admin/migrate/run` | `migrate.php` | — |
-| POST | `/admin/sync-indexes` | `sync-indexes.php` | — |
+| GET | `/admin/locales` | `admin-locales.php` | - |
+| GET | `/admin/migrate/run` | `migrate.php` | - |
+| POST | `/admin/sync-indexes` | `sync-indexes.php` | - |
+| GET | `/openapi.json` | `openapi.php` | `application/json`; servers[0].url from `config['host']`; `Referrer-Policy: no-referrer` |
+| GET | `/docs/api` | `api-docs.php` (view `pages/api-docs/api-docs.view.php`) | Self-hosted Swagger UI, CSP nonce, `persistAuthorization: false` |
+| GET | `/docs/api/{guide}` | `api-guide.php` (view `pages/api-guide/api-guide.view.php`) | Human-readable guide rendered from `docs/api/*.md` inside the site layout; allowlist: `agent-quickstart`, `authentication`, `tokens` |
+| GET | `/llms.txt` | `llms.php` | Markdown index (`text/markdown`) |
+| GET | `/llms-full.txt` | `llms.php` | Concatenated Markdown corpus (`text/markdown`) |
+| GET | `/docs/api/{doc}.md` | static files (`docs/api/*.md`) | Served directly (`text/markdown` via `.htaccess`) |
 
 `/admin/{tab}` returns 404 for any tab outside the allowlist.
 
@@ -115,7 +123,7 @@ All `/api/*` routes answer `OPTIONS` with `204` and these headers:
 ```
 Access-Control-Allow-Origin: *
 Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS
-Access-Control-Allow-Headers: Content-Type, X-CSRF-Token, X-Support-Token, X-Requested-With
+Access-Control-Allow-Headers: Content-Type, Authorization, X-CSRF-Token, X-Support-Token, X-Requested-With
 ```
 
 Every `/api/*` response also carries `Access-Control-Allow-Origin: *`.
@@ -129,26 +137,65 @@ Every `/api/*` response also carries `Access-Control-Allow-Origin: *`.
 | POST | `/api/v1/sync` | `api/v1/sync.php` | JSON body passed through untouched |
 | POST | `/api/v1/players/logout` | `api/v1/player-logout.php` | `?token=` |
 | GET | `/api/v1/auth/discord/callback` | `api/v1/gmi-login.php` | OAuth alias; `.php` callback stays registered |
-| POST | `/player-auth/sessions` | `player-auth/login-start.php` | — |
+| GET, POST | `/api/v1/games` | `api/v1/games/index.php` | Bearer `games:read` / `games:write` |
+| GET, PATCH, DELETE | `/api/v1/games/{game}` | `api/v1/games/show.php` | Bearer; DELETE needs `confirm=<game name>` |
+| GET, POST | `/api/v1/games/{game}/leaderboards` | `api/v1/games/leaderboards.php` | Bearer `leaderboards:read` / `leaderboards:write` |
+| GET, PATCH, DELETE | `/api/v1/games/{game}/leaderboards/{leaderboard}` | `api/v1/games/leaderboard.php` | Bearer; DELETE needs `confirm=<leaderboard name>` |
+| GET | `/api/v1/games/{game}/analytics` | `api/v1/games/analytics.php` | Bearer `analytics:read` |
+| GET, POST | `/api/v1/games/{game}/bans` | `api/v1/games/bans.php` | Bearer `players:write` (and `games:read` for list) |
+| DELETE | `/api/v1/games/{game}/bans/{ban}` | `api/v1/games/ban.php` | Bearer; `confirm=DELETE` |
+| PATCH, DELETE | `/api/v1/games/{game}/scores/{score}` | `api/v1/scores/manage.php` | Bearer `scores:write`; DELETE `confirm=DELETE` |
+| POST | `/api/v1/tokens/renew` | `api/v1/tokens/renew.php` | Bearer token; same name/scopes, 1–90 days, optional `revoke_previous` |
+| POST | `/player-auth/sessions` | `player-auth/login-start.php` | - |
 | GET | `/player-auth/sessions/{token}` | `player-auth/check-session.php` | `$_GET['session'] = {token}` |
 | GET | `/player-auth/tokens/{token}` | `player-auth/check-token.php` | `$_GET['token'] = {token}`; `game` stays in query |
-| GET | `/player-auth/discord/login` | `player-auth/discord/login.php` | — |
-| GET | `/player-auth/discord/callback` | `player-auth/discord/callback.php` | — |
-| POST | `/api/support/start` | `api/support/start.php` | — |
-| GET | `/api/support/messages` | `api/support/messages.php` | — |
-| POST | `/api/support/send` | `api/support/send.php` | — |
-| POST | `/api/support/read` | `api/support/read.php` | — |
-| GET | `/api/internal/support/list` | `api/internal/support/list.php` | — |
-| GET | `/api/internal/support/messages` | `api/internal/support/messages.php` | — |
-| POST | `/api/internal/support/read` | `api/internal/support/read.php` | — |
-| POST | `/api/internal/support/reply` | `api/internal/support/reply.php` | — |
-| POST | `/api/internal/support/status` | `api/internal/support/status.php` | — |
-| GET | `/api/internal/support/unread` | `api/internal/support/unread.php` | — |
-| GET | `/api/internal/admin/errors` | `api/internal/admin/api-errors.php` | — |
+| GET | `/player-auth/discord/login` | `player-auth/discord/login.php` | - |
+| GET | `/player-auth/discord/callback` | `player-auth/discord/callback.php` | - |
+| POST | `/api/support/start` | `api/support/start.php` | - |
+| GET | `/api/support/messages` | `api/support/messages.php` | - |
+| POST | `/api/support/send` | `api/support/send.php` | - |
+| POST | `/api/support/read` | `api/support/read.php` | - |
+| GET | `/api/internal/support/list` | `api/internal/support/list.php` | - |
+| GET | `/api/internal/support/messages` | `api/internal/support/messages.php` | - |
+| POST | `/api/internal/support/read` | `api/internal/support/read.php` | - |
+| POST | `/api/internal/support/reply` | `api/internal/support/reply.php` | - |
+| POST | `/api/internal/support/status` | `api/internal/support/status.php` | - |
+| GET | `/api/internal/support/unread` | `api/internal/support/unread.php` | - |
+| GET | `/api/internal/admin/errors` | `api/internal/admin/api-errors.php` | - |
 | POST | `/api/internal/games/{id}/player-auth` | `api/internal/games/toggle-player-auth.php` | `$_POST['id']` |
 
 The canonical player-auth routes are additive aliases. The `.php` paths under
 `player-auth/` remain the SDK contract and are never redirected.
+
+Management routes authenticate with `Authorization: Bearer gmi_...` (scope-checked,
+rate-limited per token and per IP, audit-logged for writes). On `GET /api/v1/scores`
+and `GET /api/v1/games/{game}/scores`, a valid Bearer token with `scores:read` lets
+the owner or a team member bypass player-auth and private-leaderboard checks;
+without the header the existing flow is unchanged. On `POST` score endpoints, an
+`Authorization` header selects the plain management flow (no game hash); without it
+the signed SDK flow is unchanged. `client_secret` is never returned by token routes.
+
+## API documentation routes
+
+- `lib/OpenApiSpec.php` is the single OpenAPI 3.1 source. `openapi.php` serves it at
+  `/openapi.json`; `llms.php` derives `/llms.txt` and `/llms-full.txt` from it plus the
+  Markdown docs and `sdk/PROTOCOL.md`.
+- `api-docs.php` renders self-hosted Swagger UI from `assets/vendor/swagger-ui/`
+  (copied from the `swagger-ui-dist` npm package by `npm run build:swagger`).
+- Markdown docs live in `docs/api/` and are served as static files. `.htaccess`
+  excludes the exact `/docs/api` redirect target from the real-directory rule so the
+  front controller can serve the Swagger page, and maps `.md` to `text/markdown`.
+- `lib/apiDocs.php` renders the `docs/api/*.md` files as human-readable site
+  pages at `/docs/api/agent-quickstart`, `/docs/api/authentication` and
+  `/docs/api/tokens` (site layout, tables and code blocks with copy button).
+  Translated copies live in `docs/api/{it,es,fr,de}/*.md` and are picked by the
+  current site language, with the English files as fallback. The English `.md`
+  files stay the canonical source for agents; documentation and settings link
+  to the human pages.
+- `npm run validate:openapi` (`php scripts/validate-openapi.php`) checks refs,
+  operationIds, parameters, responses, security schemes and two-way coverage of the
+  canonical routes in `routes/api.php` (legacy `.php` and `/api/internal/*` excluded).
+- New management handlers under `api/v1/` are listed in `app/Api/legacy-manifest.php`.
 
 ## Legacy `.php` compatibility
 
@@ -179,10 +226,10 @@ Rules:
 
 `app/Support/urls.php` exposes:
 
-- `url(string $path, array $query = []): string` — builds and canonicalizes an
+- `url(string $path, array $query = []): string` - builds and canonicalizes an
   internal URL.
 - `redirect(string $target, array $query = [], int $status = 302, bool $allowExternal = false): void`
-  — canonicalizes the target, preserves query/fragment, rejects external and
+  - canonicalizes the target, preserves query/fragment, rejects external and
   protocol-relative URLs unless explicitly allowed, then exits.
 - `redirect_legacy(string $target, array $query = [], int $status = 302): void`.
 - `canonicalize_url(string $url): string`.
@@ -230,7 +277,8 @@ JSON bodies through the proxy.
 - The tutorial targets `/games/new` and uses `/api/tutorial-progress`; the
   landing hero posts to `/hero-scores`.
 - `sitemap.xml` and `robots.txt` use canonical paths and exclude `/admin`,
-  `/api/`, `/login`, `/logout`, `/switch-lang`.
+  `/api/`, `/settings`, `/login`, `/logout`, `/switch-lang`; robots allows
+  `/openapi.json`, `/docs/`, `/llms.txt` and `/llms-full.txt`.
 - `pages/documentation/*` shows the canonical extensionless API and player-auth routes and notes that the old `.php` paths remain available as backward-compatible aliases. `sdk/PROTOCOL.md` keeps the `.php` SDK wire contract examples. REST aliases are additive.
 - `.env` OAuth callbacks keep their `.php` paths (registered with Discord).
 ## Testing

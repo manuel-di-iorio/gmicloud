@@ -1,3 +1,3 @@
 <?php
-// Legacy endpoint — kept for backwards compatibility
+// Legacy endpoint - kept for backwards compatibility
 require __DIR__ . '/scores/add.php';

@@ -18,6 +18,25 @@ return [
     ['name' => 'player-auth.discord.login', 'methods' => ['GET'], 'path' => '/player-auth/discord/login', 'handler' => 'player-auth/discord/login.php'],
     ['name' => 'player-auth.discord.callback', 'methods' => ['GET'], 'path' => '/player-auth/discord/callback', 'handler' => 'player-auth/discord/callback.php'],
 
+    // Account API tokens (Authorization: Bearer gmi_...) - management endpoints
+    ['name' => 'api.v1.games.index', 'methods' => ['GET'], 'path' => '/api/v1/games', 'handler' => 'api/v1/games/index.php'],
+    ['name' => 'api.v1.games.create', 'methods' => ['POST'], 'path' => '/api/v1/games', 'handler' => 'api/v1/games/index.php'],
+    ['name' => 'api.v1.games.show', 'methods' => ['GET'], 'path' => '/api/v1/games/{game}', 'handler' => 'api/v1/games/show.php', 'get' => ['game' => 'game']],
+    ['name' => 'api.v1.games.update', 'methods' => ['PATCH'], 'path' => '/api/v1/games/{game}', 'handler' => 'api/v1/games/show.php', 'get' => ['game' => 'game']],
+    ['name' => 'api.v1.games.delete', 'methods' => ['DELETE'], 'path' => '/api/v1/games/{game}', 'handler' => 'api/v1/games/show.php', 'get' => ['game' => 'game']],
+    ['name' => 'api.v1.games.leaderboards.index', 'methods' => ['GET'], 'path' => '/api/v1/games/{game}/leaderboards', 'handler' => 'api/v1/games/leaderboards.php', 'get' => ['game' => 'game']],
+    ['name' => 'api.v1.games.leaderboards.create', 'methods' => ['POST'], 'path' => '/api/v1/games/{game}/leaderboards', 'handler' => 'api/v1/games/leaderboards.php', 'get' => ['game' => 'game']],
+    ['name' => 'api.v1.games.leaderboards.show', 'methods' => ['GET'], 'path' => '/api/v1/games/{game}/leaderboards/{leaderboard}', 'handler' => 'api/v1/games/leaderboard.php', 'get' => ['game' => 'game', 'leaderboard' => 'leaderboard']],
+    ['name' => 'api.v1.games.leaderboards.update', 'methods' => ['PATCH'], 'path' => '/api/v1/games/{game}/leaderboards/{leaderboard}', 'handler' => 'api/v1/games/leaderboard.php', 'get' => ['game' => 'game', 'leaderboard' => 'leaderboard']],
+    ['name' => 'api.v1.games.leaderboards.delete', 'methods' => ['DELETE'], 'path' => '/api/v1/games/{game}/leaderboards/{leaderboard}', 'handler' => 'api/v1/games/leaderboard.php', 'get' => ['game' => 'game', 'leaderboard' => 'leaderboard']],
+    ['name' => 'api.v1.games.analytics', 'methods' => ['GET'], 'path' => '/api/v1/games/{game}/analytics', 'handler' => 'api/v1/games/analytics.php', 'get' => ['game' => 'game']],
+    ['name' => 'api.v1.games.bans.index', 'methods' => ['GET'], 'path' => '/api/v1/games/{game}/bans', 'handler' => 'api/v1/games/bans.php', 'get' => ['game' => 'game']],
+    ['name' => 'api.v1.games.bans.create', 'methods' => ['POST'], 'path' => '/api/v1/games/{game}/bans', 'handler' => 'api/v1/games/bans.php', 'get' => ['game' => 'game']],
+    ['name' => 'api.v1.games.bans.delete', 'methods' => ['DELETE'], 'path' => '/api/v1/games/{game}/bans/{ban}', 'handler' => 'api/v1/games/ban.php', 'get' => ['game' => 'game', 'ban' => 'ban']],
+    ['name' => 'api.v1.games.scores.update', 'methods' => ['PATCH'], 'path' => '/api/v1/games/{game}/scores/{score}', 'handler' => 'api/v1/scores/manage.php', 'get' => ['game' => 'game', 'score' => 'score']],
+    ['name' => 'api.v1.games.scores.delete', 'methods' => ['DELETE'], 'path' => '/api/v1/games/{game}/scores/{score}', 'handler' => 'api/v1/scores/manage.php', 'get' => ['game' => 'game', 'score' => 'score']],
+    ['name' => 'api.v1.tokens.renew', 'methods' => ['POST'], 'path' => '/api/v1/tokens/renew', 'handler' => 'api/v1/tokens/renew.php'],
+
     // Support chat (public)
     ['name' => 'api.support.start', 'methods' => ['POST'], 'path' => '/api/support/start', 'handler' => 'api/support/start.php'],
     ['name' => 'api.support.messages', 'methods' => ['GET'], 'path' => '/api/support/messages', 'handler' => 'api/support/messages.php'],

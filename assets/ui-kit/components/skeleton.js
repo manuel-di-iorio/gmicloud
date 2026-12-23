@@ -33,7 +33,7 @@ const PARTS = {
 };
 
 /**
- * `<ds-skeleton type="text" count="2">` — placeholder blocks while data loads.
+ * `<ds-skeleton type="text" count="2">` - placeholder blocks while data loads.
  * Server-rendered markup (the wrapper with `.ds-skeleton` children) is reused.
  */
 export class DsSkeleton extends DsElement {

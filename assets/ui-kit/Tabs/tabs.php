@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-tabs — web component. server markup keeps the nav/panels structure;
+ * ds-tabs - web component. server markup keeps the nav/panels structure;
  * client-side usage nests <ds-tab label="…"> children instead.
  */
 function ui_tabs($tabs, $options = []) {

@@ -1,10 +1,15 @@
 User-agent: *
 Allow: /
+Allow: /openapi.json
+Allow: /docs/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin
 Disallow: /login
 Disallow: /logout
 Disallow: /switch-lang
 Disallow: /approval
+Disallow: /settings
 
 Sitemap: https://gmicloud.altervista.org/sitemap.xml

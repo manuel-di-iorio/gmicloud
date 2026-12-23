@@ -4,7 +4,7 @@ import { DsElement, define, attr, el } from './core.js';
 export class DsAccordionItem extends DsElement {}
 
 /**
- * `<ds-accordion open="0">…</ds-accordion>` — one item open at a time unless
+ * `<ds-accordion open="0">…</ds-accordion>` - one item open at a time unless
  * the `multiple` attribute is set. With no children items the server rendered
  * `.ds-faq` markup is reused.
  */

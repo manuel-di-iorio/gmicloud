@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-spinner — web component for loading indicators.
+ * ds-spinner - web component for loading indicators.
  */
 function ui_spinner(string $size = 'md', array $attrs = []): string {
   $sizes = ['sm' => 'ds-spinner--sm', 'md' => 'ds-spinner--md', 'lg' => 'ds-spinner--lg', 'xl' => 'ds-spinner--xl'];

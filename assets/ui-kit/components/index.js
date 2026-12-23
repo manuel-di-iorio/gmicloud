@@ -1,5 +1,5 @@
 /**
- * GMI UI Kit — web components entry point.
+ * GMI UI Kit - web components entry point.
  *
  * Bundled by scripts/build-js.mjs into /assets/ui-kit/dist/ui-kit.min.js,
  * which is what includes/layout.php loads (one request, long-cached):

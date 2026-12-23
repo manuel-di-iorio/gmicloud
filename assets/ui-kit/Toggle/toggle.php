@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-toggle — web component. The anchor keeps the href / data-post-* contract
+ * ds-toggle - web component. The anchor keeps the href / data-post-* contract
  * used by the pages, so the existing click handlers keep working.
  */
 function ui_toggle($active, $url, $options = []) {

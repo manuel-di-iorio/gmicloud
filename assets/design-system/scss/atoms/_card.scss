@@ -1,4 +1,4 @@
-/* ds-card — white surface, 1px border, zero radius.
+/* ds-card - white surface, 1px border, zero radius.
    Padding is opt-in through the --pad-* modifiers so cards that host
    tables or full-bleed content can stay flush. */
 .ds-card {
@@ -32,7 +32,7 @@
   color: var(--ds-color-content-muted);
 }
 
-/* Top media — full-bleed visual like GMI Frontend cards (image flush, 16:9). */
+/* Top media - full-bleed visual like GMI Frontend cards (image flush, 16:9). */
 img.ds-card__media {
   display: block;
   width: 100%;

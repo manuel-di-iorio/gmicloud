@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-paginator — web component. server markup is kept as printed (custom
+ * ds-paginator - web component. server markup is kept as printed (custom
  * labels and the exact window);
  * client-side usage passes page/total/url attributes.
  */

@@ -9,12 +9,16 @@
  * @param string $endpoint  Endpoint name (e.g. 'add_score', 'get_scores')
  * @param int    $maxRequests  Max requests allowed in the window
  * @param int    $windowSeconds  Time window in seconds
+ * @param string|null $identifier  Optional limiter key; defaults to the client IP.
+ *                                 Token limiters pass 'token:<id>' (never the raw token).
  *
  * Sends 429 + JSON error if exceeded.
  */
-function check_rate_limit(string $endpoint, int $maxRequests = 10, int $windowSeconds = 60): void {
+function check_rate_limit(string $endpoint, int $maxRequests = 10, int $windowSeconds = 60, ?string $identifier = null): void {
   $table = 'api_rate_limits';
-  $identifier = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+  if ($identifier === null || $identifier === '') {
+    $identifier = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+  }
   $cutoff = date('Y-m-d H:i:s', time() - $windowSeconds);
 
   // Record this request first

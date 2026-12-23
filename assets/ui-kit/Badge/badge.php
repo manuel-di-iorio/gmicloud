@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-badge — web component for badges.
+ * ds-badge - web component for badges.
  */
 function ui_badge($label, $variant = 'default', $options = []) {
   $icon = $options['icon'] ?? null;

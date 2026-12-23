@@ -7,6 +7,8 @@ require_once("apiReplyError.php");
 require_once("tables.php");
 require_once(__DIR__ . "/../models/User.php");
 require_once(__DIR__ . "/../models/LoginSession.php");
+require_once(__DIR__ . "/../models/ApiToken.php");
+require_once(__DIR__ . "/../lib/apiTokens.php");
 require_once("loginSession.php");
 require_once(__DIR__ . "/avatar.php");
 

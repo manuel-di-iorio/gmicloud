@@ -26,3 +26,7 @@ $dbTableSupportMessages = "support_messages";
 
 // Website login sessions (Settings > Recent logins)
 $dbTableUserLoginSessions = "user_login_sessions";
+
+// Account API tokens (Settings > API tokens) and audit log
+$dbTableApiTokens = "api_tokens";
+$dbTableApiAuditLog = "api_audit_log";

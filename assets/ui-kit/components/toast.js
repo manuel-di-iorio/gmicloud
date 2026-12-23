@@ -1,5 +1,5 @@
 // ================================================================
-// TOAST SYSTEM — ES module API
+// TOAST SYSTEM - ES module API
 // ================================================================
 // Usage:
 //   import { uiToastSuccess } from './js/components/toast.js';

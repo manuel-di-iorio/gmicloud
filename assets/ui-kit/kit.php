@@ -1,6 +1,6 @@
 <?php
 /**
- * GMI UI Kit — web component entry point.
+ * GMI UI Kit - web component entry point.
  *
  * Every helper below renders a `<ds-*>` custom element defined in
  * /assets/ui-kit/components/. The element wraps the same `.ds-*` markup the

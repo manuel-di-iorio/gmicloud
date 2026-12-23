@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-button — renders the <ds-button> web component.
+ * ds-button - renders the <ds-button> web component.
  * The inner <a>/<button> is printed on the server, so links and forms keep
  * working before the component upgrade (and without JavaScript).
  */

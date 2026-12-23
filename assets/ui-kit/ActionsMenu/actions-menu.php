@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-actions-menu — web component for the row dropdown.
+ * ds-actions-menu - web component for the row dropdown.
  * Client-side usage nests <button>/<a> children plus <hr data-divider>.
  */
 function ui_actions_menu($actions, $options = []) {

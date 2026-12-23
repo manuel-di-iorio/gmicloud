@@ -1,6 +1,6 @@
 import { DsElement, define, attr, el } from './core.js';
 
-/** `<ds-breadcrumb label="Home" href="/home.php">` — one crumb. */
+/** `<ds-breadcrumb label="Home" href="/home.php">` - one crumb. */
 export class DsBreadcrumb extends DsElement {}
 
 /**

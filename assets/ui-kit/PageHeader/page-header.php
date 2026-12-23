@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-page-header / ds-breadcrumbs / ds-area-title / ds-social / ds-prose —
+ * ds-page-header / ds-breadcrumbs / ds-area-title / ds-social / ds-prose -
  * the header cluster of the design system, as web components.
  */
 

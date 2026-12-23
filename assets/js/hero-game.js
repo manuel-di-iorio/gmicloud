@@ -1,4 +1,4 @@
-/* Aether Run — endless steampunk cloud-runner for the landing hero.
+/* Aether Run - endless steampunk cloud-runner for the landing hero.
  *
  * 3D side-view presentation with a tilted camera (so the cloud road, the drone
  * and the background clouds all read as real 3D), procedural endless level

@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-card — web component with header / body / footer parts.
+ * ds-card - web component with header / body / footer parts.
  * Extra sections in client-side usage go in with data-slot="header|footer|media".
  */
 

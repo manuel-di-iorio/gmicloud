@@ -3,7 +3,7 @@ import { DsElement, define, attr, cls, syncClasses, el } from './core.js';
 const SIZES = { sm: 'ds-spinner--sm', md: 'ds-spinner--md', lg: 'ds-spinner--lg', xl: 'ds-spinner--xl' };
 
 /**
- * `<ds-spinner size="md">` — inline, or `<ds-spinner size="xl" label="Loading…">`
+ * `<ds-spinner size="md">` - inline, or `<ds-spinner size="xl" label="Loading…">`
  * for a centred block.
  */
 export class DsSpinner extends DsElement {

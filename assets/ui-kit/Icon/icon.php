@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-icon — web component around a Font Awesome glyph.
+ * ds-icon - web component around a Font Awesome glyph.
  */
 function ui_icon($name, $options = []) {
   $size = $options['size'] ?? null;

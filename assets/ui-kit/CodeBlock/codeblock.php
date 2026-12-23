@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-code — web component wrapper for code blocks.
+ * ds-code - web component wrapper for code blocks.
  * Client-side usage: <ds-code code="…"></ds-code>.
  */
 function ui_code($code, $options = []) {

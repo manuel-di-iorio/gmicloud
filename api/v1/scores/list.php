@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__ . "/../../../lib/db.php");
 require_once(__DIR__ . "/../../../lib/rateLimit.php");
+require_once(__DIR__ . "/../../../lib/apiAuth.php");
 require_once(__DIR__ . "/../../../models/Score.php");
 require_once(__DIR__ . "/../../../models/Game.php");
 require_once(__DIR__ . "/../../../models/Player.php");
@@ -16,9 +17,22 @@ if (!isset($_GET["game"])) {
   api_reply_error("Missing parameters", "ValidationError", 400);
 }
 
-check_rate_limit('get_scores', 60, 60);
+// Optional management auth: a valid Bearer token with scores:read lets the
+// game owner/team read scores even with player auth or private leaderboards.
+// Without the Authorization header the existing behaviour is unchanged.
+$bearerCtx = null;
+$ownerAccess = false;
+if (api_auth_has_authorization()) {
+  $bearerCtx = api_authenticate_bearer(['scores:read'], false, [120, 60]);
+}
+if ($bearerCtx === null) {
+  check_rate_limit('get_scores', 60, 60);
+}
 
 $gameId = (int)$_GET["game"];
+if ($bearerCtx !== null && $gameId > 0) {
+  $ownerAccess = api_game_for_read($gameId, $bearerCtx['user_id']) !== null;
+}
 $tags = isset($_GET["tags"]) && $_GET["tags"] !== '' ? (string)$_GET["tags"] : NULL;
 $page = isset($_GET["page"]) ? max(0, (int)$_GET["page"]) : 0;
 $limit = isset($_GET["limit"]) ? max(0, min(1000, (int)$_GET["limit"])) : 10;
@@ -50,7 +64,7 @@ if ($token) {
   }
 }
 
-if ($requiresAuth) {
+if ($requiresAuth && !$ownerAccess) {
   if (!$userId) {
     api_reply_error("Player authentication required", "AuthenticationRequired", 401);
   }
@@ -59,7 +73,7 @@ if ($requiresAuth) {
     $player = $playerResult->fetch_assoc();
     $playerIdOrName = (string)$player["player_id"];
   }
-} else {
+} elseif (!$requiresAuth) {
   if (isset($_GET["player"])) {
     $playerIdOrName = $_GET["player"];
   }
@@ -93,7 +107,7 @@ if (!$leaderboardId) {
 
 // Check if leaderboard is private
 $lb = Leaderboard::getById($leaderboardId);
-if ($lb && $lb['is_private']) {
+if ($lb && $lb['is_private'] && !$ownerAccess) {
   $clientHash = isset($_GET["hash"]) ? $_GET["hash"] : '';
   $secretResult = Game::getClientSecretById($gameId);
   if (!$secretResult->num_rows) {

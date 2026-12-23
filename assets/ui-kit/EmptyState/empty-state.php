@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-empty-state — web component for empty lists.
+ * ds-empty-state - web component for empty lists.
  * The action button is passed with data-slot="action" in client-side usage.
  */
 function ui_empty_state(string $title, array $options = []): string {

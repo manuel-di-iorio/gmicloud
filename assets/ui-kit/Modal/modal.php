@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-modal — web component. The overlay keeps its id so the existing
+ * ds-modal - web component. The overlay keeps its id so the existing
  * openModal('id') / closeModal('id') helpers (and the inline dismiss handlers)
  * keep addressing it exactly as before.
  */

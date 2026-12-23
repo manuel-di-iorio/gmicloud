@@ -182,7 +182,7 @@ final class Router
         global $dbTableAchievements, $dbTablePlayerAchievements, $dbTableCloudSaves, $dbTableLeaderboards;
         global $dbTableTeams, $dbTableTeamMembers, $dbTableMigrations, $dbTableHeroGameScores;
         global $dbTableApiErrors, $dbTableSyncOperations, $dbTableSupportConversations, $dbTableSupportMessages;
-        global $dbTableUserLoginSessions;
+        global $dbTableUserLoginSessions, $dbTableApiTokens, $dbTableApiAuditLog;
         global $view, $pageName, $pageTitle, $pageDesc, $breadcrumbs, $backUrl, $hidePageHeader;
         global $needsChart, $needsTableFilters, $footerMarginLeft;
         global $layoutPageTitle, $layoutPageDesc, $layoutPageBackUrl, $pageURI, $isIndexPage;
@@ -222,7 +222,7 @@ final class Router
     {
         header('Access-Control-Allow-Origin: *');
         header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-        header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token, X-Support-Token, X-Requested-With');
+        header('Access-Control-Allow-Headers: Content-Type, Authorization, X-CSRF-Token, X-Support-Token, X-Requested-With');
     }
 
     /**

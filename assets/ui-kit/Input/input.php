@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-input / ds-checkbox / ds-search — form controls as web components.
+ * ds-input / ds-checkbox / ds-search - form controls as web components.
  * The real <input>/<select>/<textarea> is printed on the server so forms keep
  * submitting (and working without JavaScript).
  */

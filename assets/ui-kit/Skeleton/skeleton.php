@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-skeleton — web component for placeholder blocks.
+ * ds-skeleton - web component for placeholder blocks.
  * The generated bars are printed on the server; the component rebuilds them
  * only when it is used client-side.
  */

@@ -27,7 +27,12 @@ $backUrl = $backUrl ?? "/games";
 $layoutPageTitle = $pageName ?? $pageTitle ?? $config["platformTitle"];
 $layoutPageDesc = $pageDesc ?? '';
 $layoutPageBackUrl = $gameNameShowBackIcon ? $backUrl : '';
-header("Cache-Control: private, must-revalidate");
+if (!empty($pageNoStore)) {
+  header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+  header("Pragma: no-cache");
+} else {
+  header("Cache-Control: private, must-revalidate");
+}
 require_once __DIR__ . '/../assets/ui-kit/kit.php';
 ?>
 <!DOCTYPE html>

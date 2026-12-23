@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-accordion — web component (one panel open at a time).
+ * ds-accordion - web component (one panel open at a time).
  * Client-side usage nests <ds-accordion-item title="…"> children.
  */
 function ui_accordion(array $items, array $options = []): string {

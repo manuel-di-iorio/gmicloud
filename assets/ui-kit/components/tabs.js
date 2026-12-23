@@ -6,7 +6,7 @@ export class DsTab extends DsElement {}
 /**
  * `<ds-tabs active="one"><ds-tab label="First" id="one">…</ds-tab></ds-tabs>`
  * Owns the tab behaviour (selection, lazy panels, breadcrumb sync) so the
- * component works on its own — main.js skips markup rendered by this element.
+ * component works on its own - main.js skips markup rendered by this element.
  */
 export class DsTabs extends DsElement {
   static observedAttributes = ['active'];

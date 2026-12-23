@@ -1468,6 +1468,25 @@ print(result.data.get("results", []))</pre>
     '],
   ]);
   ?>
+
+  <div class="api-docs-links">
+    <div class="api-docs-links__head">
+      <span class="api-docs-links__icon"><i class="fas fa-plug"></i></span>
+      <div class="api-docs-links__text">
+        <h6 class="api-docs-links__title"><?= htmlspecialchars(__('docs_api_tools_title'), ENT_QUOTES, 'UTF-8') ?></h6>
+        <p class="api-docs-links__desc"><?= htmlspecialchars(__('docs_api_tools_desc'), ENT_QUOTES, 'UTF-8') ?></p>
+      </div>
+    </div>
+    <div class="api-docs-links__grid">
+      <a class="api-docs-link" href="/docs/api" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i><span>Swagger UI</span></a>
+      <a class="api-docs-link" href="/openapi.json" target="_blank" rel="noopener noreferrer"><i class="fas fa-code"></i><span>OpenAPI 3.1</span></a>
+      <a class="api-docs-link" href="/llms.txt" target="_blank" rel="noopener noreferrer"><i class="fas fa-file-alt"></i><span>llms.txt</span></a>
+      <a class="api-docs-link" href="/llms-full.txt" target="_blank" rel="noopener noreferrer"><i class="fas fa-file-alt"></i><span>llms-full.txt</span></a>
+      <a class="api-docs-link" href="/docs/api/agent-quickstart"><i class="fas fa-rocket"></i><span><?= htmlspecialchars(__('docs_guide_quickstart_title'), ENT_QUOTES, 'UTF-8') ?></span></a>
+      <a class="api-docs-link" href="/docs/api/authentication"><i class="fas fa-lock"></i><span><?= htmlspecialchars(__('docs_guide_authentication_title'), ENT_QUOTES, 'UTF-8') ?></span></a>
+      <a class="api-docs-link" href="/docs/api/tokens"><i class="fas fa-key"></i><span><?= htmlspecialchars(__('docs_guide_tokens_title'), ENT_QUOTES, 'UTF-8') ?></span></a>
+    </div>
+  </div>
 </div>
 
 <script src="https://www.w3schools.com/lib/w3codecolor.js"></script>

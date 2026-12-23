@@ -1,4 +1,4 @@
-"""Aether Run — steampunk hero-game models (player drone, enemies, sky-deck platforms).
+"""Aether Run - steampunk hero-game models (player drone, enemies, sky-deck platforms).
 
 Run headless from the repo root:
   "D:\\Blender Foundation\\Blender 5.0\\blender.exe" -b --factory-startup \

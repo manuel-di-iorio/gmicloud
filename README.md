@@ -13,7 +13,7 @@ A server-side platform for managing game leaderboards, scores, and player data. 
 | Frontend CSS | Compiled `assets/css/app.css` (Tailwind 3.4 + Sass design system, light only) |
 | Frontend JS | Vanilla JS + bundled UI kit (esbuild), Chart.js, Tippy.js, Popper.js |
 | i18n | Custom JSON-based system with `__()` helper (EN, IT, ES, FR, DE) |
-| API | REST (JSON), rate-limited, hash-verified score submission (SHA-1 + secret) |
+| API | REST (JSON), OpenAPI 3.1 + self-hosted Swagger UI, account API tokens (Bearer + scopes), rate-limited, hash-verified score submission (SHA-1 + secret) |
 | SDKs | GameMaker (GML), Godot (GDScript), Unity (C#), Unreal Engine (C++), Python, JavaScript (browser), Node.js, Go, Rust, C#/.NET, C++, Java; protocol shared by all |
 | Hosting | Altervista / XAMPP, Cloudflare-compatible |
 
@@ -37,6 +37,8 @@ A server-side platform for managing game leaderboards, scores, and player data. 
 ├── app/                 Front-controller bootstrap, router, request/route objects, URL/legacy helpers
 ├── routes/              Route tables (web.php, api.php, legacy.php)
 ├── docs/routing.md      Complete route tables, legacy rules and proxy contract
+├── docs/api/            Machine-readable API docs (Markdown: auth, tokens, errors, agent quickstart)
+├── assets/vendor/swagger-ui/  Self-hosted Swagger UI assets (built with npm run build:swagger)
 ├── .env.example         Environment configuration template
 ├── .htaccess            Security rules, routing rewrite and PHP engine config
 └── *.php                Root-level controller scripts (included by the router)
@@ -140,6 +142,40 @@ remain available and byte-compatible for existing SDKs.
 
 Internal admin endpoints under `/api/internal/` require server-side authentication.
 
+### OpenAPI, Swagger UI and agent docs
+
+- `/openapi.json` -- OpenAPI 3.1 specification generated from `lib/OpenApiSpec.php` (single source, `servers[0].url` from `config['host']`).
+- `/docs/api` -- self-hosted Swagger UI (assets in `assets/vendor/swagger-ui/`, no CDN; built by `npm run build:swagger`).
+- `/llms.txt` and `/llms-full.txt` -- machine-readable index and concatenated Markdown corpus derived from the spec, `docs/api/*.md` and `sdk/PROTOCOL.md`.
+- `/docs/api/agent-quickstart`, `/docs/api/authentication`, `/docs/api/tokens` -- human-readable site pages rendered from `docs/api/*.md` by `lib/apiDocs.php` (site layout, tables, code blocks with copy button). Translated copies for `it`, `es`, `fr` and `de` live in `docs/api/{lang}/*.md` and are used automatically for the current site language; English stays the fallback.
+- `/docs/api/*.md` -- static Markdown docs: `authentication.md`, `tokens.md`, `errors.md`, `agent-quickstart.md` (canonical content in English, kept for agents).
+- `npm run validate:openapi` -- checks the spec (refs, operationIds, responses, security schemes) and two-way coverage of canonical `routes/api.php` routes. Legacy `.php` endpoints and `/api/internal/*` stay out of the public spec.
+
+### Account API tokens and management endpoints
+
+Account owners create scoped API tokens in `/settings` (card **API tokens**). The raw token (`gmi_...`) is shown once and stored only as a SHA-256 hash; tokens expire after 1–90 days (UI offers 30 or 90, default 90) and can be rotated with `POST /api/v1/tokens/renew` (same name/scopes; old token stays valid until expiry unless `revoke_previous: true`). Tokens are additive credentials and never replace `client_secret` or player tokens; `client_secret` is never returned by token endpoints or logs, and token values stay out of URLs/logs.
+
+Scopes:
+
+- Read: `games:read`, `scores:read`, `leaderboards:read`, `analytics:read`
+- Write: `games:write`, `leaderboards:write`, `scores:write`, `players:write`
+
+Management endpoints (Bearer token, owned or team resources; team members can read, team admins and owners can write):
+
+| Endpoint | Methods | Scope(s) |
+|---|---|---|
+| `/api/v1/games` | GET, POST | `games:read`, `games:write` |
+| `/api/v1/games/{game}` | GET, PATCH, DELETE | `games:read`, `games:write` |
+| `/api/v1/games/{game}/leaderboards` | GET, POST | `leaderboards:read`, `leaderboards:write` |
+| `/api/v1/games/{game}/leaderboards/{leaderboard}` | GET, PATCH, DELETE | `leaderboards:read`, `leaderboards:write` |
+| `/api/v1/games/{game}/analytics` | GET | `analytics:read` |
+| `/api/v1/games/{game}/bans` | GET, POST | `games:read`, `players:write` |
+| `/api/v1/games/{game}/bans/{ban}` | DELETE | `players:write` |
+| `/api/v1/games/{game}/scores/{score}` | PATCH, DELETE | `scores:write` |
+| `/api/v1/tokens/renew` | POST | any valid token |
+
+Destructive calls need explicit confirmation: game delete = current game name, leaderboard delete = current leaderboard name, score/ban delete = `DELETE`; the only leaderboard of a game cannot be deleted. Writes are recorded in `api_audit_log`; token/audit tables come from migration `020_create_api_tokens.php`, which must run before the code that reads them is deployed. See [`docs/api/tokens.md`](docs/api/tokens.md), [`docs/api/authentication.md`](docs/api/authentication.md), [`docs/api/errors.md`](docs/api/errors.md) and [`docs/api/agent-quickstart.md`](docs/api/agent-quickstart.md).
+
 ## Testing
 
 Open `/lib/tests.php` in a browser while signed in as an administrator. The page
@@ -203,7 +239,9 @@ vendored nlohmann/json. See each `README.md` for install and API details.
 
 MySQL tables are defined in `/models/` via schema arrays and managed through numbered migration scripts in `/migrations/`. Run the migration endpoint to apply pending schema changes.
 
-Core tables: `users`, `games`, `players`, `scores`, `bans`, `leaderboards`, `teams`, `team_members`, `cloud_saves`, `achievements`, `player_achievements`, `api_errors`, `sync_operations`.
+Core tables: `users`, `games`, `players`, `scores`, `bans`, `leaderboards`, `teams`, `team_members`, `cloud_saves`, `achievements`, `player_achievements`, `api_errors`, `sync_operations`, `api_tokens`, `api_audit_log`.
+
+Migration order for API tokens: deploy and run `020_create_api_tokens.php` (via `/admin/migrate/run`) before enabling the code/UI that reads `api_tokens` and `api_audit_log`.
 
 ## Internationalization
 
@@ -216,7 +254,7 @@ Supported languages: English, Italian, Spanish, French, German.
 The UI follows the GMI Frontend portal design system (light only, square corners, no shadows):
 
 - **Tokens**: `assets/design-system/scss/tokens.scss` (`--ds-*` variables, page `#E8EDF1`, surface `#FFFFFF`)
-- **Atoms**: `assets/design-system/scss/atoms/` — one `ds-*` class per component (`ds-btn`, `ds-alert`, `ds-badge`, `ds-card`, `ds-input`, `ds-table`, `ds-tabs`, `ds-modal`, `ds-toast`, …)
+- **Atoms**: `assets/design-system/scss/atoms/` - one `ds-*` class per component (`ds-btn`, `ds-alert`, `ds-badge`, `ds-card`, `ds-input`, `ds-table`, `ds-tabs`, `ds-modal`, `ds-toast`, …)
 - **PHP API unchanged**: `ui_button()`, `ui_alert()`, etc. keep their signatures; only the emitted HTML/CSS changed
 - **Preview**: open `/ui-kit.php` in the browser to see every atom rendered
 
@@ -224,10 +262,12 @@ Rebuild the CSS and the UI-kit JS bundle after touching the design system (requi
 
 ```bash
 npm ci
-npm run build       # minified CSS + JS bundles
-npm run build:css   # writes assets/css/app.css (committed: the deploy is git-ftp)
-npm run build:js    # writes assets/js/dist/*.min.js and assets/ui-kit/dist/*.min.js
-npm run dev         # rebuild both on change
+npm run build           # minified CSS + JS bundles + self-hosted Swagger UI assets
+npm run build:css       # writes assets/css/app.css (committed: the deploy is git-ftp)
+npm run build:js        # writes assets/js/dist/*.min.js and assets/ui-kit/dist/*.min.js
+npm run build:swagger   # copies Swagger UI files into assets/vendor/swagger-ui/
+npm run validate:openapi # validates the spec and API route coverage
+npm run dev             # rebuild CSS + JS on change
 ```
 
 CI verifies reproducibility (`npm ci && npm run build` must not dirty the committed assets).

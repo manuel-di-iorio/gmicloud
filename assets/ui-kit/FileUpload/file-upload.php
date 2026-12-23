@@ -1,6 +1,6 @@
 <?php
 /**
- * ds-file-upload — web component with drag & drop, file info and clear.
+ * ds-file-upload - web component with drag & drop, file info and clear.
  * The hidden file input stays in the light DOM so it is submitted with the form.
  */
 function ui_file_upload($name, $options = []) {

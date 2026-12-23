@@ -29,9 +29,10 @@ DirectorySlash Off
   RewriteCond %{REQUEST_FILENAME} !\.php$ [NC]
   RewriteRule ^ - [L]
 
-  # 5. Real directories (assets/...), but not api/player-auth route trees
+  # 5. Real directories (assets/...), but not api/player-auth route trees or the /docs/api route
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteCond %{REQUEST_URI} !^/(api|player-auth)(/|$)
+  RewriteCond %{REQUEST_URI} !^/docs/api/?$
   RewriteRule ^ - [L]
 
   # 6. Everything else goes to the front controller
@@ -43,6 +44,7 @@ ErrorDocument 404 /404.php
 
 # Cache static assets for 1 year (busted via ?v= param)
 AddType model/gltf-binary .glb
+AddType text/markdown;charset=utf-8 .md
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType model/gltf-binary "access plus 1 year"
