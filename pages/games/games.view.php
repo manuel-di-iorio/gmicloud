@@ -90,25 +90,59 @@
 
 <?= ui_modal('modal-delete-game', [
   'title' => __('games_modal_delete_title'),
-  'content' => '<p>' . __('games_modal_delete_body') . ' <strong><span id="modal-game-name"></span></strong> ?</p><p>' . __('games_modal_delete_warning') . '</p>',
+  'content' =>
+    '<p>' . __('games_modal_delete_body') . ' <strong><span id="modal-game-name"></span></strong> ?</p>' .
+    '<p>' . __('games_modal_delete_warning') . '</p>' .
+    '<div class="ds-field ds-confirm-field">' .
+      '<label class="ds-field__label" for="delete-game-confirm-input" id="modal-game-confirm-label"></label>' .
+      '<input id="delete-game-confirm-input" data-confirm-input-field type="text" class="ds-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' . htmlspecialchars(__('games_filter_name'), ENT_QUOTES, 'UTF-8') . '">' .
+    '</div>',
   'footer' =>
     ui_button(__('games_modal_cancel'), 'secondary', 'md', ['attrs' => ['onclick' => "closeModal('modal-delete-game', onDeleteGameModalClose)"]]) .
-    ui_button(__('games_modal_confirm_delete'), 'danger', 'md', ['icon' => 'fas fa-trash', 'attrs' => ['onclick' => 'deleteGame()'], 'class' => 'ui-destructive']),
+    ui_button(__('games_modal_confirm_delete'), 'danger', 'md', [
+      'icon' => 'fas fa-trash',
+      'disabled' => true,
+      'attrs' => [
+        'onclick' => 'deleteGame()',
+        'data-confirm-mode' => 'text',
+        'data-confirm-text' => '',
+      ],
+      'class' => 'ui-destructive',
+    ]),
   'footer_right' => true,
 ]) ?>
 
 <script>
   var csrfToken = '<?= csrf_token() ?>';
+  var modalDeleteGameConfirmTemplate = <?= json_encode(__('games_modal_delete_type_confirm'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
   const modalDivGameName = document.getElementById('modal-game-name');
+  const modalGameConfirmLabel = document.getElementById('modal-game-confirm-label');
+  const modalGameConfirmInput = document.getElementById('delete-game-confirm-input');
+  const modalDeleteGameConfirmBtn = document.querySelector('#modal-delete-game .ui-destructive');
   let modalSelectedGame;
 
   function onDeleteGameModalOpen({ gameId, gameName }) {
     modalSelectedGame = gameId;
-    modalDivGameName.innerHTML = gameName;
+    modalDivGameName.textContent = gameName;
+    if (modalGameConfirmLabel) {
+      modalGameConfirmLabel.textContent = modalDeleteGameConfirmTemplate.replace('{game}', gameName);
+    }
+    if (modalGameConfirmInput) {
+      modalGameConfirmInput.value = '';
+    }
+    if (modalDeleteGameConfirmBtn) {
+      modalDeleteGameConfirmBtn.setAttribute('data-confirm-text', gameName);
+      modalDeleteGameConfirmBtn.disabled = true;
+      var host = modalDeleteGameConfirmBtn.closest('ds-button');
+      if (host) host.setAttribute('disabled', '');
+    }
   }
 
   function onDeleteGameModalClose() {
-    modalDivGameName.innerHTML = "";
+    modalDivGameName.textContent = "";
+    if (modalGameConfirmLabel) modalGameConfirmLabel.textContent = "";
+    if (modalGameConfirmInput) modalGameConfirmInput.value = "";
+    if (modalDeleteGameConfirmBtn) modalDeleteGameConfirmBtn.setAttribute('data-confirm-text', '');
   }
 
   function deleteGame() {

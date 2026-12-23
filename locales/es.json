@@ -953,5 +953,7 @@
   "settings_error_current_session": "No puedes revocar la sesión que estás usando actualmente. Usa Cerrar sesión.",
   "settings_error_revoke_failed": "No se pudo revocar esa sesión. Es posible que ya se haya revocado.",
   "settings_error_delete_failed": "No se pudo eliminar tu cuenta. Inténtalo de nuevo.",
-  "settings_delete_modal_type_confirm": "Escribe {username} para confirmar"
+  "settings_delete_modal_type_confirm": "Escribe {username} para confirmar",
+  "games_modal_delete_type_confirm": "Escribe {game} para confirmar",
+  "game_modal_delete_type_confirm": "Escribe {game} para confirmar"
 }

@@ -953,5 +953,7 @@
   "settings_error_current_session": "Sie können die aktuell verwendete Sitzung nicht widerrufen. Verwenden Sie stattdessen Ausloggen.",
   "settings_error_revoke_failed": "Diese Sitzung konnte nicht widerrufen werden. Möglicherweise wurde sie bereits widerrufen.",
   "settings_error_delete_failed": "Ihr Konto konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
-  "settings_delete_modal_type_confirm": "Geben Sie {username} ein, um zu bestätigen"
+  "settings_delete_modal_type_confirm": "Geben Sie {username} ein, um zu bestätigen",
+  "games_modal_delete_type_confirm": "Geben Sie {game} ein, um zu bestätigen",
+  "game_modal_delete_type_confirm": "Geben Sie {game} ein, um zu bestätigen"
 }

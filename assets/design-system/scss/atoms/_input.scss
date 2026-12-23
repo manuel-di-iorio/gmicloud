@@ -53,6 +53,9 @@
 .ds-input--error {
   border-color: var(--ds-color-error);
 }
+.ds-confirm-field {
+  margin: 1rem 0 0;
+}
 .ds-hint {
   font-size: 0.75rem;
   color: var(--ds-color-content-muted);

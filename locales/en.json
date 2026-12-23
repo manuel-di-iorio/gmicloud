@@ -953,5 +953,7 @@
   "settings_error_current_session": "You cannot revoke the session you are currently using. Use Logout instead.",
   "settings_error_revoke_failed": "Unable to revoke that session. It may already have been revoked.",
   "settings_error_delete_failed": "Unable to delete your account. Please try again.",
-  "settings_delete_modal_type_confirm": "Type {username} to confirm"
+  "settings_delete_modal_type_confirm": "Type {username} to confirm",
+  "games_modal_delete_type_confirm": "Type {game} to confirm",
+  "game_modal_delete_type_confirm": "Type {game} to confirm"
 }
