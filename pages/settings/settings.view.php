@@ -90,7 +90,6 @@ $platformName = isset($config['platformTitle']) ? (string)$config['platformTitle
             <?php foreach ($sessions as $session) {
               $tokenHash = (string)$session['token_hash'];
               $isCurrent = $currentSessionHash !== null && hash_equals($tokenHash, (string)$currentSessionHash);
-              $isRevoked = !empty($session['revoked_at']);
               $userAgent = isset($session['user_agent']) ? (string)$session['user_agent'] : '';
               $deviceSummary = login_session_device_summary($userAgent);
               $createdTs = !empty($session['created_at']) ? strtotime((string)$session['created_at']) : false;
@@ -113,24 +112,20 @@ $platformName = isset($config['platformTitle']) ? (string)$config['platformTitle
                   <?php } ?>
                 </td>
                 <td class="ds-table__cell">
-                  <?php if ($isRevoked) {
-                    echo ui_badge(__('settings_sessions_status_revoked'), 'danger');
-                  } elseif ($isCurrent) {
+                  <?php if ($isCurrent) {
                     echo ui_badge(__('settings_sessions_status_current'), 'success');
                   } else {
                     echo ui_badge(__('settings_sessions_status_active'), 'default');
                   } ?>
                 </td>
                 <td class="ds-table__cell ds-table__cell--actions">
-                  <?php if (!$isRevoked && !$isCurrent) { ?>
+                  <?php if ($isCurrent) { ?>
+                    <span class="settings-session-current"><?= __('settings_sessions_this_device') ?></span>
+                  <?php } else { ?>
                     <form method="POST" action="/settings/sessions/<?= (int)$session['id'] ?>/revoke" class="settings-session-revoke" onsubmit="return confirm(<?= htmlspecialchars($revokeConfirm, ENT_QUOTES, 'UTF-8') ?>);">
                       <?= csrf_field() ?>
                       <?= ui_button(__('settings_sessions_revoke'), 'danger', 'sm', ['type' => 'submit', 'icon' => 'fas fa-sign-out-alt']) ?>
                     </form>
-                  <?php } elseif ($isCurrent) { ?>
-                    <span class="settings-session-current"><?= __('settings_sessions_this_device') ?></span>
-                  <?php } else { ?>
-                    <span class="text-content-muted">—</span>
                   <?php } ?>
                 </td>
               </tr>
