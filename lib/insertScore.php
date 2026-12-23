@@ -1,4 +1,5 @@
 <?php
+require_once(__DIR__ . "/ipLocation.php");
 
 function insert_score($params) {
   [
@@ -166,9 +167,9 @@ function process_score_submission(array $params): array {
 
   $score = floatval($score);
 
-  $ip = isset($_SERVER["HTTP_CF_CONNECTING_IP"]) ? $_SERVER["HTTP_CF_CONNECTING_IP"] : "N/A";
-  $country = isset($_SERVER["HTTP_CF_IPCOUNTRY"]) ?
-             Locale::getDisplayRegion('-' . $_SERVER["HTTP_CF_IPCOUNTRY"], 'it') : "N/A";
+  $ip = $_SERVER["HTTP_CF_CONNECTING_IP"] ?? $_SERVER["REMOTE_ADDR"] ?? "N/A";
+  $countryCode = ip_location_country_code_for_request($ip !== "N/A" ? $ip : null);
+  $country = ip_location_display_name($countryCode, 'it');
 
   $result = Ban::isBanned($gameId, $playerName, $ip);
   if ($result->num_rows) {

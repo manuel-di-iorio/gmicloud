@@ -13,6 +13,9 @@ node_modules/
 # Discord avatars cached at login
 assets/images/avatars/
 
+# IP geolocation cache
+cache/
+
 # Godot import cache (sample project)
 sdk/Godot/.godot/
 

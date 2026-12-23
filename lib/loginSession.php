@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . "/../models/LoginSession.php");
+require_once(__DIR__ . "/ipLocation.php");
 
 /** Generate a new random login session token (64 hex chars). */
 function login_session_token(): string {
@@ -26,24 +27,11 @@ function login_session_client_ip(): ?string {
  * through Locale::getDisplayRegion('-CC', 'it').
  */
 function login_session_client_location(): array {
-  $header = $_SERVER["HTTP_CF_IPCOUNTRY"] ?? null;
-  $code = is_string($header) ? strtoupper(trim($header)) : "";
-  if ($code === "") {
-    return ["country_code" => null, "location" => "N/A"];
-  }
-
-  $code = substr($code, 0, 8);
-  $location = "N/A";
-  if ($code !== "XX" && $code !== "T1") {
-    if (class_exists("Locale")) {
-      $display = @Locale::getDisplayRegion("-" . $code, "it");
-      $location = (is_string($display) && $display !== "") ? $display : $code;
-    } else {
-      $location = $code;
-    }
-  }
-
-  return ["country_code" => $code, "location" => $location];
+  $code = ip_location_country_code_for_request(login_session_client_ip());
+  return [
+    "country_code" => $code,
+    "location" => ip_location_display_name($code, "it"),
+  ];
 }
 
 /** Normalized browser user agent, truncated to the column size. */
