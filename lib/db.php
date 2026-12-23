@@ -6,6 +6,8 @@ require_once("getLang.php");
 require_once("apiReplyError.php");
 require_once("tables.php");
 require_once(__DIR__ . "/../models/User.php");
+require_once(__DIR__ . "/../models/LoginSession.php");
+require_once("loginSession.php");
 require_once(__DIR__ . "/avatar.php");
 
 // Enable the MYSQL Error strict reporting
@@ -24,10 +26,19 @@ $db->set_charset("utf8mb4");
 if (!isset($apiMode) && !isset($user) && isset($_COOKIE["user"])) {
     try {
         $cookieUser = json_decode(aes_decrypt($_COOKIE["user"], true), true);
-        $user = User::getById($cookieUser["id"])->fetch_assoc();
+        if (!is_array($cookieUser) || empty($cookieUser["id"])) {
+            throw new Exception("Invalid session cookie");
+        }
+        $user = User::getById((string)$cookieUser["id"])->fetch_assoc();
         
         // Logout the user if it does not exists anymore
         if (is_null($user)) {
+            header("Location: /logout");
+            exit;
+        }
+
+        // Reject revoked sessions and upgrade legacy cookies to tracked sessions.
+        if (!login_session_validate_payload($cookieUser, (int)$user["id"], true)) {
             header("Location: /logout");
             exit;
         }

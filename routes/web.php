@@ -58,6 +58,11 @@ return [
     ['name' => 'teams.settings', 'methods' => ['GET'], 'path' => '/teams/{id}/settings', 'handler' => 'team.php', 'get' => ['id' => 'id'], 'query' => ['tab' => 'config']],
     ['name' => 'teams.settings.save', 'methods' => ['POST', 'DELETE'], 'path' => '/teams/{id}/settings', 'handler' => 'team-settings.php', 'get' => ['id' => 'id']],
 
+    // Settings
+    ['name' => 'settings.index', 'methods' => ['GET'], 'path' => '/settings', 'handler' => 'settings.php'],
+    ['name' => 'settings.sessions.revoke', 'methods' => ['POST'], 'path' => '/settings/sessions/{id}/revoke', 'handler' => 'settings-session-revoke.php', 'post' => ['id' => 'id']],
+    ['name' => 'settings.account.delete', 'methods' => ['POST', 'DELETE'], 'path' => '/settings/account/delete', 'handler' => 'settings-account-delete.php'],
+
     // Admin
     ['name' => 'admin.index', 'methods' => ['GET'], 'path' => '/admin', 'handler' => 'admin.php'],
     ['name' => 'admin.users.toggle', 'methods' => ['POST'], 'path' => '/admin/users/{id}/toggle', 'handler' => 'admin-users-toggle.php', 'post' => ['id' => 'id']],

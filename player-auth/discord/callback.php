@@ -62,9 +62,8 @@ if (!empty($sessionToken) && strlen($sessionToken) === 64) {
   $stmt->close();
 }
 
-// Also set cookie for web users
-$encryptedUser = aes_encrypt(json_encode(["id" => $user["id"]]), true);
-setcookie("user", $encryptedUser, time()+60*60*24*365, "/", "", false, true);
+// Also set cookie for web users (tracked as a website login session)
+login_session_complete_login($user);
 
 session_regenerate_id(true);
 

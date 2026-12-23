@@ -182,6 +182,7 @@ final class Router
         global $dbTableAchievements, $dbTablePlayerAchievements, $dbTableCloudSaves, $dbTableLeaderboards;
         global $dbTableTeams, $dbTableTeamMembers, $dbTableMigrations, $dbTableHeroGameScores;
         global $dbTableApiErrors, $dbTableSyncOperations, $dbTableSupportConversations, $dbTableSupportMessages;
+        global $dbTableUserLoginSessions;
         global $view, $pageName, $pageTitle, $pageDesc, $breadcrumbs, $backUrl, $hidePageHeader;
         global $needsChart, $needsTableFilters, $footerMarginLeft;
         global $layoutPageTitle, $layoutPageDesc, $layoutPageBackUrl, $pageURI, $isIndexPage;

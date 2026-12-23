@@ -55,10 +55,8 @@ $_SESSION["user_avatar_url"] = user_avatar_url($user);
 // Regenerate session ID to prevent session fixation
 session_regenerate_id(true);
 
-// Store the user in the cookie
-$encryptedUser = aes_encrypt(json_encode([ "id" => $user["id"] ]), true);
-
-setcookie("user", $encryptedUser, time()+60*60*24*365, "/", "", false, true);
+// Track this login and store the user + session token in the cookie
+login_session_complete_login($user);
 
 // Redirect back
 header("Location: $redirectUri");

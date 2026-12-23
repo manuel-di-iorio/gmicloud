@@ -1,7 +1,7 @@
 # Routing, legacy URLs and proxy contract
 
 GMI Cloud uses a small vanilla-PHP front controller in the root `index.php`.
-The 54 root controller scripts stay in place and are included by the router;
+The root controller scripts stay in place and are included by the router;
 their behaviour and database access are unchanged. Only the landing page moved
 to `app/Pages/landing.php` because `index.php` is now the front controller.
 
@@ -93,6 +93,9 @@ Browser / SDK
 | POST | `/teams/{id}/members/{userId}/remove` | `team-members-remove.php` | `$_POST['id']`, `$_POST['user_id']` |
 | GET | `/teams/{id}/settings` | `team.php` | `$_GET['id']`, `tab=config` |
 | POST, DELETE | `/teams/{id}/settings` | `team-settings.php` | `$_GET['id']` |
+| GET | `/settings` | `settings.php` | — |
+| POST | `/settings/sessions/{id}/revoke` | `settings-session-revoke.php` | `$_POST['id']` |
+| POST, DELETE | `/settings/account/delete` | `settings-account-delete.php` | — |
 | GET | `/admin` | `admin.php` | — |
 | GET, POST | `/admin/{tab}` | `admin.php` | `tab` (support, users, games, players, scores, analytics, api-errors, migrate) |
 | POST | `/admin/users/{id}/toggle` | `admin-users-toggle.php` | `$_POST['id']` |

@@ -185,4 +185,75 @@ class User {
     $sql = "UPDATE $dbTableUsers SET tutorial_skipped = 1 WHERE id = ?";
     exec_query($sql, ["i", $userId]);
   }
+
+  /**
+   * Permanently delete a user account and the games they own.
+   *
+   * Scores, bans, sync operations, players and leaderboards of the owned games
+   * are removed explicitly (several tables have no foreign keys). Remaining
+   * leaderboards owned by the user are reassigned to their game owner. The
+   * final DELETE removes teams, team members, login sessions and support/tutorial
+   * data through the database foreign keys.
+   */
+  public static function deleteAccount(int $userId): void {
+    global $db, $dbTableUsers, $dbTableGames, $dbTablePlayers, $dbTableScores;
+    global $dbTableBans, $dbTableLeaderboards, $dbTableSyncOperations;
+
+    $run = static function (string $sql, string $types = "", array $values = []) use ($db): void {
+      $stmt = $db->prepare($sql);
+      if ($types !== "") {
+        $refs = [];
+        foreach ($values as $key => $value) {
+          $refs[$key] = &$values[$key];
+        }
+        call_user_func_array([$stmt, "bind_param"], array_merge([$types], $refs));
+      }
+      $stmt->execute();
+      $stmt->close();
+    };
+
+    $db->begin_transaction();
+    try {
+      $stmt = $db->prepare("SELECT game_id FROM $dbTableGames WHERE user_id = ?");
+      $stmt->bind_param("i", $userId);
+      $stmt->execute();
+      $result = $stmt->get_result();
+      $gameIds = [];
+      while ($row = $result->fetch_assoc()) {
+        $gameIds[] = (int)$row["game_id"];
+      }
+      $stmt->close();
+
+      if ($gameIds) {
+        $placeholders = implode(",", array_fill(0, count($gameIds), "?"));
+        $types = str_repeat("i", count($gameIds));
+
+        $run("DELETE FROM $dbTableScores WHERE game_id IN ($placeholders)", $types, $gameIds);
+        $run("DELETE FROM $dbTableBans WHERE game_id IN ($placeholders)", $types, $gameIds);
+        $run("DELETE FROM $dbTableSyncOperations WHERE game_id IN ($placeholders)", $types, $gameIds);
+        $run("DELETE FROM $dbTablePlayers WHERE game_id IN ($placeholders)", $types, $gameIds);
+        $run("DELETE FROM $dbTableLeaderboards WHERE game_id IN ($placeholders)", $types, $gameIds);
+        $run("DELETE FROM $dbTableGames WHERE game_id IN ($placeholders)", $types, $gameIds);
+      }
+
+      // Keep leaderboards created by this user on games owned by others.
+      $run(
+        "UPDATE $dbTableLeaderboards LB
+         INNER JOIN $dbTableGames G ON G.game_id = LB.game_id
+         SET LB.user_id = G.user_id
+         WHERE LB.user_id = ? AND G.user_id <> ?",
+        "ii",
+        [$userId, $userId]
+      );
+
+      // `players` is MyISAM and cannot hold the foreign key in every install.
+      $run("UPDATE $dbTablePlayers SET user_id = NULL WHERE user_id = ?", "i", [$userId]);
+
+      $run("DELETE FROM $dbTableUsers WHERE id = ?", "i", [$userId]);
+      $db->commit();
+    } catch (Throwable $e) {
+      $db->rollback();
+      throw $e;
+    }
+  }
 }

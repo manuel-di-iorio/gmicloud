@@ -81,12 +81,12 @@ if ($selectedTeamId !== null && isset($user)) {
 
   <div class="ds-sidebar__user">
   <?php if (isset($user)) { ?>
-    <div class="ds-sidebar__user-row">
+    <a href="/settings" class="ds-sidebar__user-row<?= ($pageURI === '/settings' || $pageURI === '/settings.php') ? ' ds-sidebar__user-row--active' : '' ?>" aria-label="<?= htmlspecialchars(__('nav_settings'), ENT_QUOTES, 'UTF-8') ?>">
       <span class="ds-avatar"><?= render_user_avatar($user) ?></span>
       <div class="ds-sidebar__user-meta">
         <span class="ds-sidebar__user-name"><?= htmlspecialchars($user["username"]) ?></span>
       </div>
-    </div>
+    </a>
     <a href="/logout" class="ds-sidebar__logout" data-tippy-content="<?= __('nav_logout') ?>"><i class="fas fa-sign-out-alt"></i> <?= __('nav_logout') ?></a>
   <?php } else { ?>
     <a href="/login" class="ds-btn ds-btn--primary ds-btn--md ds-btn--full"><?= __('nav_login') ?></a>

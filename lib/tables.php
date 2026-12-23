@@ -23,3 +23,6 @@ $dbTableSyncOperations = "sync_operations";
 // Support chat
 $dbTableSupportConversations = "support_conversations";
 $dbTableSupportMessages = "support_messages";
+
+// Website login sessions (Settings > Recent logins)
+$dbTableUserLoginSessions = "user_login_sessions";

@@ -18,6 +18,7 @@ require_once("models/RateLimit.php");
 require_once("models/HeroGameScore.php");
 require_once("models/SupportConversation.php");
 require_once("models/SupportMessage.php");
+require_once("models/LoginSession.php");
 
 $allSchemas = [
   User::$schema,
@@ -32,6 +33,7 @@ $allSchemas = [
   HeroGameScore::$schema,
   SupportConversation::$schema,
   SupportMessage::$schema,
+  LoginSession::$schema,
 ];
 
 // Build expected index map: tableName => [indexName => columns]

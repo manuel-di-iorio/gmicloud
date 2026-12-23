@@ -67,6 +67,11 @@ $legacy = [
     '/team-members-remove.php' => ['route' => 'teams.members.remove', 'redirect' => false],
     '/team-settings.php' => ['route' => 'teams.settings.save', 'redirect' => false],
 
+    // Settings
+    '/settings.php' => ['route' => 'settings.index'],
+    '/settings-session-revoke.php' => ['route' => 'settings.sessions.revoke', 'redirect' => false],
+    '/settings-account-delete.php' => ['route' => 'settings.account.delete', 'redirect' => false],
+
     // Admin
     '/admin.php' => [
         'route' => 'admin.index',

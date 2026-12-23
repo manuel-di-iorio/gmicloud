@@ -1,6 +1,7 @@
 <?php
 
 require_once(__DIR__ . "/csrf.php");
+require_once(__DIR__ . "/loginSession.php");
 require_once(__DIR__ . "/../models/SupportConversation.php");
 require_once(__DIR__ . "/../models/SupportMessage.php");
 
@@ -37,12 +38,15 @@ function support_load_user(): ?array {
   }
 
   try {
-    $cookieUser = json_decode(aes_decrypt($_COOKIE["user"], true), true);
+    $cookieUser = login_cookie_read($_COOKIE["user"]);
     if (!is_array($cookieUser) || empty($cookieUser["id"])) {
       return null;
     }
     $row = User::getById((string)$cookieUser["id"])->fetch_assoc();
     if (!$row) {
+      return null;
+    }
+    if (!login_session_validate_payload($cookieUser, (int)$row["id"], false)) {
       return null;
     }
     $GLOBALS["user"] = $row;

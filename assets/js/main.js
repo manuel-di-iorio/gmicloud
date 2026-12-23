@@ -13,6 +13,73 @@ function w3_close() {
   if (overlay) overlay.style.display = "none";
 }
 
+// Destructive confirmation helpers.
+// Default mode: the first click arms the button ("Confirm?"), the second click
+// runs the action. Text mode is opt-in on the `.ui-destructive` button:
+//   data-confirm-mode="text" data-confirm-text="expected value"
+// The button stays disabled until the user types the expected value; once it
+// matches the button is enabled and the normal two-click confirmation applies.
+// The input is the first `[data-confirm-input-field]` in the modal, or the
+// selector listed in `data-confirm-input`.
+function confirmArmedHtml(btn) {
+  var label = btn.getAttribute('data-confirm-label') || window.dsConfirmLabel || 'Conferma';
+  return '<i class="fas fa-exclamation-triangle"></i> ' + label + '?';
+}
+
+function destructiveConfirmInput(overlay, btn) {
+  var selector = btn.getAttribute('data-confirm-input');
+  if (selector) {
+    try { return overlay.querySelector(selector); } catch (e) { return null; }
+  }
+  return overlay.querySelector('[data-confirm-input-field]');
+}
+
+function setDestructiveDisabled(btn, disabled) {
+  btn.disabled = disabled;
+  var host = btn.closest('ds-button');
+  if (host) {
+    if (disabled) host.setAttribute('disabled', '');
+    else host.removeAttribute('disabled');
+  }
+}
+
+function syncTextConfirm(overlay, btn) {
+  if (!btn || btn.getAttribute('data-confirm-mode') !== 'text') return;
+  var input = destructiveConfirmInput(overlay, btn);
+  if (!input) return;
+
+  if (!btn.getAttribute('data-original-html')) {
+    btn.setAttribute('data-original-html', btn.innerHTML);
+  }
+
+  var expected = btn.getAttribute('data-confirm-text') || '';
+  var matched = expected !== '' && input.value.trim() === expected;
+
+  // Any change to the confirmation field resets a pending two-click confirm.
+  overlay.removeAttribute('data-armed');
+  btn.classList.remove('is-armed', 'animate-confirm-pulse');
+  btn.innerHTML = btn.getAttribute('data-original-html') || btn.innerHTML;
+  setDestructiveDisabled(btn, !matched);
+}
+
+function resetDestructiveConfirm(overlay) {
+  if (!overlay) return;
+  overlay.removeAttribute('data-armed');
+  var btn = overlay.querySelector('.ui-destructive');
+  if (!btn) return;
+  btn.classList.remove('is-armed', 'animate-confirm-pulse');
+  if (btn.getAttribute('data-confirm-mode') === 'text') {
+    var input = destructiveConfirmInput(overlay, btn);
+    if (input) {
+      input.value = '';
+      if (typeof input.focus === 'function') input.focus();
+    }
+    syncTextConfirm(overlay, btn);
+    return;
+  }
+  btn.innerHTML = btn.getAttribute('data-original-html') || btn.innerHTML;
+}
+
 // Modals
 function openModal(modalId, onOpen, ctx) {
   var el = document.getElementById(modalId);
@@ -20,17 +87,13 @@ function openModal(modalId, onOpen, ctx) {
   // <ds-modal> hosts expose their own API (the dashed overlay keeps the id on
   // server rendered modals, so both shapes are supported here).
   if (el.tagName === 'DS-MODAL') {
+    resetDestructiveConfirm(el);
     if (typeof el.show === 'function') el.show();
     if (onOpen) onOpen(ctx);
     return;
   }
   el.classList.remove('hidden');
-  el.removeAttribute('data-armed');
-  var btn = el.querySelector('.ui-destructive');
-  if (btn) {
-    btn.innerHTML = btn.getAttribute('data-original-html') || btn.innerHTML;
-    btn.classList.remove('is-armed', 'animate-confirm-pulse');
-  }
+  resetDestructiveConfirm(el);
   if (onOpen) onOpen(ctx);
 }
 
@@ -46,12 +109,42 @@ function closeModal(modalId, onClose, ctx) {
   if (onClose) onClose(ctx);
 }
 
+// Text confirmation: typing in the confirmation field enables the destructive button.
+document.addEventListener('input', function(e) {
+  var input = e.target.closest('[data-confirm-input-field]');
+  if (!input) return;
+  var overlay = input.closest('.ds-modal-overlay');
+  if (!overlay) return;
+  var btn = overlay.querySelector('.ui-destructive[data-confirm-mode="text"]');
+  if (btn) syncTextConfirm(overlay, btn);
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Enter') return;
+  var input = e.target.closest('[data-confirm-input-field]');
+  if (!input) return;
+  var overlay = input.closest('.ds-modal-overlay');
+  if (!overlay) return;
+  var btn = overlay.querySelector('.ui-destructive[data-confirm-mode="text"]');
+  if (!btn || btn.disabled) return;
+  e.preventDefault();
+  btn.click();
+});
+
 // Two-click destructive confirmation (capture phase to intercept before onclick)
 document.addEventListener('click', function(e) {
   var btn = e.target.closest('.ui-destructive');
   if (!btn) return;
   var overlay = btn.closest('.ds-modal-overlay');
   if (!overlay) return;
+
+  // Text mode only unlocks the button; the two-click confirmation still applies.
+  if (btn.getAttribute('data-confirm-mode') === 'text' && btn.disabled) {
+    e.stopPropagation();
+    e.preventDefault();
+    return;
+  }
+
   if (overlay.getAttribute('data-armed') === '1') {
     overlay.removeAttribute('data-armed');
     btn.classList.remove('is-armed', 'animate-confirm-pulse');
@@ -63,7 +156,7 @@ document.addEventListener('click', function(e) {
   if (!btn.getAttribute('data-original-html')) {
     btn.setAttribute('data-original-html', btn.innerHTML);
   }
-  btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + (window.dsConfirmLabel || 'Conferma') + '?';
+  btn.innerHTML = confirmArmedHtml(btn);
   btn.classList.add('is-armed', 'animate-confirm-pulse');
   setTimeout(function() {
     overlay.removeAttribute('data-armed');
