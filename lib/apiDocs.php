@@ -117,6 +117,27 @@ function api_md_resolve_href(string $href): string {
   return $href;
 }
 
+/** Return a safe href for HTML output, or null when the URL is not allowed. */
+function api_md_safe_href(string $href): ?string {
+  $href = trim($href);
+  if ($href === '' || preg_match('/[\x00-\x1F\x7F\s]/', $href) === 1) {
+    return null;
+  }
+  if (str_starts_with($href, '//')) {
+    return null;
+  }
+  if ($href[0] === '/' || $href[0] === '#') {
+    return $href;
+  }
+  if (preg_match('~^(https?://|mailto:)~i', $href) === 1) {
+    return $href;
+  }
+  if (preg_match('~^[a-z][a-z0-9+.-]*:~i', $href) === 1) {
+    return null;
+  }
+  return $href;
+}
+
 function api_md_heading_id(string $text): string {
   $plain = preg_replace('/`([^`]*)`/', '$1', $text) ?? $text;
   $plain = html_entity_decode(strip_tags($plain), ENT_QUOTES, 'UTF-8');
@@ -137,10 +158,14 @@ function api_md_inline(string $text): string {
 
   $links = [];
   $html = preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/', function (array $m) use (&$links): string {
-    $href = api_md_resolve_href($m[2]);
-    $external = preg_match('#^https?://#i', $href) === 1;
-    $attrs = $external ? ' target="_blank" rel="noopener noreferrer"' : '';
-    $links[] = '<a href="' . $href . '"' . $attrs . '>' . $m[1] . '</a>';
+    $href = api_md_safe_href(api_md_resolve_href($m[2]));
+    if ($href === null) {
+      $links[] = '<span>' . $m[1] . '</span>';
+    } else {
+      $external = preg_match('#^https?://#i', $href) === 1;
+      $attrs = $external ? ' target="_blank" rel="noopener noreferrer"' : '';
+      $links[] = '<a href="' . htmlspecialchars($href, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"' . $attrs . '>' . $m[1] . '</a>';
+    }
     return "\x00L" . (count($links) - 1) . "\x00";
   }, $html) ?? $html;
 

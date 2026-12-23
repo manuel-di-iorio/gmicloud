@@ -17,20 +17,24 @@ if (!isset($_POST["id"]) || !isset($_POST["enabled"])) {
 
 $gameId = (int)$_POST["id"];
 $enabled = $_POST["enabled"] === "1";
-$name = isset($_POST["name"]) ? trim($_POST["name"]) : null;
+$name = isset($_POST["name"]) ? trim((string)$_POST["name"]) : null;
 
 if (!isset($user)) {
   api_reply_error("Not authenticated", "AuthenticationError", 401);
 }
 
-global $db, $dbTableGames;
+$gameResult = Game::getByIdForWrite($gameId, (int)$user["id"]);
+if (!$gameResult || !$gameResult->num_rows) {
+  api_reply_error("Game not found", "NotFoundError", 404);
+}
+
+if ($name !== null && strlen($name) > 100) {
+  api_reply_error("Game name too long", "ValidationError", 400);
+}
 
 if ($name !== null && strlen($name) > 0) {
-  $sql = "UPDATE $dbTableGames SET require_player_auth = ?, name = ? WHERE game_id = ? AND user_id = ?";
-  exec_query($sql, ["isii", $enabled ? 1 : 0, $name, $gameId, $user["id"]]);
-} else {
-  $sql = "UPDATE $dbTableGames SET require_player_auth = ? WHERE game_id = ? AND user_id = ?";
-  exec_query($sql, ["iii", $enabled ? 1 : 0, $gameId, $user["id"]]);
+  Game::renameWithAccess($gameId, (int)$user["id"], $name);
 }
+Game::setRequirePlayerAuth($gameId, (int)$user["id"], $enabled);
 
 echo json_encode(["status" => 200, "message" => "Updated successfully"]);

@@ -3,7 +3,8 @@ require_once(__DIR__ . "/../../lib/db.php");
 require_once(__DIR__ . "/../../lib/http.php");
 require_once(__DIR__ . "/../../models/User.php");
 
-session_start();
+require_once(__DIR__ . "/../../lib/session.php");
+app_session_start();
 
 // Validate OAuth state
 if (!isset($_GET["code"]) || !isset($_GET["state"]) || empty($_SESSION["oauth_state"]) || !hash_equals($_SESSION["oauth_state"], $_GET["state"])) {

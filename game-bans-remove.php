@@ -14,7 +14,7 @@ if (isset($_POST["player_id"]) && isset($_POST["game_id"])) {
   $gameId = (int)$_POST["game_id"];
   $userId = $user["id"];
 
-  $gameResult = Game::getByIdWithAccess($gameId, $userId);
+  $gameResult = Game::getByIdForWrite($gameId, $userId);
   if ($gameResult && $gameResult->num_rows) {
     Ban::removeByPlayerAndGame($playerId, $gameId);
   }

@@ -1,8 +1,6 @@
 <?php
-
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once(__DIR__ . '/session.php');
+app_session_start();
 
 function csrf_token(): string {
     if (empty($_SESSION['csrf_token'])) {

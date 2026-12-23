@@ -17,7 +17,7 @@ $leaderboardId = (int)$_POST['leaderboard_id'];
 $gameId = (int)$_POST['game_id'];
 
 require_once("models/Team.php");
-$gameResult = Game::getByIdWithAccess($gameId, $user['id']);
+$gameResult = Game::getByIdForWrite($gameId, $user['id']);
 if (!$gameResult || !$gameResult->num_rows) {
     redirect("games.php");
     exit;

@@ -1,8 +1,9 @@
 <?php
-$configContent = '
+$configContent = ($canManageGame ? '
   <div class="mb-5 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">
     ' . ui_button(__('game_tab_delete'), 'danger', 'md', ['icon' => 'fas fa-trash', 'attrs' => ['onclick' => "openModal('modal-delete-game', onDeleteGameModalOpen, { gameId: $gameId, gameName: '" . escapeChars($game['name']) . "' })"]]) . '
   </div>
+' : '') . '
 
   <div class="flex flex-wrap gap-5">
     <div class="min-w-[300px] flex-1">
@@ -31,26 +32,26 @@ $configContent = '
         <label class="mb-2.5 mt-4 block font-semibold text-content">' . __('game_details_secret') . '</label>
         <div class="mb-3 text-sm text-content-muted">' . __('game_details_secret_help') . '</div>
         <div class="relative mb-5">
-          <input id="input-secret" type="password" class="w-full px-3.5 py-2.5 border border-solid border-default rounded-sm text-[0.95rem] leading-normal bg-surface-solid text-content placeholder:text-content-muted transition-colors duration-200 box-border focus:border-content/40 focus:outline-none disabled:bg-surface-muted disabled:text-content-muted disabled:cursor-not-allowed" value="' . htmlspecialchars($game["client_secret"]) . '" disabled>
-          <i class="fas fa-sync absolute right-16 top-1/2 -translate-y-1/2 cursor-pointer p-2 text-content-muted transition-colors hover:text-content" onclick="openModal(\'modal-regenerate-secret\')" data-tippy-content="' . __('game_details_secret_regenerate_tooltip') . '"></i>
-          <i class="fas fa-eye absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer p-2 text-content-muted transition-colors hover:text-content" onclick="toggleSecretVisibility(this)" data-tippy-content="' . __('game_details_secret_toggle_tooltip') . '"></i>
+          <input id="input-secret" type="password" class="w-full px-3.5 py-2.5 border border-solid border-default rounded-sm text-[0.95rem] leading-normal bg-surface-solid text-content placeholder:text-content-muted transition-colors duration-200 box-border focus:border-content/40 focus:outline-none disabled:bg-surface-muted disabled:text-content-muted disabled:cursor-not-allowed" value="' . ($canManageGame ? htmlspecialchars($game["client_secret"]) : '') . '" disabled>
+          ' . ($canManageGame ? '<i class="fas fa-sync absolute right-16 top-1/2 -translate-y-1/2 cursor-pointer p-2 text-content-muted transition-colors hover:text-content" onclick="openModal(\'modal-regenerate-secret\')" data-tippy-content="' . __('game_details_secret_regenerate_tooltip') . '"></i>
+          <i class="fas fa-eye absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer p-2 text-content-muted transition-colors hover:text-content" onclick="toggleSecretVisibility(this)" data-tippy-content="' . __('game_details_secret_toggle_tooltip') . '"></i>' : '') . '
         </div>
 
         <div class="mt-4 border-0 border-t border-solid border-default pt-4">
           <label class="mb-2.5 block font-semibold text-content">' . __('game_rename_title') . '</label>
           <div class="relative mb-5">
-            <input id="input-game-name" name="name" type="text" class="w-full px-3.5 py-2.5 border border-solid border-default rounded-sm text-[0.95rem] leading-normal bg-surface-solid text-content placeholder:text-content-muted transition-colors duration-200 box-border focus:border-content/40 focus:outline-none disabled:bg-surface-muted disabled:text-content-muted disabled:cursor-not-allowed" value="' . htmlspecialchars($game["name"]) . '" required>
+            <input id="input-game-name" name="name" type="text" class="w-full px-3.5 py-2.5 border border-solid border-default rounded-sm text-[0.95rem] leading-normal bg-surface-solid text-content placeholder:text-content-muted transition-colors duration-200 box-border focus:border-content/40 focus:outline-none disabled:bg-surface-muted disabled:text-content-muted disabled:cursor-not-allowed" value="' . htmlspecialchars($game["name"]) . '" required' . (!$canManageGame ? ' disabled' : '') . '>
           </div>
 
           <label class="mt-3 flex cursor-pointer items-center gap-3">
-            <input type="checkbox" id="toggle-player-auth" class="w-4 h-4 rounded border-default text-[var(--ds-color-secondary)] focus:ring-[var(--ds-color-secondary)]" ' . ($game["require_player_auth"] ? 'checked' : '') . '>
+            <input type="checkbox" id="toggle-player-auth" class="w-4 h-4 rounded border-default text-[var(--ds-color-secondary)] focus:ring-[var(--ds-color-secondary)]" ' . ($game["require_player_auth"] ? 'checked' : '') . (!$canManageGame ? ' disabled' : '') . '>
             <div>
               <span class="text-sm font-semibold text-[var(--ds-color-content)]">' . __('game_require_player_auth') . '</span>
               <p class="text-xs text-[var(--ds-color-content-muted)] mt-0.5">' . __('game_require_player_auth_desc') . '</p>
             </div>
           </label>
           <div class="mt-3 flex items-center gap-2">
-            ' . ui_button(__('game_save'), 'primary', 'sm', ['icon' => 'fas fa-save', 'attrs' => ['id' => 'btn-save-player-auth']]) . '
+            ' . ($canManageGame ? ui_button(__('game_save'), 'primary', 'sm', ['icon' => 'fas fa-save', 'attrs' => ['id' => 'btn-save-player-auth']]) : '') . '
             <span id="spinner-player-auth" class="hidden">' . ui_spinner('sm') . '</span>
           </div>
         </div>
@@ -78,6 +79,7 @@ echo ui_tabs([
 ], ["active" => $activeTab]);
 ?>
 
+<?php if ($canManageGame) { ?>
 <?= ui_modal('modal-regenerate-secret', [
   'title' => __('game_modal_secret_title'),
   'content' => '<p>' . __('game_modal_secret_body') . '</p>
@@ -114,6 +116,7 @@ echo ui_tabs([
     ]),
   'footer_right' => true,
 ]) ?>
+<?php } ?>
 
 <script>
 var csrfToken = '<?= csrf_token() ?>';

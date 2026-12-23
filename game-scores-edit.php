@@ -28,7 +28,7 @@ if (!$scoreId || !$gameId || $score === null) {
   exit;
 }
 
-$result = Game::getByIdWithAccess($gameId, $user['id']);
+$result = Game::getByIdForWrite($gameId, $user['id']);
 if (!$result || !$result->num_rows) {
   echo json_encode(['success' => false, 'error' => 'Unauthorized']);
   exit;

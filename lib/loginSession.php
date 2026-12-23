@@ -1,6 +1,7 @@
 <?php
 require_once(__DIR__ . "/../models/LoginSession.php");
 require_once(__DIR__ . "/ipLocation.php");
+require_once(__DIR__ . "/request.php");
 
 /** Generate a new random login session token (64 hex chars). */
 function login_session_token(): string {
@@ -14,11 +15,8 @@ function login_session_hash_token(string $token): string {
 
 /** Client IP, preferring the Cloudflare connecting IP like the score API. */
 function login_session_client_ip(): ?string {
-  $ip = $_SERVER["HTTP_CF_CONNECTING_IP"] ?? $_SERVER["REMOTE_ADDR"] ?? null;
-  if (!is_string($ip)) return null;
-  $ip = trim($ip);
-  if ($ip === "") return null;
-  return substr($ip, 0, 45);
+  $ip = request_client_ip('');
+  return $ip === '' ? null : $ip;
 }
 
 /**
@@ -98,7 +96,7 @@ function login_cookie_set(int $userId, string $token): void {
   $encrypted = aes_encrypt(json_encode(["id" => $userId, "sid" => $token]), true);
   $_COOKIE["user"] = $encrypted;
   if (!headers_sent()) {
-    setcookie("user", $encrypted, time() + 60 * 60 * 24 * 365, "/", "", false, true);
+    setcookie("user", $encrypted, app_cookie_options(time() + 60 * 60 * 24 * 365, true));
   }
 }
 
@@ -106,7 +104,7 @@ function login_cookie_set(int $userId, string $token): void {
 function login_cookie_clear(): void {
   unset($_COOKIE["user"]);
   if (!headers_sent()) {
-    setcookie("user", "", time() - 3600, "/", "", false, true);
+    setcookie("user", "", app_cookie_options(time() - 3600, true));
   }
 }
 

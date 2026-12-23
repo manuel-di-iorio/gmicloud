@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/rateLimit.php';
+require_once __DIR__ . '/request.php';
 require_once __DIR__ . '/apiTokens.php';
 require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/Game.php';
@@ -36,9 +37,7 @@ function api_auth_has_authorization(): bool {
 
 /** Client IP used for usage tracking and rate limits. */
 function api_auth_client_ip(): string {
-  $ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-  $ip = trim((string)$ip);
-  return $ip !== '' ? substr($ip, 0, 45) : 'unknown';
+  return request_client_ip('unknown');
 }
 
 /** Check whether an auth context holds a scope. */

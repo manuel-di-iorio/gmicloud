@@ -1,6 +1,7 @@
 <?php
 require_once("../../lib/db.php");
 require_once("../../lib/insertScore.php");
+require_once("../../lib/playerToken.php");
 require_once("../../lib/rateLimit.php");
 require_once("../../lib/maintenance.php");
 require_once("../../lib/syncHandlers.php");
@@ -69,10 +70,10 @@ foreach ($operations as $op) {
   $handlerResult = $handlerName($payload);
 
   $playerId = null;
-  if (isset($payload["token"])) {
+  if (isset($payload["token"]) && is_string($payload["token"])) {
     try {
-      $tokenData = json_decode(aes_decrypt($payload["token"], true), true);
-      if (isset($tokenData["id"])) {
+      $tokenData = player_token_read($payload["token"]);
+      if ($tokenData !== null && isset($tokenData["id"])) {
         $userResult = User::getById($tokenData["id"]);
         if ($userResult->num_rows) {
           $loggedUser = $userResult->fetch_assoc();

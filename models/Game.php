@@ -163,12 +163,37 @@ class Game {
   public static function getByIdWithAccess(int $gameId, int $userId) {
     global $dbTableGames;
     global $dbTableTeamMembers;
-    $sql = "SELECT G.game_id, G.name, G.client_secret, G.team_id, G.require_player_auth
+        $sql = "SELECT G.game_id, G.name, G.client_secret, G.team_id, G.require_player_auth, G.user_id
             FROM $dbTableGames G
             LEFT JOIN $dbTableTeamMembers TM ON G.team_id = TM.team_id AND TM.user_id = ?
             WHERE G.game_id = ? AND (G.user_id = ? OR TM.id IS NOT NULL)
             LIMIT 1";
-    $result = exec_query($sql, [ "iii", $userId, $gameId, $userId]);
+    $result = exec_query($sql, [ "iii", $userId, $gameId, $userId ]);
+    return $result->num_rows ? $result : null;
+  }
+
+  /** Update require_player_auth for owner or team admin. */
+  public static function setRequirePlayerAuth(int $gameId, int $userId, bool $enabled): void {
+    global $dbTableGames;
+    global $dbTableTeamMembers;
+    $sql = "UPDATE $dbTableGames AS G SET require_player_auth = ?
+            WHERE G.game_id = ? AND (
+              G.user_id = ? OR
+              EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ? AND TM.role = 'admin')
+            )";
+    exec_query($sql, ["iiii", $enabled ? 1 : 0, $gameId, $userId, $userId]);
+  }
+
+  /** Game access for write actions: owner or team admin only. */
+  public static function getByIdForWrite(int $gameId, int $userId) {
+    global $dbTableGames;
+    global $dbTableTeamMembers;
+    $sql = "SELECT G.game_id, G.name, G.client_secret, G.team_id, G.require_player_auth, G.user_id
+            FROM $dbTableGames G
+            LEFT JOIN $dbTableTeamMembers TM ON G.team_id = TM.team_id AND TM.user_id = ?
+            WHERE G.game_id = ? AND (G.user_id = ? OR (TM.id IS NOT NULL AND TM.role = 'admin'))
+            LIMIT 1";
+    $result = exec_query($sql, [ "iii", $userId, $gameId, $userId ]);
     return $result->num_rows ? $result : null;
   }
 
@@ -186,14 +211,14 @@ class Game {
       $sql = "UPDATE $dbTableGames AS G SET team_id = ?
               WHERE G.game_id = ? AND (
                 G.user_id = ? OR
-                EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ?)
+                EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ? AND TM.role = 'admin')
               )";
       exec_query($sql, [ "iiii", $targetTeamId, $gameId, $userId, $userId ]);
     } else {
       $sql = "UPDATE $dbTableGames AS G SET team_id = NULL
               WHERE G.game_id = ? AND (
                 G.user_id = ? OR
-                EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ?)
+                EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ? AND TM.role = 'admin')
               )";
       exec_query($sql, [ "iii", $gameId, $userId, $userId ]);
     }
@@ -240,7 +265,7 @@ class Game {
     $sql = "UPDATE $dbTableGames AS G SET name=?
             WHERE G.game_id=? AND (
               G.user_id = ? OR
-              EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ?)
+              EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ? AND TM.role = 'admin')
             )";
     exec_query($sql, [ "siii", $name, $gameId, $userId, $userId ]);
   }
@@ -251,7 +276,7 @@ class Game {
     $sql = "DELETE G FROM $dbTableGames AS G
             WHERE G.game_id=? AND (
               G.user_id = ? OR
-              EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ?)
+              EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ? AND TM.role = 'admin')
             )";
     exec_query($sql, [ "iii", $gameId, $userId, $userId ]);
   }
@@ -262,7 +287,7 @@ class Game {
     $sql = "UPDATE $dbTableGames AS G SET client_secret=?
             WHERE G.game_id=? AND (
               G.user_id = ? OR
-              EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ?)
+              EXISTS (SELECT 1 FROM $dbTableTeamMembers TM WHERE TM.team_id = G.team_id AND TM.user_id = ? AND TM.role = 'admin')
             )";
     exec_query($sql, [ "siii", $client_secret, $gameId, $userId, $userId ]);
   }

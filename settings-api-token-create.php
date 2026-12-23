@@ -41,9 +41,7 @@ try {
   redirect("/settings", ["error" => "token_create_failed"]);
 }
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-  @session_start();
-}
+app_session_start();
 // Raw token is kept in the session flash for one render only.
 $_SESSION['api_token_flash'] = [
   'token' => $created['token'],
@@ -53,11 +51,11 @@ $_SESSION['api_token_flash'] = [
   'expires_at' => $created['record']['expires_at'],
 ];
 
-$ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? null;
+$ip = request_client_ip('');
 ApiToken::audit($userId, null, 'token.create', 'api_token', (string)$created['record']['id'], [
   'name' => $created['record']['name'],
   'scopes' => $created['record']['scopes'],
   'expires_days' => $expiresDays,
-], is_string($ip) ? substr($ip, 0, 45) : null);
+], $ip !== '' ? $ip : null);
 
 redirect("/settings", ["success" => "token_created"]);

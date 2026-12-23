@@ -17,7 +17,10 @@
                 <span class="ds-landing-header__avatar"><?= render_user_avatar($user) ?></span>
                 <span class="ds-landing-header__user-name"><?= htmlspecialchars($user["username"]) ?></span>
               </a>
-              <a href="/logout" class="ds-landing-header__logout"><?= __('nav_logout') ?></a>
+              <form method="POST" action="/logout" style="display:inline">
+                <?= csrf_field() ?>
+                <button type="submit" class="ds-landing-header__logout" style="background:none;border:0;padding:0;font:inherit;cursor:pointer"><?= __('nav_logout') ?></button>
+              </form>
             </div>
           <?php } else { ?>
             <a href="/login" class="ds-btn ds-btn--secondary ds-btn--md"><?= __('nav_login') ?></a>
@@ -46,7 +49,10 @@
                 <span class="ds-landing-header__avatar"><?= render_user_avatar($user) ?></span>
                 <span class="ds-landing-header__user-name"><?= htmlspecialchars($user["username"]) ?></span>
               </a>
-              <a href="/logout" class="ds-landing-header__logout" onclick="closeLandingMenu()"><?= __('nav_logout') ?></a>
+              <form method="POST" action="/logout" style="display:inline">
+                <?= csrf_field() ?>
+                <button type="submit" class="ds-landing-header__logout" onclick="closeLandingMenu()" style="background:none;border:0;padding:0;font:inherit;cursor:pointer"><?= __('nav_logout') ?></button>
+              </form>
             </div>
           <?php } else { ?>
             <a href="/login" class="ds-btn ds-btn--secondary ds-btn--md ds-btn--full" onclick="closeLandingMenu()"><?= __('nav_login') ?></a>

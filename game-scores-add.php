@@ -41,7 +41,7 @@ $env = isset($_POST["env"]) && $_POST["env"] === "test" ? "test" : "production";
 if (empty($sign)) $sign = NULL;
 if (empty($data)) $data = NULL;
 
-$result = Game::getByIdWithAccess($gameId, $userId);
+$result = Game::getByIdForWrite($gameId, $userId);
 if (!$result || !$result->num_rows) {
   redirect("games.php");
   exit;

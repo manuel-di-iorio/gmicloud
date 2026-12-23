@@ -29,6 +29,7 @@ if ($gameTeamId !== null) {
   $gameTeam = Team::getById($gameTeamId);
   $isTeamAdmin = Team::isAdmin($gameTeamId, $user["id"]);
 }
+$canManageGame = ((int)($game['user_id'] ?? 0) === (int)$user['id']) || ($gameTeamId !== null && $isTeamAdmin);
 
 $activeTab = $_GET["tab"] ?? "config";
 

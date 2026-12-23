@@ -13,7 +13,7 @@ if (!isset($_GET['game_id']) || !is_numeric($_GET['game_id'])) {
 
 $game_id = (int)$_GET['game_id'];
 require_once("models/Team.php");
-$gameResult = Game::getByIdWithAccess($game_id, $user['id']);
+$gameResult = Game::getByIdForWrite($game_id, $user['id']);
 if (!$gameResult || !$gameResult->num_rows) {
     redirect("games.php?error=" . urlencode("Gioco non trovato."));
     exit;

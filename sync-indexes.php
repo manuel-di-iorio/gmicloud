@@ -1,9 +1,22 @@
 <?php
 require_once("lib/db.php");
+require_once("lib/csrf.php");
 
+header('Content-Type: application/json');
 if (!isset($user) || !isset($user["admin"]) || (int)$user["admin"] !== 1) {
-  header('Content-Type: application/json');
   echo json_encode(['ok' => false, 'error' => 'Unauthorized']);
+  exit;
+}
+
+if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+  http_response_code(405);
+  header('Allow: POST');
+  echo json_encode(['ok' => false, 'error' => 'Method not allowed']);
+  exit;
+}
+if (!csrf_validate()) {
+  http_response_code(403);
+  echo json_encode(['ok' => false, 'error' => 'CSRF token invalid']);
   exit;
 }
 

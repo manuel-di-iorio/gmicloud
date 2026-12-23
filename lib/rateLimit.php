@@ -1,10 +1,10 @@
 <?php
+require_once(__DIR__ . '/request.php');
 
 /**
  * Check rate limit using a sliding window in MySQL.
  *
  * Limits are per identifier (IP) per endpoint.
- * Cleanup expired entries on each call (no cron needed).
  *
  * @param string $endpoint  Endpoint name (e.g. 'add_score', 'get_scores')
  * @param int    $maxRequests  Max requests allowed in the window
@@ -15,9 +15,10 @@
  * Sends 429 + JSON error if exceeded.
  */
 function check_rate_limit(string $endpoint, int $maxRequests = 10, int $windowSeconds = 60, ?string $identifier = null): void {
+  global $db;
   $table = 'api_rate_limits';
   if ($identifier === null || $identifier === '') {
-    $identifier = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $identifier = request_client_ip();
   }
   $cutoff = date('Y-m-d H:i:s', time() - $windowSeconds);
 
@@ -26,6 +27,7 @@ function check_rate_limit(string $endpoint, int $maxRequests = 10, int $windowSe
     "INSERT INTO $table (identifier, endpoint, requested_at) VALUES (?, ?, NOW())",
     ["ss", $identifier, $endpoint]
   );
+  $insertedId = (isset($db) && isset($db->insert_id)) ? (int)$db->insert_id : 0;
 
   // Count requests in the current window
   $countResult = exec_query(
@@ -34,21 +36,32 @@ function check_rate_limit(string $endpoint, int $maxRequests = 10, int $windowSe
   );
   $row = $countResult->fetch_assoc();
   $count = $row ? (int)$row['cnt'] : 0;
-  
-  error_log("[GMI RATE] endpoint=$endpoint count=$count max=$maxRequests id=$identifier");
 
-  // If exceeded, delete the record we just inserted and reject
+  // If exceeded, remove the record we just inserted and reject
   if ($count > $maxRequests) {
-    exec_query(
-      "DELETE FROM $table WHERE identifier = ? AND endpoint = ? ORDER BY id DESC LIMIT 1",
-      ["ss", $identifier, $endpoint]
-    );
+    if ($insertedId > 0) {
+      exec_query("DELETE FROM $table WHERE id = ?", ["i", $insertedId]);
+    } else {
+      exec_query(
+        "DELETE FROM $table WHERE identifier = ? AND endpoint = ? ORDER BY id DESC LIMIT 1",
+        ["ss", $identifier, $endpoint]
+      );
+    }
     $retryAfter = $windowSeconds;
     header('X-RateLimit-Limit: ' . $maxRequests);
     header('X-RateLimit-Remaining: 0');
     header('X-RateLimit-Reset: ' . (time() + $retryAfter));
     header('Retry-After: ' . $retryAfter);
     api_reply_error('Rate limit exceeded. Try again in ' . $retryAfter . ' seconds.', 'RateLimitExceeded', 429);
+  }
+
+  // Opportunistic cleanup of old rows (no cron needed)
+  if (mt_rand(1, 20) === 1) {
+    try {
+      exec_query("DELETE FROM $table WHERE requested_at < DATE_SUB(NOW(), INTERVAL 1 DAY)");
+    } catch (Throwable $e) {
+      // Cleanup must never break the request.
+    }
   }
 
   // Send rate limit headers

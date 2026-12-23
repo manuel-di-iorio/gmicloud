@@ -3,54 +3,55 @@
     <?= ui_badge(__('scores_private_badge'), 'primary', ['icon' => 'fas fa-lock', 'class' => 'mb-4 border border-secondary/15 px-3.5 py-1.5']) ?>
   <?php } ?>
   <div class="mb-6 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">
-    <?php if (!empty($scores)) { ?>
+    <?php if (!empty($scores) && $canManageGame) { ?>
       <a href="javascript:;" id="btn-delete-selected-wrapper" class="hidden">
         <?= ui_button(__('scores_delete_selected'), 'danger', 'md', ['icon' => 'fa fa-trash', 'attrs' => ['onclick' => "openModal('modal-delete-selected-scores', onDeleteSelectedScoresModalOpen)"]]) ?>
       </a>
     <?php } ?>
 
     <?php
-    $moreActions = [
-      [
+    $moreActions = [];
+    if ($canManageGame) {
+      $moreActions[] = [
         'label' => __('scores_add_button'),
         'icon' => 'fa fa-plus-circle',
         'onclick' => "openModal('modal-insert-score')",
         'tooltip' => __('scores_add_button')
-      ],
-      ['divider' => true],
-      [
-        'label' => __('scores_export_button'),
-        'icon' => 'fa fa-cloud-download-alt',
-        'href' => '/games/' . $game['game_id'] . '/scores/export?leaderboard_id=' . $leaderboardId,
-        'tooltip' => __('scores_export_button')
-      ],
-      [
+      ];
+      $moreActions[] = ['divider' => true];
+    }
+    $moreActions[] = [
+      'label' => __('scores_export_button'),
+      'icon' => 'fa fa-cloud-download-alt',
+      'href' => '/games/' . $game['game_id'] . '/scores/export?leaderboard_id=' . $leaderboardId,
+      'tooltip' => __('scores_export_button')
+    ];
+    if ($canManageGame) {
+      $moreActions[] = [
         'label' => __('scores_import_button'),
         'icon' => 'fa fa-cloud-upload-alt',
         'href' => '/games/' . $game['game_id'] . '/scores/import?leaderboard_id=' . $leaderboardId,
         'tooltip' => __('scores_import_button')
-      ],
-    ];
-
-    if (!empty($scores)) {
+      ];
+      if (!empty($scores)) {
+        $moreActions[] = ['divider' => true];
+        $moreActions[] = [
+          'label' => __('scores_clear_all'),
+          'icon' => 'fa fa-trash',
+          'variant' => 'danger',
+          'onclick' => "openModal('modal-clear-scores')",
+          'tooltip' => __('scores_clear_all')
+        ];
+      }
       $moreActions[] = ['divider' => true];
       $moreActions[] = [
-        'label' => __('scores_clear_all'),
+        'label' => __('scores_delete_leaderboard'),
         'icon' => 'fa fa-trash',
         'variant' => 'danger',
-        'onclick' => "openModal('modal-clear-scores')",
-        'tooltip' => __('scores_clear_all')
+        'onclick' => "openModal('modal-delete-leaderboard')",
+        'tooltip' => __('scores_delete_leaderboard')
       ];
     }
-
-    $moreActions[] = ['divider' => true];
-    $moreActions[] = [
-      'label' => __('scores_delete_leaderboard'),
-      'icon' => 'fa fa-trash',
-      'variant' => 'danger',
-      'onclick' => "openModal('modal-delete-leaderboard')",
-      'tooltip' => __('scores_delete_leaderboard')
-    ];
 
     echo ui_actions_menu($moreActions, ['triggerLabel' => __('scores_more_actions')]);
     ?>
@@ -138,8 +139,10 @@
         "onclick" => function ($data) {
           return "openModal('modal-view-score-data', onViewScoreDataModalOpen, { scoreId: {$data['score_id']}, playerName: '" . escapeChars($data['username']) . "', data: '" . base64_encode(escapeChars($data['data'])) . "' })";
         }
-      ],
-      [
+      ]
+    ];
+    if ($canManageGame) {
+      $tableActions[] = [
         "label" => __('scores_action_edit'),
         "icon" => "fas fa-edit",
         "url" => "javascript:;",
@@ -152,8 +155,8 @@
           $dataB64   = base64_encode($data['data']       ?? '');
           return "openModal('modal-edit-score', onEditScoreModalOpen, { scoreId: {$data['score_id']}, score: {$scoreVal}, tags: '{$tagsB64}', country: '{$countryB64}', env: '{$env}', data: '{$dataB64}' })";
         }
-      ],
-      [
+      ];
+      $tableActions[] = [
         "label" => __('scores_action_ban'),
         "icon" => "fas fa-user-times",
         "url" => "javascript:;",
@@ -161,8 +164,8 @@
         "onclick" => function ($data) {
           return "openModal('modal-ban-player', onBanPlayerModalOpen, { scoreId: {$data['score_id']}, playerName: '" . escapeChars($data['username']) . "' })";
         }
-      ],
-      [
+      ];
+      $tableActions[] = [
         "label" => __('scores_action_delete'),
         "icon" => "fas fa-trash",
         "url" => "javascript:;",
@@ -170,8 +173,8 @@
         "onclick" => function ($data) {
           return "openModal('modal-delete-score', onDeleteScoreModalOpen, { scoreId: {$data['score_id']}, playerName: '" . escapeChars($data['username']) . "' })";
         }
-      ]
-    ];
+      ];
+    }
 
     $tableOptions = [
       "pagination" => [
@@ -181,7 +184,7 @@
       ],
       "base_url" => "/games/" . $game["game_id"] . "/leaderboards/" . $leaderboardId . "/scores?",
       "primary_key" => "score_id",
-      "selectable" => true
+      "selectable" => $canManageGame
     ];
 
     render_table($scores, $tableColumns, $tableActions, $tableOptions);

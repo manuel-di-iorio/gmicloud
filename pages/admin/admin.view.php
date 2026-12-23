@@ -175,7 +175,7 @@ function syncIndexesConfirm() {
   output.style.display = 'block';
   output.innerHTML = '<div class="text-[#a6e3a1]">Running...</div>';
 
-  fetch('/admin/sync-indexes', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+  fetch('/admin/sync-indexes', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': <?= json_encode(csrf_token()) ?> }, credentials: 'same-origin' })
     .then(function(r) { return r.json(); })
     .then(function(data) {
       var html = '';

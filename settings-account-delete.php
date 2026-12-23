@@ -22,24 +22,15 @@ if ($avatarPath !== null && is_file($avatarPath)) {
 
 if (session_status() === PHP_SESSION_ACTIVE || session_status() === PHP_SESSION_NONE) {
   if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    app_session_start();
   }
   $_SESSION = [];
   if (ini_get("session.use_cookies")) {
-    $params = session_get_cookie_params();
-    setcookie(
-      session_name(),
-      "",
-      time() - 42000,
-      $params["path"] ?? "/",
-      $params["domain"] ?? "",
-      (bool)($params["secure"] ?? false),
-      (bool)($params["httponly"] ?? true)
-    );
+    setcookie(session_name(), "", app_cookie_options(time() - 42000, true));
   }
   session_destroy();
 }
 
 login_cookie_clear();
-setcookie("selected_team_id", "", time() - 3600, "/");
+setcookie("selected_team_id", "", app_cookie_options(time() - 3600, false));
 redirect("/");

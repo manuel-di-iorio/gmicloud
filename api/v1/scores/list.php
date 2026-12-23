@@ -2,6 +2,7 @@
 require_once(__DIR__ . "/../../../lib/db.php");
 require_once(__DIR__ . "/../../../lib/rateLimit.php");
 require_once(__DIR__ . "/../../../lib/apiAuth.php");
+require_once(__DIR__ . "/../../../lib/playerToken.php");
 require_once(__DIR__ . "/../../../models/Score.php");
 require_once(__DIR__ . "/../../../models/Game.php");
 require_once(__DIR__ . "/../../../models/Player.php");
@@ -49,11 +50,11 @@ $userId = null;
 $playerIdOrName = null;
 $includePlayer = null;
 
-if ($token) {
+if (is_string($token) && $token !== '') {
   try {
-    $tokenData = json_decode(aes_decrypt($token, true), true);
-    if (isset($tokenData["id"])) {
-      $userResult = User::getById($tokenData["id"]);
+    $tokenData = player_token_read($token);
+    if ($tokenData !== null && isset($tokenData["id"])) {
+      $userResult = User::getById((string)$tokenData["id"]);
       if ($userResult->num_rows) {
         $loggedUser = $userResult->fetch_assoc();
         $userId = (int)$loggedUser["id"];
@@ -108,7 +109,10 @@ if (!$leaderboardId) {
 // Check if leaderboard is private
 $lb = Leaderboard::getById($leaderboardId);
 if ($lb && $lb['is_private'] && !$ownerAccess) {
-  $clientHash = isset($_GET["hash"]) ? $_GET["hash"] : '';
+  $clientHash = $_GET["hash"] ?? '';
+  if (!is_string($clientHash)) {
+    api_reply_error("Parameter 'hash' must be a string", "ValidationError", 400);
+  }
   $secretResult = Game::getClientSecretById($gameId);
   if (!$secretResult->num_rows) {
     api_reply_error("Game not found", "NotFoundError", 404);

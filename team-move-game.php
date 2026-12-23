@@ -19,6 +19,16 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
   $targetTeamId = isset($_POST["target_team_id"]) ? (int)$_POST["target_team_id"] : null;
   if ($targetTeamId === 0) $targetTeamId = null;
 
+  $writeResult = Game::getByIdForWrite($gameId, $userId);
+  if (!$writeResult || !$writeResult->num_rows) {
+    redirect("games.php");
+    exit;
+  }
+  if ($targetTeamId !== null && !Team::isAdmin($targetTeamId, $userId)) {
+    redirect("games.php");
+    exit;
+  }
+
   Game::moveToTeamWithAccess($gameId, $userId, $targetTeamId);
 
   if ($targetTeamId !== null) {
@@ -29,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === "POST") {
   exit;
 }
 
-$gameResult = Game::getByIdWithAccess($gameId, $userId);
+$gameResult = Game::getByIdForWrite($gameId, $userId);
 if (!$gameResult || !$gameResult->num_rows) {
   redirect("games.php");
   exit;

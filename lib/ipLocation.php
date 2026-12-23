@@ -1,4 +1,5 @@
 <?php
+require_once(__DIR__ . '/request.php');
 
 /**
  * IP -> location resolution used for recent logins and score submissions.
@@ -27,24 +28,12 @@ function ip_location_public_ip(?string $ip): ?string {
 
 /** Country code from Cloudflare's CF-IPCountry header, if usable. */
 function ip_location_from_cloudflare_header(): ?string {
-  $header = $_SERVER["HTTP_CF_IPCOUNTRY"] ?? null;
-  if (!is_string($header)) return null;
-
-  $code = strtoupper(trim($header));
-  if (!preg_match('/^[A-Z]{2}$/', $code) || $code === 'XX' || $code === 'T1') {
-    return null;
-  }
-  return $code;
+  return request_country_code();
 }
 
 /** City from Cloudflare's CF-IPCity header (visitor location headers transform). */
 function ip_location_city_from_cloudflare_header(): ?string {
-  $city = $_SERVER["HTTP_CF_IPCITY"] ?? null;
-  if (!is_string($city)) return null;
-
-  $city = trim(preg_replace('/\s+/', ' ', $city) ?? '');
-  if ($city === '') return null;
-  return function_exists('mb_substr') ? mb_substr($city, 0, 100) : substr($city, 0, 100);
+  return request_city_header();
 }
 
 function ip_location_cache_dir(): string {

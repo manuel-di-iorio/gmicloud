@@ -3,6 +3,8 @@
  * Expects $activeTab, $gameId, $game, and tab-specific data variables.
  */
 
+$canManageGame = $canManageGame ?? false;
+
 switch ($activeTab) {
   case 'players':
     require_once("models/Player.php");
@@ -63,7 +65,7 @@ switch ($activeTab) {
         ],
       ];
 
-      $tableActions = [
+      $tableActions = $canManageGame ? [
         [
           "label" => __('game_players_action_ban'),
           "icon" => "fas fa-user-times",
@@ -75,7 +77,7 @@ switch ($activeTab) {
             return "playerAction({id:{$data['player_id']},name:'{$name}',action:'{$action}'})";
           }
         ]
-      ];
+      ] : [];
 
       $tableOptions = [
         "primary_key" => "player_id",
@@ -163,7 +165,9 @@ function performPlayerAction() {
 
     echo '<div class="internal-page">';
     echo '<div class="mb-6 flex flex-wrap items-center justify-end gap-2 md:gap-2.5">';
-    echo ui_button(__('leaderboards_create_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/games/' . $gameId . '/leaderboards/new']);
+    if ($canManageGame) {
+      echo ui_button(__('leaderboards_create_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/games/' . $gameId . '/leaderboards/new']);
+    }
     echo '</div>';
 
     $lbFilters = [
@@ -247,6 +251,7 @@ function performPlayerAction() {
         ]
       ];
 
+      if ($canManageGame) {
       $tableActions[] = [
         "label" => __('leaderboards_action_delete'),
         "icon" => "fas fa-trash",
@@ -258,6 +263,7 @@ function performPlayerAction() {
           return "openModal('modal-delete-leaderboard', onDeleteLeaderboardModalOpen, { leaderboardId: " . $leaderboard_id . ", leaderboardName: '" . $leaderboard_name . "', gameId: " . $gameId . " })";
         }
       ];
+      }
 
       $tableOptions = [
         "table_id" => "leaderboardsTable",
@@ -280,7 +286,7 @@ function performPlayerAction() {
         <?= ui_empty_state(__('leaderboards_empty_title'), [
           'icon' => 'fas fa-trophy',
           'description' => __('leaderboards_empty_desc'),
-          'action' => ui_button(__('leaderboards_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/games/' . $gameId . '/leaderboards/new']),
+          'action' => $canManageGame ? ui_button(__('leaderboards_empty_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'href' => '/games/' . $gameId . '/leaderboards/new']) : null,
         ]) ?>
       <?php }
     }

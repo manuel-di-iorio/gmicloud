@@ -54,10 +54,13 @@ if ($method === 'POST') {
 
   $player = null;
   if ($playerId > 0) {
-    $result = exec_query("SELECT player_id, username AS player_name, game_id FROM $dbTablePlayers WHERE player_id = ? LIMIT 1", ["i", $playerId]);
+    $result = exec_query(
+      "SELECT P.player_id, P.username AS player_name, P.game_id FROM $dbTablePlayers P WHERE P.player_id = ? AND (P.game_id = ? OR EXISTS (SELECT 1 FROM $dbTableScores S WHERE S.player_id = P.player_id AND S.game_id = ?)) LIMIT 1",
+      ["iii", $playerId, $gameId, $gameId]
+    );
     $player = $result->num_rows ? $result->fetch_assoc() : null;
     if (!$player) {
-      api_reply_error('Player not found', 'NotFoundError', 404);
+      api_reply_error('Player not found for this game', 'NotFoundError', 404);
     }
   } elseif ($playerName !== '') {
     if (mb_strlen($playerName) > 32) {

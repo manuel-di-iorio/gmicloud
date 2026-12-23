@@ -317,7 +317,7 @@ class Score {
     $sql = "DELETE S FROM $dbTableScores AS S
             INNER JOIN $dbTableGames AS G ON S.game_id = G.game_id
             LEFT JOIN $dbTableTeamMembers TM ON G.team_id = TM.team_id AND TM.user_id = ?
-            WHERE S.score_id = ? AND (G.user_id = ? OR TM.id IS NOT NULL)";
+            WHERE S.score_id = ? AND (G.user_id = ? OR TM.role = 'admin')";
 
     exec_query($sql, [ "iii", $userId, $scoreId, $userId ]);
   }
@@ -335,7 +335,7 @@ class Score {
     $sql = "DELETE S FROM $dbTableScores AS S
             INNER JOIN $dbTableGames AS G ON S.game_id = G.game_id
             LEFT JOIN $dbTableTeamMembers TM ON G.team_id = TM.team_id AND TM.user_id = ?
-            WHERE S.score_id IN ($placeholders) AND (G.user_id = ? OR TM.id IS NOT NULL)";
+            WHERE S.score_id IN ($placeholders) AND (G.user_id = ? OR TM.role = 'admin')";
 
     $params = array_merge(["i" . str_repeat("i", count($ids) + 1), $userId], $ids, [$userId]);
     exec_query($sql, $params);
@@ -349,7 +349,7 @@ class Score {
     $sql = "DELETE S FROM $dbTableScores AS S
             INNER JOIN $dbTableGames AS G ON S.game_id = G.game_id
             LEFT JOIN $dbTableTeamMembers TM ON G.team_id = TM.team_id AND TM.user_id = ?
-            WHERE S.game_id = ? AND (G.user_id = ? OR TM.id IS NOT NULL)";
+            WHERE S.game_id = ? AND (G.user_id = ? OR TM.role = 'admin')";
     $params = ["iii", $userId, $gameId, $userId];
 
     if (!is_null($leaderboardId)) {

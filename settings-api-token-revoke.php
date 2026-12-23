@@ -29,10 +29,10 @@ if (!ApiToken::revoke($tokenId, $userId)) {
   redirect("/settings", ["error" => "token_revoke_failed"]);
 }
 
-$ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? null;
+$ip = request_client_ip('');
 ApiToken::audit($userId, null, 'token.revoke', 'api_token', (string)$tokenId, [
   'name' => $token['name'],
   'token_prefix' => $token['token_prefix'],
-], is_string($ip) ? substr($ip, 0, 45) : null);
+], $ip !== '' ? $ip : null);
 
 redirect("/settings", ["success" => "token_revoked"]);

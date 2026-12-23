@@ -49,6 +49,8 @@ class LoginSession {
     $sql = "SELECT id, user_id, created_at, last_activity_at
             FROM $dbTableUserLoginSessions
             WHERE token_hash = ? AND user_id = ? AND revoked_at IS NULL
+              AND created_at >= DATE_SUB(NOW(), INTERVAL 365 DAY)
+              AND COALESCE(last_activity_at, created_at) >= DATE_SUB(NOW(), INTERVAL 30 DAY)
             LIMIT 1";
     $result = exec_query($sql, ["si", $tokenHash, $userId]);
     return $result->num_rows ? $result->fetch_assoc() : null;
@@ -89,7 +91,9 @@ class LoginSession {
 
     $sql = "SELECT COUNT(*) AS total
             FROM $dbTableUserLoginSessions
-            WHERE user_id = ? AND revoked_at IS NULL";
+            WHERE user_id = ? AND revoked_at IS NULL
+              AND created_at >= DATE_SUB(NOW(), INTERVAL 365 DAY)
+              AND COALESCE(last_activity_at, created_at) >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
     $result = exec_query($sql, ["i", $userId]);
     $row = $result ? $result->fetch_assoc() : null;
     return $row ? (int)$row["total"] : 0;
@@ -107,6 +111,8 @@ class LoginSession {
                    created_at, last_activity_at, revoked_at
             FROM $dbTableUserLoginSessions
             WHERE user_id = ? AND revoked_at IS NULL
+              AND created_at >= DATE_SUB(NOW(), INTERVAL 365 DAY)
+              AND COALESCE(last_activity_at, created_at) >= DATE_SUB(NOW(), INTERVAL 30 DAY)
             ORDER BY created_at DESC, id DESC
             LIMIT $limit OFFSET $offset";
     $result = exec_query($sql, ["i", $userId]);

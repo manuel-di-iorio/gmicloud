@@ -20,6 +20,10 @@ if (!$gameResult || !$gameResult->num_rows) {
   exit;
 }
 $game = $gameResult->fetch_assoc();
+$canManageGame = ((int)($game['user_id'] ?? 0) === (int)$user['id']);
+if (!$canManageGame && $game['team_id'] !== null) {
+  $canManageGame = Team::isAdmin((int)$game['team_id'], (int)$user['id']);
+}
 
 // Require leaderboard_id
 if (!isset($_GET["leaderboard_id"]) || !is_numeric($_GET["leaderboard_id"])) {

@@ -12,6 +12,11 @@ DirectorySlash Off
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # 0. Block dotfiles (except .well-known) and internal/sensitive paths
+  RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+  RewriteRule ^(cache|migrations|scripts|node_modules|models|app|routes|locales)(/|$) - [F]
+  RewriteRule ^lib/(?!tests\.php$) - [F]
+
   # 1. Internal areas are never served directly
   RewriteRule ^(includes|pages)(/|$) - [F]
 
@@ -60,6 +65,11 @@ AddType text/markdown;charset=utf-8 .md
   ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
 <IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
   <FilesMatch "\.(css|js|png|gif|jpe?g|webp|ico|ttf|woff2?|glb)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>

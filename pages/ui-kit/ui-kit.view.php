@@ -997,7 +997,10 @@ HTML
     <a href="/home" class="ds-sidebar__item ds-sidebar__item--active"><span class="navbar-item-label">Dashboard</span></a>
   </div>
   <div class="ds-sidebar__user">
-    <a href="/logout" class="ds-sidebar__logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    <form method="POST" action="/logout" style="margin:0">
+      <?= csrf_field() ?>
+      <button type="submit" class="ds-sidebar__logout" style="cursor:pointer;font-family:inherit"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </form>
   </div>
 </div>
 HTML

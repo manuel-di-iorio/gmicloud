@@ -9,6 +9,7 @@ require_once("models/Ban.php");
 require_once("models/SupportConversation.php");
 require_once("models/SupportMessage.php");
 require_once("assets/ui-kit/kit.php");
+require_once("lib/csrf.php");
 
 $isAdmin = isset($user["admin"]) && (int)$user["admin"] === 1;
 if (!$isAdmin) {
@@ -174,6 +175,7 @@ switch ($activeTab) {
     $migrateOutput = [];
 
     if ($run) {
+      csrf_validate_request();
       foreach ($migrations as $m) {
         if ($m['is_applied']) continue;
 

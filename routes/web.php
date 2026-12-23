@@ -8,7 +8,7 @@ return [
     ['name' => 'home.landing', 'methods' => ['GET'], 'path' => '/', 'handler' => 'app/Pages/landing.php'],
     ['name' => 'home.dashboard', 'methods' => ['GET'], 'path' => '/home', 'handler' => 'home.php'],
     ['name' => 'auth.login', 'methods' => ['GET'], 'path' => '/login', 'handler' => 'login.php'],
-    ['name' => 'auth.logout', 'methods' => ['GET', 'POST'], 'path' => '/logout', 'handler' => 'logout.php'],
+    ['name' => 'auth.logout', 'methods' => ['POST'], 'path' => '/logout', 'handler' => 'logout.php'],
     ['name' => 'approval', 'methods' => ['GET'], 'path' => '/approval', 'handler' => 'approval.php'],
     ['name' => 'support', 'methods' => ['GET'], 'path' => '/support', 'handler' => 'support.php'],
     ['name' => 'documentation', 'methods' => ['GET'], 'path' => '/documentation', 'handler' => 'documentation.php'],

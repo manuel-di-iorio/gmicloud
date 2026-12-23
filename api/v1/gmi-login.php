@@ -1,7 +1,7 @@
 <?php
 require_once("../../lib/db.php");
 require_once("../../lib/http.php");
-session_start();
+app_session_start();
 
 // Validate OAuth state parameter (CSRF protection)
 if (!isset($_GET["code"]) || !isset($_GET["state"]) || empty($_SESSION["oauth_state"]) || !hash_equals($_SESSION["oauth_state"], $_GET["state"])) {

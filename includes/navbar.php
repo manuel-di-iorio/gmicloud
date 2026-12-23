@@ -87,7 +87,10 @@ if ($selectedTeamId !== null && isset($user)) {
         <span class="ds-sidebar__user-name"><?= htmlspecialchars($user["username"]) ?></span>
       </div>
     </a>
-    <a href="/logout" class="ds-sidebar__logout" data-tippy-content="<?= __('nav_logout') ?>"><i class="fas fa-sign-out-alt"></i> <?= __('nav_logout') ?></a>
+    <form method="POST" action="/logout" style="margin:0">
+      <?= csrf_field() ?>
+      <button type="submit" class="ds-sidebar__logout" data-tippy-content="<?= __('nav_logout') ?>" style="cursor:pointer;font-family:inherit"><i class="fas fa-sign-out-alt"></i> <?= __('nav_logout') ?></button>
+    </form>
   <?php } else { ?>
     <a href="/login" class="ds-btn ds-btn--primary ds-btn--md ds-btn--full"><?= __('nav_login') ?></a>
   <?php } ?>

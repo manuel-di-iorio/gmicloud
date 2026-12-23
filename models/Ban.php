@@ -46,7 +46,7 @@ class Ban {
             FROM $dbTableBans AS B
             INNER JOIN $dbTableGames AS G ON B.game_id=G.game_id
             LEFT JOIN $dbTableTeamMembers TM ON G.team_id = TM.team_id AND TM.user_id=?
-            WHERE B.ban_id=? AND (G.user_id=? OR TM.id IS NOT NULL)";
+            WHERE B.ban_id=? AND (G.user_id=? OR TM.role = 'admin')";
 
     return exec_query($sql, [ "iii", $userId, $banId, $userId ]);
   }
@@ -61,7 +61,7 @@ class Ban {
     $sql = "DELETE B FROM $dbTableBans AS B
             INNER JOIN $dbTableGames AS G ON B.game_id=G.game_id
             LEFT JOIN $dbTableTeamMembers TM ON G.team_id = TM.team_id AND TM.user_id=?
-            WHERE B.ban_id=? AND (G.user_id=? OR TM.id IS NOT NULL)";
+            WHERE B.ban_id=? AND (G.user_id=? OR TM.role = 'admin')";
     exec_query($sql, [ "iii", $userId, $banId, $userId ]);
   }
 

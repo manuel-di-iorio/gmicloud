@@ -1,5 +1,7 @@
 <?php
 require_once(__DIR__ . "/ipLocation.php");
+require_once(__DIR__ . "/request.php");
+require_once(__DIR__ . "/playerToken.php");
 
 function insert_score($params) {
   [
@@ -61,6 +63,10 @@ function process_score_submission(array $params): array {
     return ['ok' => false, 'error' => 'Missing parameters', 'code' => 'ValidationError', 'status' => 400];
   }
 
+  if (!is_string($params["hash"])) {
+    return ['ok' => false, 'error' => 'Invalid hash provided', 'code' => 'ValidationError', 'status' => 400];
+  }
+
   $gameId = (int)$params["game"];
   $score = (string)$params["score"];
   $clientHash = $params["hash"];
@@ -79,20 +85,15 @@ function process_score_submission(array $params): array {
   $userId = null;
   $playerName = null;
 
-  if ($token) {
-    try {
-      $tokenData = json_decode(aes_decrypt($token, true), true);
-      if (isset($tokenData["id"])) {
-        $userResult = User::getById($tokenData["id"]);
-        if ($userResult->num_rows) {
-          $loggedUser = $userResult->fetch_assoc();
-          $userId = (int)$loggedUser["id"];
-          $playerName = $loggedUser["username"];
-        }
+  if (is_string($token) && $token !== '') {
+    $tokenData = player_token_read($token);
+    if ($tokenData !== null && isset($tokenData["id"])) {
+      $userResult = User::getById((string)$tokenData["id"]);
+      if ($userResult->num_rows) {
+        $loggedUser = $userResult->fetch_assoc();
+        $userId = (int)$loggedUser["id"];
+        $playerName = $loggedUser["username"];
       }
-    } catch (Exception $e) {
-      $userId = null;
-      $playerName = null;
     }
   }
 
@@ -167,7 +168,7 @@ function process_score_submission(array $params): array {
 
   $score = floatval($score);
 
-  $ip = $_SERVER["HTTP_CF_CONNECTING_IP"] ?? $_SERVER["REMOTE_ADDR"] ?? "N/A";
+  $ip = request_client_ip("N/A");
   $countryCode = ip_location_country_code_for_request($ip !== "N/A" ? $ip : null);
   $country = ip_location_display_name($countryCode, 'it');
 

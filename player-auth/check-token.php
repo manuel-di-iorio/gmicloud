@@ -4,6 +4,7 @@ require_once("../lib/db.php");
 require_once("../models/User.php");
 require_once("../models/Player.php");
 require_once("../models/Ban.php");
+require_once("../lib/playerToken.php");
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json");
@@ -20,11 +21,11 @@ if (!isset($_GET["game"]) || empty($_GET["game"])) {
   api_reply_error("Missing game parameter", "ValidationError", 400);
 }
 
-$token = $_GET["token"];
+$token = is_string($_GET["token"] ?? null) ? $_GET["token"] : '';
 $gameId = (int)$_GET["game"];
 
 try {
-  $tokenData = json_decode(aes_decrypt($token, true), true);
+  $tokenData = player_token_read($token);
   if (!isset($tokenData["id"])) {
     echo json_encode(["status" => 200, "valid" => false]);
     exit;
@@ -33,7 +34,7 @@ try {
   $userResult = User::getById((string)$tokenData["id"]);
   if ($userResult->num_rows) {
     $user = $userResult->fetch_assoc();
-    $encryptedToken = aes_encrypt(json_encode(["id" => (int)$user["id"]]), true);
+    $encryptedToken = player_token_create((int)$user["id"]);
     $approved = (bool)$user["approved"];
 
     $playerResult = Player::getByUserId((int)$user["id"]);

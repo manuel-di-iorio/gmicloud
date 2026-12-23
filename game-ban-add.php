@@ -19,7 +19,7 @@ if (!isset($_POST["player_id"]) || !isset($_POST["game_id"])) {
 $playerId = (int)$_POST["player_id"];
 $gameId = (int)$_POST["game_id"];
 
-$result = Game::getByIdWithAccess($gameId, $user["id"]);
+$result = Game::getByIdForWrite($gameId, $user["id"]);
 if (!$result || !$result->num_rows) {
   redirect("games.php");
   exit;

@@ -48,7 +48,7 @@ if (isset($_POST["action"]) && $_POST["action"] === "export") {
     $rows[] = [
       base64_encode($record["username"]),
       $record["score"],
-      isset($record["ip"]) ? aes_encrypt($record["ip"]) : "",
+      isset($record["ip"]) ? aes_encrypt((string)$record["ip"], true) : "",
       $record["ip_country"],
       $record["created_at"],
       $record["sign"],

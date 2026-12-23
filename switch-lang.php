@@ -1,6 +1,7 @@
 <?php
 require_once("lib/config.php");
 require_once("lib/getLang.php");
+require_once("lib/request.php");
 
 $go = $_GET["go"] ?? "";
 $lang = $_GET["lang"] ?? "";
@@ -20,7 +21,7 @@ if (!is_string($go) || strlen($go) < 1 || $go[0] !== "/" || (strlen($go) > 1 && 
   exit;
 }
 
-setcookie("lang", $lang, time() + 60 * 60 * 24 * 365, "/", "", false, true);
+setcookie("lang", $lang, app_cookie_options(time() + 60 * 60 * 24 * 365, true));
 
 redirect("" . $go);
 exit;

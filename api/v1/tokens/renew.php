@@ -29,7 +29,13 @@ if (array_key_exists('expires_in_days', $data) && $data['expires_in_days'] !== n
     api_reply_error('Parameter expires_in_days must be between 1 and ' . API_TOKEN_MAX_EXPIRY_DAYS, 'ValidationError', 400);
   }
 }
-$revokePrevious = !empty($data['revoke_previous']);
+$revokePrevious = false;
+if (array_key_exists('revoke_previous', $data) && $data['revoke_previous'] !== null) {
+  if (!is_bool($data['revoke_previous'])) {
+    api_reply_error('Parameter revoke_previous must be a boolean', 'ValidationError', 400);
+  }
+  $revokePrevious = $data['revoke_previous'];
+}
 
 try {
   $created = api_token_create($ctx['user_id'], (string)$ctx['name'], $ctx['scopes'], $expiresInDays);

@@ -10,6 +10,10 @@ require_once(__DIR__ . "/../models/LoginSession.php");
 require_once(__DIR__ . "/../models/ApiToken.php");
 require_once(__DIR__ . "/../lib/apiTokens.php");
 require_once("loginSession.php");
+require_once(__DIR__ . "/request.php");
+require_once(__DIR__ . "/session.php");
+require_once(__DIR__ . "/securityHeaders.php");
+app_send_csp_header();
 require_once(__DIR__ . "/avatar.php");
 
 // Enable the MYSQL Error strict reporting
@@ -35,13 +39,15 @@ if (!isset($apiMode) && !isset($user) && isset($_COOKIE["user"])) {
         
         // Logout the user if it does not exists anymore
         if (is_null($user)) {
-            header("Location: /logout");
+            login_cookie_clear();
+            header("Location: /");
             exit;
         }
 
         // Reject revoked sessions and upgrade legacy cookies to tracked sessions.
         if (!login_session_validate_payload($cookieUser, (int)$user["id"], true)) {
-            header("Location: /logout");
+            login_cookie_clear();
+            header("Location: /");
             exit;
         }
 
@@ -71,7 +77,9 @@ if (!isset($apiMode) && !isset($user) && isset($_COOKIE["user"])) {
             }
         }
     } catch (Exception $e) {
-        setcookie("user", "", time() - 3600, "/", "", false, true);
+        if (!headers_sent()) {
+            setcookie("user", "", app_cookie_options(time() - 3600, true));
+        }
         exit("Session error.");
     }
 }

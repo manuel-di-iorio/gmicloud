@@ -2,6 +2,7 @@
 $apiMode = true;
 require_once("../lib/db.php");
 require_once("../models/User.php");
+require_once("../lib/playerToken.php");
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json");
@@ -28,7 +29,7 @@ if ($result->num_rows) {
   $row = $result->fetch_assoc();
   if ($row["user_id"]) {
     // Login completed - return token + username
-    $encryptedToken = aes_encrypt(json_encode(["id" => (int)$row["user_id"]]), true);
+    $encryptedToken = player_token_create((int)$row["user_id"]);
     $userResult = User::getById((string)$row["user_id"]);
     $username = "";
     if ($userResult->num_rows) {
