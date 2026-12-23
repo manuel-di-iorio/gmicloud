@@ -138,7 +138,37 @@ du classement ou `DELETE`) et sont écrites dans le journal d'audit. Les jetons
 ne renvoient jamais le `client_secret` d'un jeu ; lisez-le dans le tableau de
 bord lorsque vous devez configurer le client du jeu.
 
-## 6. Renouvelez avant l'expiration
+## 6. Gérez les équipes (facultatif)
+
+La lecture des équipes nécessite `teams:read` ; l'écriture nécessite
+`teams:write` et le rôle d'administrateur de l'équipe. Les membres de l'équipe
+peuvent lire leurs équipes ; seuls les administrateurs peuvent renommer ou
+supprimer une équipe et ajouter ou retirer des membres.
+
+```bash
+# Liste tes équipes (teams:read)
+curl "$GMI_HOST/api/v1/teams" -H "Authorization: Bearer $GMI_TOKEN"
+
+# Crée une équipe (teams:write)
+curl -X POST "$GMI_HOST/api/v1/teams" \
+  -H "Authorization: Bearer $GMI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Esports"}'
+
+# Ajoute un membre par Discord ID (teams:write)
+curl -X POST "$GMI_HOST/api/v1/teams/7/members" \
+  -H "Authorization: Bearer $GMI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"discord_id":"123456789012345678","role":"member"}'
+
+# Supprime une équipe (teams:write, confirm = nom actuel de l'équipe)
+curl -X DELETE "$GMI_HOST/api/v1/teams/7" \
+  -H "Authorization: Bearer $GMI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"confirm":"Esports"}'
+```
+
+## 7. Renouvelez avant l'expiration
 
 Les jetons durent au maximum 90 jours. Renouvelez depuis l'automatisation avec
 le jeton actuel :
@@ -155,7 +185,7 @@ passez `GMI_TOKEN` à la nouvelle valeur et laissez l'ancien jeton expirer (ou
 envoyez `revoke_previous: true`). Si une requête renvoie `401 InvalidToken`,
 créez un nouveau jeton dans `/settings`.
 
-## 7. Gestion des erreurs
+## 8. Gestion des erreurs
 
 - `401` / `403` : corrigez ou faites tourner le jeton, ou ajoutez la portée
   manquante.

@@ -1021,6 +1021,10 @@
   "api_token_scope_leaderboards_read_desc": "Lee las tablas de clasificación y su configuración.",
   "api_token_scope_analytics_read": "Leer estadísticas",
   "api_token_scope_analytics_read_desc": "Lee estadísticas agregadas del juego (puntuaciones, jugadores, bloqueos).",
+  "api_token_scope_players_read": "Leer bloqueos",
+  "api_token_scope_players_read_desc": "Lista los bloqueos de jugadores.",
+  "api_token_scope_teams_read": "Leer equipos",
+  "api_token_scope_teams_read_desc": "Lee tus equipos y sus miembros.",
   "api_token_scope_games_write": "Gestionar juegos",
   "api_token_scope_games_write_desc": "Crea, renombra y elimina juegos, activa la autenticación de jugador y muévelos entre equipos.",
   "api_token_scope_leaderboards_write": "Gestionar tablas",
@@ -1028,5 +1032,7 @@
   "api_token_scope_scores_write": "Gestionar puntuaciones",
   "api_token_scope_scores_write_desc": "Envía, edita y elimina puntuaciones de jugadores.",
   "api_token_scope_players_write": "Gestionar bloqueos",
-  "api_token_scope_players_write_desc": "Lista, añade y elimina bloqueos de jugadores."
+  "api_token_scope_players_write_desc": "Añade y elimina bloqueos de jugadores.",
+  "api_token_scope_teams_write": "Gestionar equipos",
+  "api_token_scope_teams_write_desc": "Crea, renombra y elimina equipos y gestiona sus miembros."
 }

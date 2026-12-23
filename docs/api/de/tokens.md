@@ -24,17 +24,25 @@ Spieler-Tokens.
 | `scores:read` | `GET /api/v1/scores`, `GET /api/v1/games/{game}/scores` (auch Spiele mit Spieler-Authentifizierung und private Bestenlisten für Eigentümer/Teammitglieder) |
 | `leaderboards:read` | `GET /api/v1/games/{game}/leaderboards`, `GET /api/v1/games/{game}/leaderboards/{leaderboard}` |
 | `analytics:read` | `GET /api/v1/games/{game}/analytics` |
+| `players:read` | `GET /api/v1/games/{game}/bans` |
+| `teams:read` | `GET /api/v1/teams`, `GET /api/v1/teams/{team}`, `GET /api/v1/teams/{team}/members` |
 | `games:write` | `POST /api/v1/games`, `PATCH /api/v1/games/{game}`, `DELETE /api/v1/games/{game}` |
 | `leaderboards:write` | `POST`, `PATCH`, `DELETE` unter `/api/v1/games/{game}/leaderboards` |
 | `scores:write` | `POST /api/v1/scores` (Verwaltungsmodus), `PATCH`/`DELETE /api/v1/games/{game}/scores/{score}` |
-| `players:write` | `GET`/`POST /api/v1/games/{game}/bans`, `DELETE /api/v1/games/{game}/bans/{ban}` |
+| `players:write` | `POST /api/v1/games/{game}/bans`, `DELETE /api/v1/games/{game}/bans/{ban}` |
+| `teams:write` | `POST /api/v1/teams`, `PATCH`/`DELETE /api/v1/teams/{team}`, `POST /api/v1/teams/{team}/members`, `DELETE /api/v1/teams/{team}/members/{user}` |
+
+Team-Endpunkte stehen Teammitgliedern offen (`teams:read`); nur Team-Admins
+können ein Team oder seine Mitglieder ändern (`teams:write`).
 
 Schreib-Scopes sind mächtig. Vergib nur, was ein Agent braucht. Destruktive
 Anfragen benötigen ein ausdrückliches Bestätigungsfeld im JSON-Body:
 
 - Spiel löschen: `confirm` = aktueller Spielname;
 - Bestenliste löschen: `confirm` = aktueller Name der Bestenliste;
-- Score löschen oder Ban entfernen: `confirm` = `DELETE`.
+- Score löschen oder Ban entfernen: `confirm` = `DELETE`;
+- Team löschen: `confirm` = aktueller Teamname;
+- Teammitglied entfernen: `confirm` = `DELETE`.
 
 Alle erfolgreichen Schreibvorgänge mit Token werden an `api_audit_log` angehängt
 (Benutzer, Token-ID, Aktion, Ressource, Zeitstempel, IP).

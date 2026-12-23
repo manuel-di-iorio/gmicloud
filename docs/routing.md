@@ -142,7 +142,11 @@ Every `/api/*` response also carries `Access-Control-Allow-Origin: *`.
 | GET, POST | `/api/v1/games/{game}/leaderboards` | `api/v1/games/leaderboards.php` | Bearer `leaderboards:read` / `leaderboards:write` |
 | GET, PATCH, DELETE | `/api/v1/games/{game}/leaderboards/{leaderboard}` | `api/v1/games/leaderboard.php` | Bearer; DELETE needs `confirm=<leaderboard name>` |
 | GET | `/api/v1/games/{game}/analytics` | `api/v1/games/analytics.php` | Bearer `analytics:read` |
-| GET, POST | `/api/v1/games/{game}/bans` | `api/v1/games/bans.php` | Bearer `players:write` (and `games:read` for list) |
+| GET, POST | `/api/v1/games/{game}/bans` | `api/v1/games/bans.php` | Bearer `players:read` (GET) / `players:write` (POST) |
+| GET, POST | `/api/v1/teams` | `api/v1/teams/index.php` | Bearer `teams:read` (GET) / `teams:write` (POST) |
+| GET, PATCH, DELETE | `/api/v1/teams/{team}` | `api/v1/teams/show.php` | Bearer `teams:read` (GET) / `teams:write` (PATCH, DELETE with `confirm=<team name>`) |
+| GET, POST | `/api/v1/teams/{team}/members` | `api/v1/teams/members.php` | Bearer `teams:read` (GET) / `teams:write` (POST) |
+| DELETE | `/api/v1/teams/{team}/members/{user}` | `api/v1/teams/member.php` | Bearer `teams:write` with `confirm=DELETE` |
 | DELETE | `/api/v1/games/{game}/bans/{ban}` | `api/v1/games/ban.php` | Bearer; `confirm=DELETE` |
 | PATCH, DELETE | `/api/v1/games/{game}/scores/{score}` | `api/v1/scores/manage.php` | Bearer `scores:write`; DELETE `confirm=DELETE` |
 | POST | `/api/v1/tokens/renew` | `api/v1/tokens/renew.php` | Bearer token; same name/scopes, 1–90 days, optional `revoke_previous` |

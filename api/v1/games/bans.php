@@ -1,5 +1,5 @@
 <?php
-// GET  /api/v1/games/{game}/bans (players:write) - list player bans
+// GET  /api/v1/games/{game}/bans (players:read) - list player bans
 // POST /api/v1/games/{game}/bans (players:write) - ban a player and delete their scores for this game
 require_once(__DIR__ . "/../../../lib/db.php");
 require_once(__DIR__ . "/../../../lib/apiAuth.php");
@@ -19,7 +19,7 @@ if ($gameId <= 0) {
 }
 
 if ($method === 'GET') {
-  $ctx = api_authenticate_bearer(['players:write'], false, [120, 60]);
+  $ctx = api_authenticate_bearer(['players:read'], false, [120, 60]);
   if (!api_game_for_read($gameId, $ctx['user_id'])) {
     api_reply_error('Game not found', 'NotFoundError', 404);
   }

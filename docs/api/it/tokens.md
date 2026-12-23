@@ -23,17 +23,25 @@ non sostituiscono il `client_secret` del gioco né i player token.
 | `scores:read` | `GET /api/v1/scores`, `GET /api/v1/games/{game}/scores` (anche giochi con autenticazione giocatore e classifiche private per proprietario/membri del team) |
 | `leaderboards:read` | `GET /api/v1/games/{game}/leaderboards`, `GET /api/v1/games/{game}/leaderboards/{leaderboard}` |
 | `analytics:read` | `GET /api/v1/games/{game}/analytics` |
+| `players:read` | `GET /api/v1/games/{game}/bans` |
+| `teams:read` | `GET /api/v1/teams`, `GET /api/v1/teams/{team}`, `GET /api/v1/teams/{team}/members` |
 | `games:write` | `POST /api/v1/games`, `PATCH /api/v1/games/{game}`, `DELETE /api/v1/games/{game}` |
 | `leaderboards:write` | `POST`, `PATCH`, `DELETE` sotto `/api/v1/games/{game}/leaderboards` |
 | `scores:write` | `POST /api/v1/scores` (modalità gestione), `PATCH`/`DELETE /api/v1/games/{game}/scores/{score}` |
-| `players:write` | `GET`/`POST /api/v1/games/{game}/bans`, `DELETE /api/v1/games/{game}/bans/{ban}` |
+| `players:write` | `POST /api/v1/games/{game}/bans`, `DELETE /api/v1/games/{game}/bans/{ban}` |
+| `teams:write` | `POST /api/v1/teams`, `PATCH`/`DELETE /api/v1/teams/{team}`, `POST /api/v1/teams/{team}/members`, `DELETE /api/v1/teams/{team}/members/{user}` |
+
+Gli endpoint dei team sono accessibili ai membri del team (`teams:read`); solo
+gli admin del team possono modificare un team o i suoi membri (`teams:write`).
 
 Gli scope di scrittura sono potenti. Concedi solo ciò che serve a un agente. Le
 richieste distruttive richiedono un campo di conferma esplicito nel corpo JSON:
 
 - eliminare un gioco: `confirm` = nome attuale del gioco;
 - eliminare una classifica: `confirm` = nome attuale della classifica;
-- eliminare un punteggio o rimuovere un ban: `confirm` = `DELETE`.
+- eliminare un punteggio o rimuovere un ban: `confirm` = `DELETE`;
+- eliminare un team: `confirm` = nome attuale del team;
+- rimuovere un membro del team: `confirm` = `DELETE`.
 
 Tutte le scritture riuscite con token vengono aggiunte a `api_audit_log`
 (utente, id token, azione, risorsa, timestamp, IP).

@@ -137,7 +137,37 @@ juego, nombre de la clasificación o `DELETE`) y se escriben en el registro de
 auditoría. Los tokens nunca devuelven el `client_secret` de un juego; léelo en
 el panel cuando necesites configurar el cliente del juego.
 
-## 6. Renueva antes de la caducidad
+## 6. Gestiona equipos (opcional)
+
+La lectura de equipos requiere `teams:read`; la escritura requiere `teams:write`
+y el rol de administrador del equipo. Los miembros del equipo pueden leer sus
+equipos; solo los administradores pueden renombrar o eliminar un equipo y
+añadir o quitar miembros.
+
+```bash
+# Lista tus equipos (teams:read)
+curl "$GMI_HOST/api/v1/teams" -H "Authorization: Bearer $GMI_TOKEN"
+
+# Crea un equipo (teams:write)
+curl -X POST "$GMI_HOST/api/v1/teams" \
+  -H "Authorization: Bearer $GMI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Esports"}'
+
+# Añade un miembro por Discord ID (teams:write)
+curl -X POST "$GMI_HOST/api/v1/teams/7/members" \
+  -H "Authorization: Bearer $GMI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"discord_id":"123456789012345678","role":"member"}'
+
+# Elimina un equipo (teams:write, confirm = nombre actual del equipo)
+curl -X DELETE "$GMI_HOST/api/v1/teams/7" \
+  -H "Authorization: Bearer $GMI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"confirm":"Esports"}'
+```
+
+## 7. Renueva antes de la caducidad
 
 Los tokens duran como máximo 90 días. Renueva desde la automatización con el
 token actual:
@@ -154,7 +184,7 @@ La respuesta contiene el nuevo `token` en claro una sola vez. Guárdalo, cambia
 `revoke_previous: true`). Si una petición devuelve `401 InvalidToken`, crea un
 token nuevo en `/settings`.
 
-## 7. Manejo de errores
+## 8. Manejo de errores
 
 - `401` / `403`: corrige o rota el token, o añade el alcance que falta.
 - `429`: espera `Retry-After` segundos y reintenta con retroceso exponencial.

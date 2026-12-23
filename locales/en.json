@@ -1021,6 +1021,10 @@
   "api_token_scope_leaderboards_read_desc": "Read leaderboards and their settings.",
   "api_token_scope_analytics_read": "Read analytics",
   "api_token_scope_analytics_read_desc": "Read aggregate game statistics (scores, players, bans).",
+  "api_token_scope_players_read": "Read bans",
+  "api_token_scope_players_read_desc": "List player bans.",
+  "api_token_scope_teams_read": "Read teams",
+  "api_token_scope_teams_read_desc": "Read your teams and their members.",
   "api_token_scope_games_write": "Manage games",
   "api_token_scope_games_write_desc": "Create, rename and delete games, toggle player auth and move them between teams.",
   "api_token_scope_leaderboards_write": "Manage leaderboards",
@@ -1028,5 +1032,7 @@
   "api_token_scope_scores_write": "Manage scores",
   "api_token_scope_scores_write_desc": "Submit, edit and delete scores for players.",
   "api_token_scope_players_write": "Manage bans",
-  "api_token_scope_players_write_desc": "List, add and remove player bans."
+  "api_token_scope_players_write_desc": "Add and remove player bans.",
+  "api_token_scope_teams_write": "Manage teams",
+  "api_token_scope_teams_write_desc": "Create, rename and delete teams and manage their members."
 }

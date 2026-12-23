@@ -157,8 +157,8 @@ Account owners create scoped API tokens in `/settings` (card **API tokens**). Th
 
 Scopes:
 
-- Read: `games:read`, `scores:read`, `leaderboards:read`, `analytics:read`
-- Write: `games:write`, `leaderboards:write`, `scores:write`, `players:write`
+- Read: `games:read`, `scores:read`, `leaderboards:read`, `analytics:read`, `players:read`, `teams:read`
+- Write: `games:write`, `leaderboards:write`, `scores:write`, `players:write`, `teams:write`
 
 Management endpoints (Bearer token, owned or team resources; team members can read, team admins and owners can write):
 
@@ -169,12 +169,16 @@ Management endpoints (Bearer token, owned or team resources; team members can re
 | `/api/v1/games/{game}/leaderboards` | GET, POST | `leaderboards:read`, `leaderboards:write` |
 | `/api/v1/games/{game}/leaderboards/{leaderboard}` | GET, PATCH, DELETE | `leaderboards:read`, `leaderboards:write` |
 | `/api/v1/games/{game}/analytics` | GET | `analytics:read` |
-| `/api/v1/games/{game}/bans` | GET, POST | `games:read`, `players:write` |
+| `/api/v1/games/{game}/bans` | GET, POST | `players:read`, `players:write` |
 | `/api/v1/games/{game}/bans/{ban}` | DELETE | `players:write` |
+| `/api/v1/teams` | GET, POST | `teams:read`, `teams:write` |
+| `/api/v1/teams/{team}` | GET, PATCH, DELETE | `teams:read`, `teams:write` |
+| `/api/v1/teams/{team}/members` | GET, POST | `teams:read`, `teams:write` |
+| `/api/v1/teams/{team}/members/{user}` | DELETE | `teams:write` |
 | `/api/v1/games/{game}/scores/{score}` | PATCH, DELETE | `scores:write` |
 | `/api/v1/tokens/renew` | POST | any valid token |
 
-Destructive calls need explicit confirmation: game delete = current game name, leaderboard delete = current leaderboard name, score/ban delete = `DELETE`; the only leaderboard of a game cannot be deleted. Writes are recorded in `api_audit_log`; token/audit tables come from migration `020_create_api_tokens.php`, which must run before the code that reads them is deployed. See [`docs/api/tokens.md`](docs/api/tokens.md), [`docs/api/authentication.md`](docs/api/authentication.md), [`docs/api/errors.md`](docs/api/errors.md) and [`docs/api/agent-quickstart.md`](docs/api/agent-quickstart.md).
+Destructive calls need explicit confirmation: game delete = current game name, leaderboard delete = current leaderboard name, team delete = current team name, score/ban/member delete = `DELETE`; the only leaderboard of a game cannot be deleted. Writes are recorded in `api_audit_log`; token/audit tables come from migration `020_create_api_tokens.php`, which must run before the code that reads them is deployed. See [`docs/api/tokens.md`](docs/api/tokens.md), [`docs/api/authentication.md`](docs/api/authentication.md), [`docs/api/errors.md`](docs/api/errors.md) and [`docs/api/agent-quickstart.md`](docs/api/agent-quickstart.md).
 
 ## Testing
 

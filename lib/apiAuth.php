@@ -240,6 +240,57 @@ function api_game_payload(array $row): array {
   ];
 }
 
+/** Public team representation. */
+function api_team_payload(array $row): array {
+  return [
+    'team_id' => (int)($row['team_id'] ?? 0),
+    'name' => (string)($row['name'] ?? ''),
+    'role' => (string)($row['role'] ?? 'member'),
+    'member_count' => (int)($row['member_count'] ?? 0),
+    'created_at' => $row['created_at'] ?? null,
+    'updated_at' => $row['updated_at'] ?? null,
+  ];
+}
+
+/** Public team member representation (never includes Discord IDs). */
+function api_team_member_payload(array $row): array {
+  return [
+    'membership_id' => (int)($row['id'] ?? 0),
+    'user_id' => (int)($row['user_id'] ?? 0),
+    'username' => (string)($row['username'] ?? ''),
+    'role' => (string)($row['role'] ?? 'member'),
+    'created_at' => $row['created_at'] ?? null,
+  ];
+}
+
+/** Team readable by the user (any member), with the user's role and member count. */
+function api_team_for_read(int $teamId, int $userId): ?array {
+  $team = Team::getById($teamId);
+  if (!$team) {
+    return null;
+  }
+  $memberResult = Team::getMember($teamId, $userId);
+  if (!$memberResult || !$memberResult->num_rows) {
+    return null;
+  }
+  $member = $memberResult->fetch_assoc();
+  $team['role'] = (string)($member['role'] ?? 'member');
+  $team['member_count'] = Team::countMembers($teamId);
+  return $team;
+}
+
+/** Require a team admin for write operations (404 for non-members, 403 for members). */
+function api_team_require_admin(int $teamId, int $userId): array {
+  $team = Team::getById($teamId);
+  if (!$team || !Team::isMember($teamId, $userId)) {
+    api_reply_error('Team not found', 'NotFoundError', 404);
+  }
+  if (!Team::isAdmin($teamId, $userId)) {
+    api_reply_error('Team admin role required', 'AuthorizationError', 403);
+  }
+  return $team;
+}
+
 /** Require the explicit confirmation value for destructive actions. */
 function api_require_confirmation(string $provided, string $expected, string $field = 'confirm'): void {
   if ($expected === '' || !hash_equals($expected, $provided)) {

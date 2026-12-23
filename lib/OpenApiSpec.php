@@ -9,7 +9,7 @@
  */
 final class OpenApiSpec
 {
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.2.0';
 
     public static function build(?string $host = null): array
     {
@@ -29,7 +29,7 @@ final class OpenApiSpec
                 'description' => "Public REST API for GMI Scores.\n\n"
                     . "- Game clients submit and read scores with a game hash: `sha1(signed_string + client_secret)`. Player names are Base64-encoded before signing and URL-encoded in forms/query strings; JSON bodies keep the raw Base64 value.\n"
                     . "- Player authentication uses the `/player-auth/*` flow and an opaque encrypted player token.\n"
-                    . "- Account owners and team admins can manage their games with API tokens created in `/settings` (`Authorization: Bearer gmi_...`). Tokens are hashed at rest, expire after at most 90 days and can be renewed with `POST /api/v1/tokens/renew`.\n\n"
+                    . "- Account owners and team admins can manage their games and teams with API tokens created in `/settings` (`Authorization: Bearer gmi_...`). Tokens are hashed at rest, expire after at most 90 days and can be renewed with `POST /api/v1/tokens/renew`.\n\n"
                     . "Machine-readable companion documents: `/llms.txt`, `/llms-full.txt`, `/docs/api` (Swagger UI) and `/docs/api/*.md`. "
                     . "Legacy `.php` endpoints and `/api/internal/*` stay available for compatibility but are intentionally not part of this public specification.",
                 'contact' => ['name' => 'GMI Cloud', 'url' => 'https://gmicloud.altervista.org/documentation'],
@@ -44,6 +44,7 @@ final class OpenApiSpec
                 ['name' => 'Leaderboards', 'description' => 'Leaderboard management (Bearer API token)'],
                 ['name' => 'Analytics', 'description' => 'Aggregate game statistics (Bearer API token)'],
                 ['name' => 'Bans', 'description' => 'Player ban management (Bearer API token)'],
+                ['name' => 'Teams', 'description' => 'Team and team member management (Bearer API token)'],
                 ['name' => 'Tokens', 'description' => 'Account API token renewal'],
             ],
             'paths' => self::paths(),
@@ -612,7 +613,8 @@ final class OpenApiSpec
                 'get' => [
                     'tags' => ['Bans'],
                     'operationId' => 'listBans',
-                    'summary' => 'List player bans for a game (players:write)',
+                    'summary' => 'List player bans for a game (players:read)',
+                    'description' => 'Game owner or team member. Read-only scope players:read.',
                     'security' => $bearer,
                     'parameters' => [['$ref' => '#/components/parameters/GamePath']],
                     'responses' => array_merge([
@@ -643,6 +645,118 @@ final class OpenApiSpec
                     'parameters' => [
                         ['$ref' => '#/components/parameters/GamePath'],
                         ['$ref' => '#/components/parameters/BanPath'],
+                    ],
+                    'requestBody' => self::jsonBody('ConfirmDeleteRequest', 'Explicit confirmation: {"confirm":"DELETE"}'),
+                    'responses' => array_merge([
+                        '200' => self::json('MessageResponse'),
+                    ], self::authErrors(), self::standardErrors()),
+                ],
+            ],
+
+            '/api/v1/teams' => [
+                'get' => [
+                    'tags' => ['Teams'],
+                    'operationId' => 'listTeams',
+                    'summary' => 'List your teams (teams:read)',
+                    'description' => 'Returns the teams where the token user is a member, with the user role and member count.',
+                    'security' => $bearer,
+                    'parameters' => [
+                        ['name' => 'name', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string'], 'description' => 'Filter by team name (substring)'],
+                    ],
+                    'responses' => array_merge([
+                        '200' => self::json('TeamList'),
+                    ], self::authErrors(), self::standardErrors()),
+                    'x-codeSamples' => [
+                        ['lang' => 'cURL', 'label' => 'List teams', 'source' => "curl \"\$GMI_HOST/api/v1/teams\" -H \"Authorization: Bearer \$GMI_TOKEN\""],
+                    ],
+                ],
+                'post' => [
+                    'tags' => ['Teams'],
+                    'operationId' => 'createTeam',
+                    'summary' => 'Create a team (teams:write)',
+                    'description' => 'Creates a team. The token user becomes a team admin. Audited.',
+                    'security' => $bearer,
+                    'requestBody' => self::jsonBody('TeamCreateRequest'),
+                    'responses' => array_merge([
+                        '201' => self::json('TeamResponse', 'Team created'),
+                    ], self::authErrors(), self::standardErrors()),
+                ],
+            ],
+
+            '/api/v1/teams/{team}' => [
+                'get' => [
+                    'tags' => ['Teams'],
+                    'operationId' => 'getTeam',
+                    'summary' => 'Get a team (teams:read)',
+                    'description' => 'Team members only.',
+                    'security' => $bearer,
+                    'parameters' => [['$ref' => '#/components/parameters/TeamPath']],
+                    'responses' => array_merge([
+                        '200' => self::json('TeamResponse'),
+                    ], self::authErrors(), self::standardErrors()),
+                ],
+                'patch' => [
+                    'tags' => ['Teams'],
+                    'operationId' => 'updateTeam',
+                    'summary' => 'Rename a team (teams:write)',
+                    'description' => 'Team admin only. Audited.',
+                    'security' => $bearer,
+                    'parameters' => [['$ref' => '#/components/parameters/TeamPath']],
+                    'requestBody' => self::jsonBody('TeamUpdateRequest'),
+                    'responses' => array_merge([
+                        '200' => self::json('TeamResponse'),
+                    ], self::authErrors(), self::standardErrors()),
+                ],
+                'delete' => [
+                    'tags' => ['Teams'],
+                    'operationId' => 'deleteTeam',
+                    'summary' => 'Delete a team (teams:write)',
+                    'description' => 'Destructive action. Team admin only. Requires `confirm` equal to the current team name. Games of the team are detached (team_id becomes null). Audited.',
+                    'security' => $bearer,
+                    'parameters' => [['$ref' => '#/components/parameters/TeamPath']],
+                    'requestBody' => self::jsonBody('TeamDeleteRequest', 'Explicit confirmation with the team name'),
+                    'responses' => array_merge([
+                        '200' => self::json('MessageResponse'),
+                    ], self::authErrors(), self::standardErrors()),
+                ],
+            ],
+
+            '/api/v1/teams/{team}/members' => [
+                'get' => [
+                    'tags' => ['Teams'],
+                    'operationId' => 'listTeamMembers',
+                    'summary' => 'List team members (teams:read)',
+                    'description' => 'Team members only.',
+                    'security' => $bearer,
+                    'parameters' => [['$ref' => '#/components/parameters/TeamPath']],
+                    'responses' => array_merge([
+                        '200' => self::json('TeamMemberList'),
+                    ], self::authErrors(), self::standardErrors()),
+                ],
+                'post' => [
+                    'tags' => ['Teams'],
+                    'operationId' => 'addTeamMember',
+                    'summary' => 'Add a team member (teams:write)',
+                    'description' => 'Team admin only. Looks up the target account by Discord user ID. Audited.',
+                    'security' => $bearer,
+                    'parameters' => [['$ref' => '#/components/parameters/TeamPath']],
+                    'requestBody' => self::jsonBody('TeamMemberAddRequest'),
+                    'responses' => array_merge([
+                        '201' => self::json('TeamMemberResponse', 'Team member added'),
+                    ], self::authErrors(), self::standardErrors()),
+                ],
+            ],
+
+            '/api/v1/teams/{team}/members/{user}' => [
+                'delete' => [
+                    'tags' => ['Teams'],
+                    'operationId' => 'removeTeamMember',
+                    'summary' => 'Remove a team member (teams:write)',
+                    'description' => 'Destructive action. Team admin only. A user cannot remove themselves. Requires `confirm: "DELETE"`. Audited.',
+                    'security' => $bearer,
+                    'parameters' => [
+                        ['$ref' => '#/components/parameters/TeamPath'],
+                        ['$ref' => '#/components/parameters/TeamMemberUserPath'],
                     ],
                     'requestBody' => self::jsonBody('ConfirmDeleteRequest', 'Explicit confirmation: {"confirm":"DELETE"}'),
                     'responses' => array_merge([
@@ -684,7 +798,7 @@ final class OpenApiSpec
                     'type' => 'http',
                     'scheme' => 'bearer',
                     'bearerFormat' => 'gmi_<base64url>',
-                    'description' => 'Account API token created in Settings > API tokens. Send `Authorization: Bearer gmi_...`. Tokens are stored as SHA-256 hashes, expire after at most 90 days and carry explicit scopes (games:read, scores:read, leaderboards:read, analytics:read, games:write, leaderboards:write, scores:write, players:write). Read-only tokens never expose game client secrets. Tokens cannot delete the account or perform admin actions.',
+                    'description' => 'Account API token created in Settings > API tokens. Send `Authorization: Bearer gmi_...`. Tokens are stored as SHA-256 hashes, expire after at most 90 days and carry explicit scopes (games:read, scores:read, leaderboards:read, analytics:read, players:read, teams:read, games:write, leaderboards:write, scores:write, players:write, teams:write). Read-only tokens never expose game client secrets. Tokens cannot delete the account or perform admin actions.',
                 ],
                 'gameHash' => [
                     'type' => 'apiKey',
@@ -704,6 +818,8 @@ final class OpenApiSpec
                 'LeaderboardPath' => ['name' => 'leaderboard', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer'], 'description' => 'Leaderboard id'],
                 'ScorePath' => ['name' => 'score', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer'], 'description' => 'Score id'],
                 'BanPath' => ['name' => 'ban', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer'], 'description' => 'Ban id'],
+                'TeamPath' => ['name' => 'team', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer'], 'description' => 'Team id'],
+                'TeamMemberUserPath' => ['name' => 'user', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'integer'], 'description' => 'User id of the team member'],
                 'SessionTokenPath' => ['name' => 'token', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Login session token (64 hex chars)'],
                 'AuthTokenPath' => ['name' => 'token', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Opaque player token (URL-encoded)'],
                 'GameQuery' => ['name' => 'game', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'integer'], 'description' => 'Game id'],
@@ -787,6 +903,8 @@ final class OpenApiSpec
                         'leaderboard_id' => ['type' => 'integer'],
                         'score_id' => ['type' => 'integer'],
                         'ban_id' => ['type' => 'integer'],
+                        'team_id' => ['type' => 'integer'],
+                        'user_id' => ['type' => 'integer'],
                     ],
                 ],
                 'ScoreSubmitRequest' => [
@@ -1135,6 +1253,89 @@ final class OpenApiSpec
                         'ip' => $nullableString,
                     ],
                 ],
+                'Team' => [
+                    'type' => 'object',
+                    'required' => ['team_id', 'name', 'role'],
+                    'properties' => [
+                        'team_id' => ['type' => 'integer'],
+                        'name' => ['type' => 'string'],
+                        'role' => ['type' => 'string', 'enum' => ['admin', 'member'], 'description' => 'Role of the token user in this team'],
+                        'member_count' => ['type' => 'integer'],
+                        'created_at' => $nullableString,
+                        'updated_at' => $nullableString,
+                    ],
+                ],
+                'TeamList' => [
+                    'type' => 'object',
+                    'required' => ['status', 'teams'],
+                    'properties' => [
+                        'status' => ['type' => 'integer', 'example' => 200],
+                        'teams' => ['type' => 'array', 'items' => self::ref('Team')],
+                    ],
+                ],
+                'TeamResponse' => [
+                    'type' => 'object',
+                    'required' => ['status', 'team'],
+                    'properties' => [
+                        'status' => ['type' => 'integer', 'example' => 200],
+                        'team' => self::ref('Team'),
+                    ],
+                ],
+                'TeamCreateRequest' => [
+                    'type' => 'object',
+                    'required' => ['name'],
+                    'properties' => [
+                        'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 50],
+                    ],
+                ],
+                'TeamUpdateRequest' => [
+                    'type' => 'object',
+                    'required' => ['name'],
+                    'properties' => [
+                        'name' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 50],
+                    ],
+                ],
+                'TeamDeleteRequest' => [
+                    'type' => 'object',
+                    'required' => ['confirm'],
+                    'properties' => ['confirm' => ['type' => 'string', 'description' => 'Current team name']],
+                ],
+                'TeamMember' => [
+                    'type' => 'object',
+                    'required' => ['membership_id', 'user_id', 'username', 'role'],
+                    'properties' => [
+                        'membership_id' => ['type' => 'integer'],
+                        'user_id' => ['type' => 'integer'],
+                        'username' => ['type' => 'string'],
+                        'role' => ['type' => 'string', 'enum' => ['admin', 'member']],
+                        'created_at' => $nullableString,
+                    ],
+                ],
+                'TeamMemberList' => [
+                    'type' => 'object',
+                    'required' => ['status', 'team_id', 'members'],
+                    'properties' => [
+                        'status' => ['type' => 'integer', 'example' => 200],
+                        'team_id' => ['type' => 'integer'],
+                        'members' => ['type' => 'array', 'items' => self::ref('TeamMember')],
+                    ],
+                ],
+                'TeamMemberResponse' => [
+                    'type' => 'object',
+                    'required' => ['status', 'member'],
+                    'properties' => [
+                        'status' => ['type' => 'integer', 'example' => 201],
+                        'member' => self::ref('TeamMember'),
+                    ],
+                ],
+                'TeamMemberAddRequest' => [
+                    'type' => 'object',
+                    'required' => ['discord_id'],
+                    'properties' => [
+                        'discord_id' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 64, 'description' => 'Discord user ID of a registered GMI Scores account'],
+                        'role' => ['type' => 'string', 'enum' => ['admin', 'member'], 'default' => 'member'],
+                    ],
+                ],
                 'ApiToken' => [
                     'type' => 'object',
                     'description' => 'API token metadata. The raw token and its hash are never returned here.',
@@ -1292,7 +1493,7 @@ final class OpenApiSpec
             }
         }
 
-        foreach (['Error', 'Score', 'ScoreList', 'ScoreSubmitRequest', 'ScoreSubmitResponse', 'SyncRequest', 'SyncResponse', 'PlayerSessionStart', 'PlayerTokenCheck', 'ApiToken', 'TokenCreatedResponse', 'Game', 'Leaderboard', 'Analytics', 'Ban'] as $schemaName) {
+        foreach (['Error', 'Score', 'ScoreList', 'ScoreSubmitRequest', 'ScoreSubmitResponse', 'SyncRequest', 'SyncResponse', 'PlayerSessionStart', 'PlayerTokenCheck', 'ApiToken', 'TokenCreatedResponse', 'Game', 'Leaderboard', 'Analytics', 'Ban', 'Team', 'TeamList', 'TeamResponse', 'TeamMember', 'TeamMemberList', 'TeamMemberResponse'] as $schemaName) {
             if (!isset($spec['components']['schemas'][$schemaName])) {
                 $errors[] = 'Missing schema: ' . $schemaName;
             }

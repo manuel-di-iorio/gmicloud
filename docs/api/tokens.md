@@ -21,17 +21,25 @@ replace the game `client_secret` or player tokens.
 | `scores:read` | `GET /api/v1/scores`, `GET /api/v1/games/{game}/scores` (including games with player auth and private leaderboards for owner/team members) |
 | `leaderboards:read` | `GET /api/v1/games/{game}/leaderboards`, `GET /api/v1/games/{game}/leaderboards/{leaderboard}` |
 | `analytics:read` | `GET /api/v1/games/{game}/analytics` |
+| `players:read` | `GET /api/v1/games/{game}/bans` |
+| `teams:read` | `GET /api/v1/teams`, `GET /api/v1/teams/{team}`, `GET /api/v1/teams/{team}/members` |
 | `games:write` | `POST /api/v1/games`, `PATCH /api/v1/games/{game}`, `DELETE /api/v1/games/{game}` |
 | `leaderboards:write` | `POST`, `PATCH`, `DELETE` under `/api/v1/games/{game}/leaderboards` |
 | `scores:write` | `POST /api/v1/scores` (management mode), `PATCH`/`DELETE /api/v1/games/{game}/scores/{score}` |
-| `players:write` | `GET`/`POST /api/v1/games/{game}/bans`, `DELETE /api/v1/games/{game}/bans/{ban}` |
+| `players:write` | `POST /api/v1/games/{game}/bans`, `DELETE /api/v1/games/{game}/bans/{ban}` |
+| `teams:write` | `POST /api/v1/teams`, `PATCH`/`DELETE /api/v1/teams/{team}`, `POST /api/v1/teams/{team}/members`, `DELETE /api/v1/teams/{team}/members/{user}` |
+
+Team endpoints are readable by team members (`teams:read`); only team admins
+can change a team or its members (`teams:write`).
 
 Write scopes are powerful. Grant only what an agent needs. Destructive requests
 require an explicit confirmation field in the JSON body:
 
 - delete a game: `confirm` = current game name;
 - delete a leaderboard: `confirm` = current leaderboard name;
-- delete a score or remove a ban: `confirm` = `DELETE`.
+- delete a score or remove a ban: `confirm` = `DELETE`;
+- delete a team: `confirm` = current team name;
+- remove a team member: `confirm` = `DELETE`.
 
 All successful token writes are appended to `api_audit_log` (user, token id,
 action, resource, timestamp, IP).

@@ -1021,6 +1021,10 @@
   "api_token_scope_leaderboards_read_desc": "Legge le classifiche e le loro impostazioni.",
   "api_token_scope_analytics_read": "Leggi statistiche",
   "api_token_scope_analytics_read_desc": "Legge statistiche aggregate del gioco (punteggi, giocatori, ban).",
+  "api_token_scope_players_read": "Leggi ban",
+  "api_token_scope_players_read_desc": "Elenca i ban dei giocatori.",
+  "api_token_scope_teams_read": "Leggi team",
+  "api_token_scope_teams_read_desc": "Legge i tuoi team e i relativi membri.",
   "api_token_scope_games_write": "Gestisci giochi",
   "api_token_scope_games_write_desc": "Crea, rinomina ed elimina giochi, attiva l'autenticazione giocatore e sposta i giochi tra i team.",
   "api_token_scope_leaderboards_write": "Gestisci classifiche",
@@ -1028,5 +1032,7 @@
   "api_token_scope_scores_write": "Gestisci punteggi",
   "api_token_scope_scores_write_desc": "Inserisce, modifica ed elimina punteggi dei giocatori.",
   "api_token_scope_players_write": "Gestisci ban",
-  "api_token_scope_players_write_desc": "Elenca, aggiunge e rimuove ban dei giocatori."
+  "api_token_scope_players_write_desc": "Aggiunge e rimuove ban dei giocatori.",
+  "api_token_scope_teams_write": "Gestisci team",
+  "api_token_scope_teams_write_desc": "Crea, rinomina ed elimina team e gestisce i relativi membri."
 }

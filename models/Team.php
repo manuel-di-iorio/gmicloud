@@ -67,7 +67,7 @@ class Team {
     global $dbTableTeams;
     global $dbTableTeamMembers;
 
-    $sql = "SELECT t.team_id, t.name, tm.role, t.created_at,
+    $sql = "SELECT t.team_id, t.name, tm.role, t.created_at, t.updated_at,
                    (SELECT COUNT(*) FROM $dbTableTeamMembers WHERE team_id = t.team_id) AS member_count
             FROM $dbTableTeams t
             INNER JOIN $dbTableTeamMembers tm ON t.team_id = tm.team_id
@@ -103,6 +103,40 @@ class Team {
     global $dbTableTeams;
     $sql = "DELETE FROM $dbTableTeams WHERE team_id = ? AND created_by = ?";
     exec_query($sql, ["ii", $teamId, $userId]);
+  }
+
+  public static function updateNameForAdmin(int $teamId, int $userId, string $name) {
+    global $dbTableTeams;
+    global $dbTableTeamMembers;
+    $sql = "UPDATE $dbTableTeams SET name = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE team_id = ? AND EXISTS (
+              SELECT 1 FROM $dbTableTeamMembers WHERE team_id = ? AND user_id = ? AND role = 'admin'
+            )";
+    exec_query($sql, ["siii", $name, $teamId, $teamId, $userId]);
+  }
+
+  public static function deleteForAdmin(int $teamId, int $userId) {
+    global $dbTableTeams;
+    global $dbTableTeamMembers;
+    $sql = "DELETE FROM $dbTableTeams
+            WHERE team_id = ? AND EXISTS (
+              SELECT 1 FROM $dbTableTeamMembers WHERE team_id = ? AND user_id = ? AND role = 'admin'
+            )";
+    exec_query($sql, ["iii", $teamId, $teamId, $userId]);
+  }
+
+  public static function getMember(int $teamId, int $userId) {
+    global $dbTableTeamMembers;
+    global $dbTableUsers;
+
+    $sql = "SELECT tm.id, tm.team_id, tm.user_id, tm.role, tm.added_by, tm.created_at,
+                   u.username, u.auth_discord_id
+            FROM $dbTableTeamMembers tm
+            INNER JOIN $dbTableUsers u ON tm.user_id = u.id
+            WHERE tm.team_id = ? AND tm.user_id = ?
+            LIMIT 1";
+
+    return exec_query($sql, ["ii", $teamId, $userId]);
   }
 
   /**

@@ -25,10 +25,17 @@ les jetons de joueur.
 | `scores:read` | `GET /api/v1/scores`, `GET /api/v1/games/{game}/scores` (y compris jeux avec authentification joueur et classements privés pour propriétaire/membres de l'équipe) |
 | `leaderboards:read` | `GET /api/v1/games/{game}/leaderboards`, `GET /api/v1/games/{game}/leaderboards/{leaderboard}` |
 | `analytics:read` | `GET /api/v1/games/{game}/analytics` |
+| `players:read` | `GET /api/v1/games/{game}/bans` |
+| `teams:read` | `GET /api/v1/teams`, `GET /api/v1/teams/{team}`, `GET /api/v1/teams/{team}/members` |
 | `games:write` | `POST /api/v1/games`, `PATCH /api/v1/games/{game}`, `DELETE /api/v1/games/{game}` |
 | `leaderboards:write` | `POST`, `PATCH`, `DELETE` sous `/api/v1/games/{game}/leaderboards` |
 | `scores:write` | `POST /api/v1/scores` (mode gestion), `PATCH`/`DELETE /api/v1/games/{game}/scores/{score}` |
-| `players:write` | `GET`/`POST /api/v1/games/{game}/bans`, `DELETE /api/v1/games/{game}/bans/{ban}` |
+| `players:write` | `POST /api/v1/games/{game}/bans`, `DELETE /api/v1/games/{game}/bans/{ban}` |
+| `teams:write` | `POST /api/v1/teams`, `PATCH`/`DELETE /api/v1/teams/{team}`, `POST /api/v1/teams/{team}/members`, `DELETE /api/v1/teams/{team}/members/{user}` |
+
+Les endpoints d'équipe sont accessibles aux membres de l'équipe (`teams:read`) ;
+seuls les administrateurs de l'équipe peuvent modifier une équipe ou ses membres
+(`teams:write`).
 
 Les portées d'écriture sont puissantes. N'accordez que ce dont un agent a
 besoin. Les requêtes destructives exigent un champ de confirmation explicite dans
@@ -36,7 +43,9 @@ le corps JSON :
 
 - supprimer un jeu : `confirm` = nom actuel du jeu ;
 - supprimer un classement : `confirm` = nom actuel du classement ;
-- supprimer un score ou retirer un bannissement : `confirm` = `DELETE`.
+- supprimer un score ou retirer un bannissement : `confirm` = `DELETE` ;
+- supprimer une équipe : `confirm` = nom actuel de l'équipe ;
+- retirer un membre de l'équipe : `confirm` = `DELETE`.
 
 Toutes les écritures réussies avec jeton sont ajoutées à `api_audit_log`
 (utilisateur, id du jeton, action, ressource, horodatage, IP).

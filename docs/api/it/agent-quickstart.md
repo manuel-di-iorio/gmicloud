@@ -136,7 +136,37 @@ nome della classifica o `DELETE`) e vengono scritte nell'audit log. I token non
 restituiscono mai il `client_secret` di un gioco; leggilo nella dashboard quando
 devi configurare il client del gioco.
 
-## 6. Rinnova prima della scadenza
+## 6. Gestisci i team (facoltativo)
+
+La lettura dei team richiede `teams:read`; la scrittura richiede `teams:write` e
+il ruolo di admin del team. I membri del team possono leggere i propri team;
+solo gli admin possono rinominare o eliminare un team e aggiungere o rimuovere
+membri.
+
+```bash
+# Elenca i tuoi team (teams:read)
+curl "$GMI_HOST/api/v1/teams" -H "Authorization: Bearer $GMI_TOKEN"
+
+# Crea un team (teams:write)
+curl -X POST "$GMI_HOST/api/v1/teams" \
+  -H "Authorization: Bearer $GMI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Esports"}'
+
+# Aggiungi un membro tramite Discord ID (teams:write)
+curl -X POST "$GMI_HOST/api/v1/teams/7/members" \
+  -H "Authorization: Bearer $GMI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"discord_id":"123456789012345678","role":"member"}'
+
+# Elimina un team (teams:write, confirm = nome attuale del team)
+curl -X DELETE "$GMI_HOST/api/v1/teams/7" \
+  -H "Authorization: Bearer $GMI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"confirm":"Esports"}'
+```
+
+## 7. Rinnova prima della scadenza
 
 I token durano al massimo 90 giorni. Rinnova dall'automazione con il token
 corrente:
@@ -153,7 +183,7 @@ La risposta contiene il nuovo `token` in chiaro una sola volta. Salvalo, passa
 `revoke_previous: true`). Se una richiesta restituisce `401 InvalidToken`, crea
 un nuovo token in `/settings`.
 
-## 7. Gestione errori
+## 8. Gestione errori
 
 - `401` / `403`: correggi o ruota il token, oppure aggiungi lo scope mancante.
 - `429`: attendi `Retry-After` secondi, poi riprova con backoff esponenziale.

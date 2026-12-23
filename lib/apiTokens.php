@@ -11,10 +11,13 @@ function api_token_scope_definitions(): array {
     'scores:read'        => ['group' => 'read',  'label' => 'api_token_scope_scores_read',        'description' => 'api_token_scope_scores_read_desc'],
     'leaderboards:read'  => ['group' => 'read',  'label' => 'api_token_scope_leaderboards_read',  'description' => 'api_token_scope_leaderboards_read_desc'],
     'analytics:read'     => ['group' => 'read',  'label' => 'api_token_scope_analytics_read',     'description' => 'api_token_scope_analytics_read_desc'],
+    'players:read'       => ['group' => 'read',  'label' => 'api_token_scope_players_read',       'description' => 'api_token_scope_players_read_desc'],
+    'teams:read'         => ['group' => 'read',  'label' => 'api_token_scope_teams_read',         'description' => 'api_token_scope_teams_read_desc'],
     'games:write'        => ['group' => 'write', 'label' => 'api_token_scope_games_write',        'description' => 'api_token_scope_games_write_desc'],
     'leaderboards:write' => ['group' => 'write', 'label' => 'api_token_scope_leaderboards_write', 'description' => 'api_token_scope_leaderboards_write_desc'],
     'scores:write'       => ['group' => 'write', 'label' => 'api_token_scope_scores_write',       'description' => 'api_token_scope_scores_write_desc'],
     'players:write'      => ['group' => 'write', 'label' => 'api_token_scope_players_write',      'description' => 'api_token_scope_players_write_desc'],
+    'teams:write'        => ['group' => 'write', 'label' => 'api_token_scope_teams_write',        'description' => 'api_token_scope_teams_write_desc'],
   ];
 }
 
