@@ -83,8 +83,8 @@ function syncTextConfirm(overlay, btn) {
     btn.setAttribute('data-original-html', btn.innerHTML);
   }
 
-  var expected = btn.getAttribute('data-confirm-text') || '';
-  var matched = expected !== '' && input.value.trim() === expected;
+  var expected = (btn.getAttribute('data-confirm-text') || '').trim();
+  var matched = expected !== '' && input.value.trim().toLowerCase() === expected.toLowerCase();
 
   // Any change to the confirmation field resets a pending two-click confirm.
   overlay.removeAttribute('data-armed');
