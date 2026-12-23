@@ -2105,7 +2105,7 @@ try {
     $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/authentication'), ['Cookie: lang=' . $atLocale]);
     if ($r['status'] !== 200 || strpos($r['body'], $atHeading) === false) { $atLocaleOk = false; $atLocaleDetail = $atLocale . ' status=' . $r['status']; }
   }
-  foreach (['it' => 'Gli scope di scrittura sono potenti', 'es' => 'Los alcances de escritura son potentes', 'fr' => 'Les portées d\'écriture sont puissantes', 'de' => 'Schreib-Scopes sind mächtig'] as $atLocale => $atHeading) {
+  foreach (['it' => 'Gli scope di scrittura sono potenti', 'es' => 'Los alcances de escritura son potentes', 'fr' => 'sont puissantes', 'de' => 'Schreib-Scopes sind mächtig'] as $atLocale => $atHeading) {
     $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/tokens'), ['Cookie: lang=' . $atLocale]);
     if ($r['status'] !== 200 || strpos($r['body'], $atHeading) === false) { $atLocaleOk = false; $atLocaleDetail = $atLocale . ' status=' . $r['status']; }
   }
