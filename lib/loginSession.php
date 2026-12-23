@@ -95,11 +95,16 @@ function login_session_device_summary(?string $userAgent): string {
   return function_exists("mb_substr") ? mb_substr($summary, 0, 64) : substr($summary, 0, 64);
 }
 
-/** Create a tracked login session row and return the raw token for the cookie. */
+/**
+ * Create a tracked login session row and return the raw token for the cookie.
+ * Returns an empty string when the session table is not available yet (the
+ * migration has not been applied), so the caller can fall back to a legacy
+ * cookie and the website stays usable.
+ */
 function login_session_create(int $userId): string {
   $token = login_session_token();
   $location = login_session_client_location();
-  LoginSession::create(
+  $id = LoginSession::create(
     $userId,
     login_session_hash_token($token),
     login_session_client_ip(),
@@ -107,12 +112,20 @@ function login_session_create(int $userId): string {
     $location["location"],
     login_session_client_user_agent()
   );
-  return $token;
+  return $id > 0 ? $token : "";
 }
 
-/** Encrypt and store the user + session token in the long-lived `user` cookie. */
-function login_cookie_set(int $userId, string $token): void {
-  $encrypted = aes_encrypt(json_encode(["id" => $userId, "sid" => $token]), true);
+/**
+ * Encrypt and store the user + session token in the long-lived `user` cookie.
+ * When the token is empty (session tracking unavailable) the legacy payload
+ * with only the user id is stored.
+ */
+function login_cookie_set(int $userId, ?string $token = null): void {
+  $payload = ["id" => $userId];
+  if ($token !== null && $token !== "") {
+    $payload["sid"] = $token;
+  }
+  $encrypted = aes_encrypt(json_encode($payload), true);
   $_COOKIE["user"] = $encrypted;
   if (!headers_sent()) {
     setcookie("user", $encrypted, time() + 60 * 60 * 24 * 365, "/", "", false, true);
@@ -146,7 +159,7 @@ function login_cookie_read(?string $rawCookie = null): ?array {
 function login_session_complete_login(array $user): string {
   $userId = (int)$user["id"];
   $token = login_session_create($userId);
-  login_cookie_set($userId, $token);
+  login_cookie_set($userId, $token !== "" ? $token : null);
   return $token;
 }
 
@@ -171,12 +184,21 @@ function login_session_validate_payload(array $cookieData, int $userId, bool $al
       return true;
     }
     $token = login_session_create($userId);
-    login_cookie_set($userId, $token);
+    // Keep the legacy cookie when the sessions table is not migrated yet.
+    if ($token !== "") {
+      login_cookie_set($userId, $token);
+    }
     return true;
   }
 
   if (!is_string($sid) || !preg_match('/^[a-f0-9]{64}$/', $sid)) {
     return false;
+  }
+
+  // Until migration 019 has run, do not reject cookies with a session token:
+  // the website keeps working with legacy-style validation.
+  if (!LoginSession::tableAvailable()) {
+    return true;
   }
 
   $session = LoginSession::findActiveByTokenHash(login_session_hash_token($sid), $userId);
