@@ -69,6 +69,14 @@ class Score {
     exec_query($sql, [ "dssssssi", $score, $ip, $country, $sign, $data, $tags, $env, $scoreId]);
   }
 
+  /** Replace only the custom data payload, leaving the score unchanged. */
+  public static function updateData(int $scoreId, ?string $data) {
+    global $dbTableScores;
+    $sql = "UPDATE $dbTableScores SET data=?, updated_at=NOW() WHERE score_id=?";
+
+    exec_query($sql, [ "si", $data, $scoreId]);
+  }
+
   public static function listSortedByGameId(int $gameId, int $leaderboardId, int $page, int $limit, string $order, $playerIdOrName = NULL,
   ?string $startTime = NULL, ?string $endTime = NULL, ?string $env = NULL) {
     global $dbTableScores;

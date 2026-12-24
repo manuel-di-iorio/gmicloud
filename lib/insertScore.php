@@ -45,6 +45,10 @@ function insert_score($params) {
     ) {        
       Score::update($scoreId, $score, $ip, $country, $sign, $data, $tags, $env);        
       $scoreAction = "updated";
+    } else {
+      // Custom data is a save payload: replace it on every submission, even
+      // when the score itself is not updated (equal or worse under insertMode).
+      Score::updateData($scoreId, $data);
     }
   }
 

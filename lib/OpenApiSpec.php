@@ -917,7 +917,7 @@ final class OpenApiSpec
                         'player' => ['type' => 'string', 'description' => 'Signed flow: URL-encoded Base64 player name. Bearer management flow: plain player name (1-32 chars).'],
                         'hash' => ['type' => 'string', 'description' => 'Signed flow only: sha1(signed_string + client_secret), lowercase hex'],
                         'insertMode' => ['type' => 'string', 'enum' => ['higher', 'lower', 'all'], 'default' => 'higher'],
-                        'data' => ['type' => 'string'],
+                        'data' => ['type' => 'string', 'description' => 'Free-form metadata (max ~64 KB). Always replaces the existing player/leaderboard row data, even when the score is not updated (equal or worse for the selected insertMode).'],
                         'env' => ['type' => 'string', 'enum' => ['test', 'production'], 'default' => 'production'],
                         'token' => ['type' => 'string', 'description' => 'Opaque player token (URL-encoded)'],
                         'sign' => ['type' => 'string'],

@@ -1420,6 +1420,12 @@ clearScores();
 // =========================================================================
 echo "</ul></section>\n<section>\n<h2>INSERT SCORE MODAL &mdash; insert_score() Direct Tests</h2>\n<ul>\n";
 
+function modalFetchScore($scoreId) {
+  global $dbTableScores;
+  $result = exec_query("SELECT score, data FROM $dbTableScores WHERE score_id = ?", ["i", (int)$scoreId]);
+  return $result->num_rows ? $result->fetch_assoc() : null;
+}
+
 function modalScoreParams($overrides = []) {
   global $gameId, $testLbId, $userId;
   return array_merge([
@@ -1560,14 +1566,66 @@ assertTest(
   "got " . json_encode($res)
 );
 
-// 14. insertMode=higher equal score → "nothing" (no update on equal)
+// 14. insertMode=higher equal score → "nothing" (score unchanged)
 clearScores();
 insert_score(modalScoreParams(["score" => 100]));
 $res = insert_score(modalScoreParams(["score" => 100, "insertMode" => "higher"]));
 assertTest(
-  "modal: insertMode=higher equal score → nothing",
+  "modal: insertMode=higher equal score → nothing (score unchanged)",
   ($res["scoreAction"] ?? "") === "nothing",
   "got " . json_encode($res)
+);
+
+// 14a. insertMode=higher: equal score still replaces data (score unchanged)
+clearScores();
+$first = insert_score(modalScoreParams(["score" => 100, "data" => '{"v":1}']));
+$res = insert_score(modalScoreParams(["score" => 100, "insertMode" => "higher", "data" => '{"v":2}']));
+$row = modalFetchScore($first["scoreId"]);
+assertTest(
+  "modal: insertMode=higher equal score → nothing but data replaced",
+  ($res["scoreAction"] ?? "") === "nothing"
+  && (float)($row["score"] ?? 0) === 100.0
+  && ($row["data"] ?? null) === '{"v":2}',
+  "got " . json_encode($res) . " row=" . json_encode($row)
+);
+
+// 14b. insertMode=higher: lower score still replaces data (score unchanged)
+clearScores();
+$first = insert_score(modalScoreParams(["score" => 200, "data" => '{"v":1}']));
+$res = insert_score(modalScoreParams(["score" => 100, "insertMode" => "higher", "data" => '{"v":2}']));
+$row = modalFetchScore($first["scoreId"]);
+assertTest(
+  "modal: insertMode=higher lower score → nothing but data replaced",
+  ($res["scoreAction"] ?? "") === "nothing"
+  && (float)($row["score"] ?? 0) === 200.0
+  && ($row["data"] ?? null) === '{"v":2}',
+  "got " . json_encode($res) . " row=" . json_encode($row)
+);
+
+// 14c. insertMode=lower: equal score still replaces data (score unchanged)
+clearScores();
+$first = insert_score(modalScoreParams(["score" => 100, "data" => '{"v":1}']));
+$res = insert_score(modalScoreParams(["score" => 100, "insertMode" => "lower", "data" => '{"v":2}']));
+$row = modalFetchScore($first["scoreId"]);
+assertTest(
+  "modal: insertMode=lower equal score → nothing but data replaced",
+  ($res["scoreAction"] ?? "") === "nothing"
+  && (float)($row["score"] ?? 0) === 100.0
+  && ($row["data"] ?? null) === '{"v":2}',
+  "got " . json_encode($res) . " row=" . json_encode($row)
+);
+
+// 14d. insertMode=lower: higher score still replaces data (score unchanged)
+clearScores();
+$first = insert_score(modalScoreParams(["score" => 100, "data" => '{"v":1}']));
+$res = insert_score(modalScoreParams(["score" => 200, "insertMode" => "lower", "data" => '{"v":2}']));
+$row = modalFetchScore($first["scoreId"]);
+assertTest(
+  "modal: insertMode=lower higher score → nothing but data replaced",
+  ($res["scoreAction"] ?? "") === "nothing"
+  && (float)($row["score"] ?? 0) === 100.0
+  && ($row["data"] ?? null) === '{"v":2}',
+  "got " . json_encode($res) . " row=" . json_encode($row)
 );
 
 // 15. position is a positive integer

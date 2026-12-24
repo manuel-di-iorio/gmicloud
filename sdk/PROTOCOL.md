@@ -69,7 +69,7 @@ names. Follow them exactly.
 | `player` | string | conditional | URL-encoded Base64 name; ignored when `token` is valid |
 | `hash` | string | yes | See below |
 | `insertMode` | string | no | `higher` (default) or `lower` |
-| `data` | string | no | Free-form metadata, not signed |
+| `data` | string | no | Free-form metadata, not signed. Replaced on every submission, even when the score is not updated (equal or worse for the selected `insertMode`). |
 | `env` | string | no | `test` or `production` |
 | `token` | string | no | Player token, URL-encoded |
 
