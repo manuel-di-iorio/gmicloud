@@ -6,7 +6,7 @@
   "name":"gmi_scores_send",
   "parent":{
     "name":"Scores",
-    "path":"folders/Scripts/GMI Cloud/Scores.yy",
+    "path":"folders/Scripts/GMI_Cloud/Scores.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

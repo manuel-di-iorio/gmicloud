@@ -6,7 +6,7 @@
   "name":"__gmi_sync_load",
   "parent":{
     "name":"__Internals",
-    "path":"folders/Scripts/GMI Cloud/__Internals.yy",
+    "path":"folders/Scripts/GMI_Cloud/__Internals.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

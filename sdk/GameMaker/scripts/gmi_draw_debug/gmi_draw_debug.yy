@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"gmi_draw_debug",
   "parent":{
-    "name":"GMI Cloud",
-    "path":"folders/Scripts/GMI Cloud.yy",
+    "name":"GMI_Cloud",
+    "path":"folders/Scripts/GMI_Cloud.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

@@ -6,7 +6,7 @@
   "name":"gmi_login",
   "parent":{
     "name":"Player",
-    "path":"folders/Scripts/GMI Cloud/Player.yy",
+    "path":"folders/Scripts/GMI_Cloud/Player.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

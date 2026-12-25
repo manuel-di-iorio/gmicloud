@@ -6,7 +6,7 @@
   "name":"gmi_game_storage_delete",
   "parent":{
     "name":"Storage",
-    "path":"folders/Scripts/GMI Cloud/Storage.yy",
+    "path":"folders/Scripts/GMI_Cloud/Storage.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

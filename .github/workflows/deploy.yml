@@ -35,13 +35,13 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASS: ${{ secrets.FTP_PASS }}
         run: |
-          # Download git-ftp
-          GIT_FTP_URL=https://raw.githubusercontent.com/git-ftp/git-ftp/1.6.0/git-ftp
+          # Download git-ftp (commit master con supporto a spazi nei nomi file, %20)
+          GIT_FTP_URL=https://raw.githubusercontent.com/git-ftp/git-ftp/899cca031ed3e2b5e7d32a78fa709136dbd12163/git-ftp
           curl --silent --show-error "$GIT_FTP_URL" > git-ftp.sh
           chmod +x git-ftp.sh
 
           # Exclude patterns
-          printf '%s\n' '.git*' '.github/' '.env' '.gitignore' '.vscode/' '.ftpquota' 'sdk/' 'node_modules/' 'assets/design-system/' > .git-ftp-ignore
+          printf '%s\n' '.git*' '.github/*' '.env' '.gitignore' '.vscode/*' '.ftpquota' 'node_modules/*' 'assets/design-system/*' > .git-ftp-ignore
 
           FTP_URL="ftp://ftp.gmicloud.altervista.org/"
 
