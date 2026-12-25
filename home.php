@@ -4,6 +4,9 @@ require_once("lib/checkSession.php");
 require_once("models/Game.php");
 require_once("models/Score.php");
 require_once("models/Team.php");
+require_once("lib/storage.php");
+require_once("models/GameStorage.php");
+require_once("models/PlayerStorage.php");
 require_once("includes/table.php");
 
 if (isset($_GET["error"])) {
@@ -30,6 +33,7 @@ if ($selectedTeamId !== null) {
   $totalPlayers = Score::getUniquePlayersByTeam($selectedTeamId);
   $totalGames = Game::countByTeamId($selectedTeamId);
   $scoresToday = Score::countByTeamToday($selectedTeamId);
+  $totalStorageBytes = GameStorage::totalBytesByTeam($selectedTeamId) + PlayerStorage::totalBytesByTeam($selectedTeamId);
 
   $scoresOverTime = [];
   $result = Score::getScoresPerDayByTeam($selectedTeamId, 30);
@@ -53,6 +57,7 @@ if ($selectedTeamId !== null) {
   $totalPlayers = Score::getUniquePlayersByUser($userId);
   $totalGames = Game::countByUser($userId);
   $scoresToday = Score::countByUserToday($userId);
+  $totalStorageBytes = GameStorage::totalBytesByUser($userId) + PlayerStorage::totalBytesByUser($userId);
 
   $scoresOverTime = [];
   $result = Score::getScoresPerDayByUser($userId, 30);

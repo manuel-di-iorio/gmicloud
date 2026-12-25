@@ -212,7 +212,6 @@ $platformName = isset($config['platformTitle']) ? (string)$config['platformTitle
       ]) ?>
       <span class="settings-tokens__docs">
         <a href="/docs/api" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i> Swagger UI</a>
-        <a href="/openapi.json" target="_blank" rel="noopener noreferrer"><i class="fas fa-code"></i> OpenAPI</a>
         <a href="/docs/api/tokens"><i class="fas fa-file-alt"></i> <?= htmlspecialchars(__('settings_tokens_docs_link'), ENT_QUOTES, 'UTF-8') ?></a>
       </span>
     </div>

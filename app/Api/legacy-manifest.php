@@ -33,6 +33,8 @@ return [
     'api/v1/scores/add.php',
     'api/v1/scores/list.php',
     'api/v1/scores/manage.php',
+    'api/v1/storage/game.php',
+    'api/v1/storage/player.php',
     'api/v1/sync.php',
     'api/v1/tokens/renew.php',
 ];

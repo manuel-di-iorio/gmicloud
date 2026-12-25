@@ -4,6 +4,8 @@ require_once(__DIR__ . "/../../../lib/db.php");
 require_once(__DIR__ . "/../../../lib/apiAuth.php");
 require_once(__DIR__ . "/../../../models/Game.php");
 require_once(__DIR__ . "/../../../models/Score.php");
+require_once(__DIR__ . "/../../../models/GameStorage.php");
+require_once(__DIR__ . "/../../../models/PlayerStorage.php");
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json");
@@ -33,6 +35,8 @@ $bansResult = exec_query("SELECT COUNT(*) AS c FROM $dbTableBans WHERE game_id =
 $bansTotal = (int)($bansResult->fetch_assoc()['c'] ?? 0);
 $lastResult = exec_query("SELECT MAX(created_at) AS last_score_at FROM $dbTableScores WHERE game_id = ?", ["i", $gameId]);
 $lastScoreAt = $lastResult->fetch_assoc()['last_score_at'] ?? null;
+$gameStorageBytes = GameStorage::totalBytesByGame($gameId);
+$playerStorageBytes = PlayerStorage::totalBytesByGame($gameId);
 
 $scoresPerDay = [];
 $result = Score::getScoresOverTimeByGame($gameId, 30);
@@ -59,6 +63,9 @@ api_json_response([
   'players_total' => $playersTotal,
   'leaderboards_total' => (int)Game::getLeaderboardCountByGame($gameId),
   'bans_total' => $bansTotal,
+  'storage_total_bytes' => $gameStorageBytes + $playerStorageBytes,
+  'game_storage_bytes' => $gameStorageBytes,
+  'player_storage_bytes' => $playerStorageBytes,
   'last_score_at' => $lastScoreAt,
   'scores_per_day' => $scoresPerDay,
   'leaderboards' => $leaderboardStats,

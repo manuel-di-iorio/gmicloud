@@ -185,6 +185,16 @@
   color: var(--ds-color-success);
   border-color: rgba(0, 122, 105, 0.3);
 }
+.method-badge--put {
+  background: rgba(217, 119, 6, 0.12);
+  color: var(--ds-color-warning, #b45309);
+  border-color: rgba(217, 119, 6, 0.35);
+}
+.method-badge--delete {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--ds-color-error, #dc2626);
+  border-color: rgba(220, 38, 38, 0.3);
+}
 
 .api-endpoint-grid,
 .resources-grid {

@@ -326,6 +326,324 @@ function deleteLeaderboard() {
 </script>';
     break;
 
+  case 'storage':
+    require_once("lib/storage.php");
+    require_once("models/GameStorage.php");
+    require_once("models/PlayerStorage.php");
+
+    $gameStorageItems = GameStorage::listByGame($gameId);
+    $playerStorageSummary = PlayerStorage::listPlayersSummaryByGame($gameId);
+    $playerStoragePerPage = 30;
+    $playerStorageTotalEntries = PlayerStorage::countByGame($gameId);
+    $playerStorageTotalPages = max(1, (int)ceil($playerStorageTotalEntries / $playerStoragePerPage));
+    $playerStoragePage = isset($_GET['page']) ? max(0, (int)$_GET['page']) : 0;
+    if ($playerStoragePage >= $playerStorageTotalPages) {
+      $playerStoragePage = $playerStorageTotalPages - 1;
+    }
+    $playerStorageRecent = PlayerStorage::listRecentByGame($gameId, $playerStoragePerPage, $playerStoragePage * $playerStoragePerPage);
+    $playerStorageTotalKeys = 0;
+    $playerStorageTotalBytes = 0;
+    foreach ($playerStorageSummary as $summaryRow) {
+      $playerStorageTotalKeys += (int)$summaryRow['key_count'];
+      $playerStorageTotalBytes += (int)$summaryRow['total_size'];
+    }
+
+    $storageSavedKey = isset($_GET['storage_saved']) && is_string($_GET['storage_saved']) ? $_GET['storage_saved'] : '';
+    $storageErrorKey = isset($_GET['storage_error']) && is_string($_GET['storage_error']) ? $_GET['storage_error'] : '';
+    $storageSavedMessages = [
+      'key' => __('game_storage_saved'),
+      'deleted' => __('game_storage_deleted'),
+      'player_deleted' => __('game_player_storage_deleted'),
+    ];
+    $storageErrorMessages = [
+      'invalid_key' => __('game_storage_error_invalid_key'),
+      'invalid_value' => __('game_storage_error_invalid_value'),
+      'value_too_large' => __('game_storage_error_value_too_large'),
+      'limit_reached' => __('game_storage_error_limit_reached'),
+      'not_found' => __('game_storage_error_not_found'),
+      'generic' => __('game_storage_error_generic'),
+    ];
+
+    echo '<div class="internal-page">';
+    $storageToastJs = '';
+    if (isset($storageSavedMessages[$storageSavedKey])) {
+      $storageToastJs .= 'uiToastSuccess(' . json_encode($storageSavedMessages[$storageSavedKey], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ');';
+    }
+    if (isset($storageErrorMessages[$storageErrorKey])) {
+      $storageToastJs .= 'uiToastError(' . json_encode($storageErrorMessages[$storageErrorKey], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ');';
+    }
+    if ($storageToastJs !== '') {
+      echo '<script>(function(){function show(){' . $storageToastJs . '}if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",show);}else{show();}})();</script>';
+    }
+
+    // --- Player Storage card (read-only overview + delete) ---
+    echo '<div class="' . ui_card_classes(['padding' => 'md']) . ' mb-5">';
+    echo ui_card_title(__('game_player_storage_title'), ['icon' => 'fas fa-database']);
+    echo '<p class="mb-4">' . htmlspecialchars(__('game_player_storage_desc'), ENT_QUOTES, 'UTF-8') . '</p>';
+    echo '<div class="mb-5 flex flex-wrap items-center gap-2">';
+    echo ui_stat_card(number_format(count($playerStorageSummary)), __('game_player_storage_stat_players'), ['icon' => 'fas fa-users']);
+    echo ui_stat_card(number_format($playerStorageTotalKeys), __('game_player_storage_stat_keys'), ['icon' => 'fas fa-key', 'variant' => 'info']);
+    echo ui_stat_card(number_format($playerStorageTotalBytes), __('game_player_storage_stat_bytes'), ['icon' => 'fas fa-hdd', 'variant' => 'purple']);
+    echo '</div>';
+
+    if (!empty($playerStorageRecent)) {
+      echo '<div class="ds-table-wrap"><table class="ds-table"><thead class="ds-table__head"><tr>';
+      echo '<th class="ds-table__th">' . __('game_player_storage_col_player') . '</th>';
+      echo '<th class="ds-table__th">' . __('game_player_storage_col_key') . '</th>';
+      echo '<th class="ds-table__th">' . __('game_storage_col_value') . '</th>';
+      echo '<th class="ds-table__th">' . __('game_player_storage_col_size') . '</th>';
+      echo '<th class="ds-table__th">' . __('game_storage_col_updated') . '</th>';
+      if ($canManageGame) {
+        echo '<th class="ds-table__th ds-table__th--actions">' . __('table_actions') . '</th>';
+      }
+      echo '</tr></thead><tbody class="ds-table__body">';
+      foreach ($playerStorageRecent as $pRow) {
+        $pretty = storage_value_pretty($pRow['value']);
+        $preview = function_exists('mb_strimwidth') ? mb_strimwidth($pretty, 0, 100, '…') : (strlen($pretty) > 100 ? substr($pretty, 0, 100) . '…' : $pretty);
+        $playerLabel = (string)$pRow['player_name'] !== '' ? (string)$pRow['player_name'] : ('#' . (int)$pRow['player_id']);
+        $updatedTs = !empty($pRow['updated_at']) ? strtotime((string)$pRow['updated_at']) : false;
+        $updatedLabel = $updatedTs ? date('Y-m-d H:i', $updatedTs) : '-';
+        $updatedIso = $updatedTs ? date('c', $updatedTs) : '';
+        echo '<tr class="ds-table__row">';
+        echo '<td class="ds-table__cell">' . htmlspecialchars($playerLabel, ENT_QUOTES, 'UTF-8') . '</td>';
+        echo '<td class="ds-table__cell"><code>' . htmlspecialchars((string)$pRow['storage_key'], ENT_QUOTES, 'UTF-8') . '</code></td>';
+        echo '<td class="ds-table__cell"><details><summary><code class="break-all">' . htmlspecialchars($preview, ENT_QUOTES, 'UTF-8') . '</code></summary><pre class="break-all">' . htmlspecialchars($pretty, ENT_QUOTES, 'UTF-8') . '</pre></details></td>';
+        echo '<td class="ds-table__cell">' . (int)$pRow['value_size'] . '</td>';
+        echo '<td class="ds-table__cell">' . ($updatedTs ? '<time datetime="' . htmlspecialchars($updatedIso, ENT_QUOTES, 'UTF-8') . '" data-local-date>' . htmlspecialchars($updatedLabel, ENT_QUOTES, 'UTF-8') . '</time>' : '-') . '</td>';
+        if ($canManageGame) {
+          echo '<td class="ds-table__cell ds-table__cell--actions"><button type="button" class="ds-btn ds-btn--danger ds-btn--sm" data-player-storage-delete data-player-id="' . (int)$pRow['player_id'] . '" data-player-label="' . htmlspecialchars($playerLabel, ENT_QUOTES, 'UTF-8') . '" data-key="' . htmlspecialchars((string)$pRow['storage_key'], ENT_QUOTES, 'UTF-8') . '"><i class="fas fa-trash"></i> ' . htmlspecialchars(__('game_storage_delete_btn'), ENT_QUOTES, 'UTF-8') . '</button></td>';
+        }
+        echo '</tr>';
+      }
+      echo '</tbody></table></div>';
+      if ($playerStorageTotalPages > 1) {
+        echo ui_paginator($playerStoragePage, $playerStorageTotalPages, [
+          'url' => '/games/' . $gameId . '?tab=storage&page={page}',
+          'prevLabel' => htmlspecialchars(__('table_prev'), ENT_QUOTES, 'UTF-8'),
+          'nextLabel' => htmlspecialchars(__('table_next'), ENT_QUOTES, 'UTF-8'),
+        ]);
+      }
+    } else {
+      echo ui_empty_state(__('game_player_storage_empty_title'), [
+        'icon' => 'fas fa-database',
+        'description' => __('game_player_storage_empty_desc'),
+      ]);
+    }
+    echo '</div>';
+
+    // --- Game Storage card (global keys) ---
+    echo '<div class="' . ui_card_classes(['padding' => 'md']) . '">';
+    echo ui_card_title(__('game_storage_title'), ['icon' => 'fas fa-sliders-h']);
+    echo '<p class="mb-4">' . htmlspecialchars(__('game_storage_desc'), ENT_QUOTES, 'UTF-8') . '</p>';
+    if ($canManageGame) {
+      echo '<div class="mb-4 flex flex-wrap items-center justify-end gap-2">';
+      echo ui_button(__('game_storage_add_btn'), 'primary', 'md', ['icon' => 'fas fa-plus-circle', 'attrs' => ['onclick' => "openModal('modal-add-game-storage', resetAddGameStorageForm)"]]);
+      echo '</div>';
+    }
+
+    if (!empty($gameStorageItems)) {
+      echo '<div class="ds-table-wrap"><table class="ds-table"><thead class="ds-table__head"><tr>';
+      echo '<th class="ds-table__th">' . __('game_storage_col_key') . '</th>';
+      echo '<th class="ds-table__th">' . __('game_storage_col_value') . '</th>';
+      echo '<th class="ds-table__th">' . __('game_storage_col_access') . '</th>';
+      echo '<th class="ds-table__th">' . __('game_storage_col_version') . '</th>';
+      echo '<th class="ds-table__th">' . __('game_storage_col_updated') . '</th>';
+      if ($canManageGame) {
+        echo '<th class="ds-table__th ds-table__th--actions">' . __('table_actions') . '</th>';
+      }
+      echo '</tr></thead><tbody class="ds-table__body">';
+      foreach ($gameStorageItems as $item) {
+        $decoded = storage_value_decode((string)$item['storage_value']);
+        $pretty = storage_value_pretty($decoded);
+        $preview = function_exists('mb_strimwidth') ? mb_strimwidth($pretty, 0, 140, '…') : (strlen($pretty) > 140 ? substr($pretty, 0, 140) . '…' : $pretty);
+        $updatedTs = !empty($item['updated_at']) ? strtotime((string)$item['updated_at']) : false;
+        $updatedLabel = $updatedTs ? date('Y-m-d H:i', $updatedTs) : '-';
+        $updatedIso = $updatedTs ? date('c', $updatedTs) : '';
+        echo '<tr class="ds-table__row">';
+        echo '<td class="ds-table__cell"><code>' . htmlspecialchars((string)$item['storage_key'], ENT_QUOTES, 'UTF-8') . '</code></td>';
+        echo '<td class="ds-table__cell"><code class="break-all" title="' . htmlspecialchars($pretty, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($preview, ENT_QUOTES, 'UTF-8') . '</code></td>';
+        echo '<td class="ds-table__cell">' . ($item['is_public'] ? ui_badge(__('game_storage_badge_public'), 'success') : ui_badge(__('game_storage_badge_private'), 'default')) . '</td>';
+        echo '<td class="ds-table__cell">' . (int)$item['version'] . '</td>';
+        echo '<td class="ds-table__cell">' . ($updatedTs ? '<time datetime="' . htmlspecialchars($updatedIso, ENT_QUOTES, 'UTF-8') . '" data-local-date>' . htmlspecialchars($updatedLabel, ENT_QUOTES, 'UTF-8') . '</time>' : '-') . '</td>';
+        if ($canManageGame) {
+          echo '<td class="ds-table__cell ds-table__cell--actions"><div class="flex flex-wrap items-center gap-2">';
+          echo '<button type="button" class="ds-btn ds-btn--secondary ds-btn--sm" data-storage-edit data-key="' . htmlspecialchars((string)$item['storage_key'], ENT_QUOTES, 'UTF-8') . '" data-value="' . htmlspecialchars($pretty, ENT_QUOTES, 'UTF-8') . '" data-public="' . ($item['is_public'] ? '1' : '0') . '"><i class="fas fa-edit"></i> ' . htmlspecialchars(__('game_storage_edit_btn'), ENT_QUOTES, 'UTF-8') . '</button>';
+          echo '<button type="button" class="ds-btn ds-btn--danger ds-btn--sm" data-storage-delete data-key="' . htmlspecialchars((string)$item['storage_key'], ENT_QUOTES, 'UTF-8') . '"><i class="fas fa-trash"></i> ' . htmlspecialchars(__('game_storage_delete_btn'), ENT_QUOTES, 'UTF-8') . '</button>';
+          echo '</div></td>';
+        }
+        echo '</tr>';
+      }
+      echo '</tbody></table></div>';
+    } else {
+      echo ui_empty_state(__('game_storage_empty_title'), [
+        'icon' => 'fas fa-sliders-h',
+        'description' => __('game_storage_empty_desc'),
+      ]);
+    }
+    echo '</div>';
+
+    echo '</div>';
+
+    if ($canManageGame) {
+      echo ui_modal('modal-add-game-storage', [
+        'title' => __('game_storage_add_title'),
+        'content' =>
+          '<form id="form-add-game-storage" class="mb-0" method="POST" action="/games/' . $gameId . '/storage">' .
+          csrf_field() .
+          '<div class="mb-4">' . ui_input('key', [
+            'label' => __('game_storage_key_label'),
+            'required' => true,
+            'placeholder' => __('game_storage_key_placeholder'),
+            'hint' => __('game_storage_key_hint'),
+            'id' => 'add-game-storage-key',
+          ]) . '</div>' .
+          '<div class="mb-4">' . ui_input('value', [
+            'type' => 'textarea',
+            'label' => __('game_storage_value_label'),
+            'required' => true,
+            'placeholder' => __('game_storage_value_placeholder'),
+            'hint' => __('game_storage_value_hint'),
+            'id' => 'add-game-storage-value',
+            'value' => '{}',
+          ]) . '</div>' .
+          '<div class="mb-4">' . ui_checkbox('is_public', true, [
+            'label' => __('game_storage_public_label'),
+            'description' => __('game_storage_public_desc'),
+            'value' => '1',
+          ]) . '</div>' .
+          '<div class="flex justify-end gap-2 pt-4">' .
+            ui_button(__('game_storage_modal_cancel'), 'secondary', 'md', ['attrs' => ['onclick' => "closeModal('modal-add-game-storage')"]]) .
+            ui_button(__('game_storage_save_btn'), 'primary', 'md', ['type' => 'submit', 'icon' => 'fas fa-save']) .
+          '</div>' .
+          '</form>',
+      ]);
+
+      echo ui_modal('modal-edit-game-storage', [
+        'title' => __('game_storage_edit_title'),
+        'content' =>
+          '<form id="form-edit-game-storage" class="mb-0" method="POST" action="/games/' . $gameId . '/storage">' .
+          csrf_field() .
+          '<input type="hidden" name="key" id="edit-game-storage-key" value="">' .
+          '<div class="mb-4">' . ui_input('key_display', [
+            'label' => __('game_storage_key_label'),
+            'disabled' => true,
+            'hint' => __('game_storage_edit_key_hint'),
+            'id' => 'edit-game-storage-key-display',
+          ]) . '</div>' .
+          '<div class="mb-4">' . ui_input('value', [
+            'type' => 'textarea',
+            'label' => __('game_storage_value_label'),
+            'required' => true,
+            'placeholder' => __('game_storage_value_placeholder'),
+            'hint' => __('game_storage_value_hint'),
+            'id' => 'edit-game-storage-value',
+            'value' => '{}',
+          ]) . '</div>' .
+          '<div class="mb-4">' . ui_checkbox('is_public', true, [
+            'label' => __('game_storage_public_label'),
+            'description' => __('game_storage_public_desc'),
+            'value' => '1',
+          ]) . '</div>' .
+          '<div class="flex justify-end gap-2 pt-4">' .
+            ui_button(__('game_storage_modal_cancel'), 'secondary', 'md', ['attrs' => ['onclick' => "closeModal('modal-edit-game-storage')"]]) .
+            ui_button(__('game_storage_save_btn'), 'primary', 'md', ['type' => 'submit', 'icon' => 'fas fa-save']) .
+          '</div>' .
+          '</form>',
+      ]);
+
+      echo ui_modal('modal-delete-game-storage', [
+        'title' => __('game_storage_modal_delete_title'),
+        'content' =>
+          '<p>' . htmlspecialchars(__('game_storage_modal_delete_body'), ENT_QUOTES, 'UTF-8') . '</p>' .
+          '<p><code id="delete-game-storage-key"></code></p>' .
+          '<p>' . htmlspecialchars(__('game_storage_modal_delete_warning'), ENT_QUOTES, 'UTF-8') . '</p>' .
+          '<form id="form-delete-game-storage" method="POST" action="">' .
+          csrf_field() .
+          '<input type="hidden" name="key" id="delete-game-storage-key-input" value="">' .
+          '</form>',
+        'footer' =>
+          ui_button(__('game_storage_modal_cancel'), 'secondary', 'md', ['attrs' => ['onclick' => "closeModal('modal-delete-game-storage')"]]) .
+          ui_button(__('game_storage_modal_delete_confirm'), 'danger', 'md', ['icon' => 'fas fa-trash', 'attrs' => ['onclick' => "document.getElementById('form-delete-game-storage').submit()"], 'class' => 'ui-destructive']),
+        'footer_right' => true,
+      ]);
+
+      echo ui_modal('modal-delete-player-storage', [
+        'title' => __('game_storage_modal_delete_title'),
+        'content' =>
+          '<p>' . htmlspecialchars(__('game_player_storage_modal_delete_body'), ENT_QUOTES, 'UTF-8') . '</p>' .
+          '<p><strong id="delete-player-storage-player"></strong> · <code id="delete-player-storage-key-label"></code></p>' .
+          '<p>' . htmlspecialchars(__('game_storage_modal_delete_warning'), ENT_QUOTES, 'UTF-8') . '</p>' .
+          '<form id="form-delete-player-storage" method="POST" action="/games/' . $gameId . '/player-storage/delete">' .
+          csrf_field() .
+          '<input type="hidden" name="player_id" id="delete-player-storage-player-id" value="">' .
+          '<input type="hidden" name="key" id="delete-player-storage-key" value="">' .
+          '</form>',
+        'footer' =>
+          ui_button(__('game_storage_modal_cancel'), 'secondary', 'md', ['attrs' => ['onclick' => "closeModal('modal-delete-player-storage')"]]) .
+          ui_button(__('game_storage_modal_delete_confirm'), 'danger', 'md', ['icon' => 'fas fa-trash', 'attrs' => ['onclick' => "document.getElementById('form-delete-player-storage').submit()"], 'class' => 'ui-destructive']),
+        'footer_right' => true,
+      ]);
+
+      echo '<script>
+function resetAddGameStorageForm() {
+  var form = document.getElementById("form-add-game-storage");
+  if (form) form.reset();
+}
+(function () {
+  var gameId = ' . (int)$gameId . ';
+  document.addEventListener("click", function (e) {
+    if (!e.target || !e.target.closest) return;
+
+    var editBtn = e.target.closest("[data-storage-edit]");
+    if (editBtn) {
+      var key = editBtn.getAttribute("data-key") || "";
+      var hiddenKey = document.getElementById("edit-game-storage-key");
+      var displayKey = document.getElementById("edit-game-storage-key-display");
+      var valueInput = document.getElementById("edit-game-storage-value");
+      var editForm = document.getElementById("form-edit-game-storage");
+      if (hiddenKey) hiddenKey.value = key;
+      if (displayKey) displayKey.value = key;
+      if (valueInput) valueInput.value = editBtn.getAttribute("data-value") || "{}";
+      var pub = editForm ? editForm.querySelector("input[name=\"is_public\"]") : null;
+      if (pub) pub.checked = editBtn.getAttribute("data-public") === "1";
+      openModal("modal-edit-game-storage");
+      return;
+    }
+
+    var deleteBtn = e.target.closest("[data-storage-delete]");
+    if (deleteBtn) {
+      var deleteKey = deleteBtn.getAttribute("data-key") || "";
+      var keyLabel = document.getElementById("delete-game-storage-key");
+      var keyField = document.getElementById("delete-game-storage-key-input");
+      var deleteForm = document.getElementById("form-delete-game-storage");
+      if (keyLabel) keyLabel.textContent = deleteKey;
+      if (keyField) keyField.value = deleteKey;
+      if (deleteForm) deleteForm.action = "/games/" + gameId + "/storage/" + encodeURIComponent(deleteKey) + "/delete";
+      openModal("modal-delete-game-storage");
+      return;
+    }
+
+    var playerDeleteBtn = e.target.closest("[data-player-storage-delete]");
+    if (playerDeleteBtn) {
+      var pLabel = playerDeleteBtn.getAttribute("data-player-label") || "";
+      var pKey = playerDeleteBtn.getAttribute("data-key") || "";
+      var pId = playerDeleteBtn.getAttribute("data-player-id") || "";
+      var pPlayer = document.getElementById("delete-player-storage-player");
+      var pKeyLabel = document.getElementById("delete-player-storage-key-label");
+      var pIdField = document.getElementById("delete-player-storage-player-id");
+      var pKeyField = document.getElementById("delete-player-storage-key");
+      if (pPlayer) pPlayer.textContent = pLabel;
+      if (pKeyLabel) pKeyLabel.textContent = pKey;
+      if (pIdField) pIdField.value = pId;
+      if (pKeyField) pKeyField.value = pKey;
+      openModal("modal-delete-player-storage");
+    }
+  });
+})();
+</script>';
+    }
+    break;
+
   case 'analytics':
     $gameChartDays = [];
     $gameChartCounts = [];
@@ -358,6 +676,7 @@ function deleteLeaderboard() {
       ui_stat_card(number_format($gameUniquePlayers), __('game_stat_players'), ['icon' => 'fas fa-users', 'variant' => 'success']) .
       ui_stat_card($gameCountryCount, __('game_stat_countries'), ['icon' => 'fas fa-globe', 'variant' => 'info']) .
       ui_stat_card($gameLeaderboardCount, __('game_stat_leaderboards'), ['icon' => 'fas fa-trophy', 'variant' => 'purple']) .
+      ui_stat_card(storage_format_bytes((int)($gameStorageBytes ?? 0)), __('game_stat_storage'), ['icon' => 'fas fa-hdd', 'variant' => 'warning']) .
     '</div>';
 
     if ($gameTotalScores > 0) {

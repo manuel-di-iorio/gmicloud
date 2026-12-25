@@ -34,6 +34,10 @@ $canManageGame = ((int)($game['user_id'] ?? 0) === (int)$user['id']) || ($gameTe
 $activeTab = $_GET["tab"] ?? "config";
 
 if ($activeTab === 'analytics') {
+  require_once("lib/storage.php");
+  require_once("models/GameStorage.php");
+  require_once("models/PlayerStorage.php");
+  $gameStorageBytes = GameStorage::totalBytesByGame($gameId) + PlayerStorage::totalBytesByGame($gameId);
   $gameScoresResult = Score::countByGame($gameId, ['env' => 'production']);
   $gameTotalScores = $gameScoresResult->fetch_assoc()["count"] ?? 0;
   $gameUniquePlayers = Score::getUniquePlayersByGame($gameId);
@@ -72,6 +76,7 @@ $tabCrumbs = [
   'players' => __('game_tab_players'),
   'leaderboards' => __('game_tab_leaderboards_tab'),
   'analytics' => __('game_tab_analytics'),
+  'storage' => __('game_tab_storage'),
 ];
 $activeTabCrumb = $tabCrumbs[$activeTab] ?? null;
 $breadcrumbs = [

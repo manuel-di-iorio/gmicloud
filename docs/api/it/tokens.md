@@ -25,11 +25,13 @@ non sostituiscono il `client_secret` del gioco né i player token.
 | `analytics:read` | `GET /api/v1/games/{game}/analytics` |
 | `players:read` | `GET /api/v1/games/{game}/bans` |
 | `teams:read` | `GET /api/v1/teams`, `GET /api/v1/teams/{team}`, `GET /api/v1/teams/{team}/members` |
+| `storage:read` | `GET /api/v1/storage/game` (tutte le chiavi, incluse le private), `GET /api/v1/storage/player` (con `player_id`) |
 | `games:write` | `POST /api/v1/games`, `PATCH /api/v1/games/{game}`, `DELETE /api/v1/games/{game}` |
 | `leaderboards:write` | `POST`, `PATCH`, `DELETE` sotto `/api/v1/games/{game}/leaderboards` |
 | `scores:write` | `POST /api/v1/scores` (modalità gestione), `PATCH`/`DELETE /api/v1/games/{game}/scores/{score}` |
 | `players:write` | `POST /api/v1/games/{game}/bans`, `DELETE /api/v1/games/{game}/bans/{ban}` |
 | `teams:write` | `POST /api/v1/teams`, `PATCH`/`DELETE /api/v1/teams/{team}`, `POST /api/v1/teams/{team}/members`, `DELETE /api/v1/teams/{team}/members/{user}` |
+| `storage:write` | `PUT`/`DELETE /api/v1/storage/game`, `PUT`/`DELETE /api/v1/storage/player` (con `player_id`; i client di gioco scrivono il proprio Player Storage con il player token) |
 
 Gli endpoint dei team sono accessibili ai membri del team (`teams:read`); solo
 gli admin del team possono modificare un team o i suoi membri (`teams:write`).

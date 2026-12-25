@@ -36,6 +36,10 @@ requests also include `Retry-After`.
 | `POST /api/v1/scores` (signed) | 10 / 60 s | 30 / 60 s per token |
 | `GET /api/v1/scores` (public) | 60 / 60 s | 120 / 60 s per token |
 | `POST /api/v1/sync` | 30 / 60 s | - |
+| `GET /api/v1/storage/game` (public) | 120 / 60 s | 120 / 60 s per token |
+| `GET /api/v1/storage/player` (player token) | 120 / 60 s | 120 / 60 s per token |
+| Player Storage writes (player token) | 60 / 60 s | 30 / 60 s per token |
+| Player Storage deletes (player token) | 30 / 60 s | 10 / 60 s per token |
 | Management reads | - | 120 / 60 s per token |
 | Management writes | - | 30 / 60 s per token |
 | Destructive `DELETE` | - | 10 / 60 s per token |
@@ -71,6 +75,8 @@ JSON body:
 | `DELETE /api/v1/games/{game}/leaderboards/{leaderboard}` | current leaderboard name |
 | `DELETE /api/v1/games/{game}/scores/{score}` | `DELETE` |
 | `DELETE /api/v1/games/{game}/bans/{ban}` | `DELETE` |
+| `DELETE /api/v1/storage/game` | current key name |
+| `DELETE /api/v1/storage/player` | current key name |
 
 The only leaderboard of a game cannot be deleted (the SDK needs at least one).
 Every completed write is recorded in `api_audit_log`.

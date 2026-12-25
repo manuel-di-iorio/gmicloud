@@ -15,6 +15,7 @@
   <?= ui_stat_card(number_format($totalPlayers), __('home_stat_players'), ['icon' => 'fas fa-users', 'variant' => 'success']) ?>
   <?= ui_stat_card($totalGames, __('home_stat_games'), ['icon' => 'fas fa-gamepad', 'variant' => 'info']) ?>
   <?= ui_stat_card(number_format($scoresToday), __('home_stat_today'), ['icon' => 'fas fa-calendar-day', 'variant' => 'warning']) ?>
+  <?= ui_stat_card(storage_format_bytes((int)$totalStorageBytes), __('home_stat_storage'), ['icon' => 'fas fa-hdd', 'variant' => 'purple']) ?>
 </div>
 
 <?php

@@ -131,6 +131,8 @@ Endpoints live under `/api/`. The public v1 API handles:
 | `/api/v1/scores` | POST | Submit a score (rate-limited, hash-verified: SHA-1 + secret) |
 | `/api/v1/scores` | GET | Retrieve scores for a game/leaderboard |
 | `/api/v1/sync` | POST | Cloud save synchronization (JSON body) |
+| `/api/v1/storage/game` | GET, PUT, DELETE | Game Storage: global game settings keys (public reads, Bearer `storage:write` writes) |
+| `/api/v1/storage/player` | GET, PUT, DELETE | Player Storage: per-player key-value data (player token or Bearer + `player_id`) |
 | `/api/v1/players/logout` | POST | Player session logout |
 | `/api/v1/auth/discord/callback` | GET | Discord OAuth callback alias for player login |
 
@@ -157,8 +159,8 @@ Account owners create scoped API tokens in `/settings` (card **API tokens**). Th
 
 Scopes:
 
-- Read: `games:read`, `scores:read`, `leaderboards:read`, `analytics:read`, `players:read`, `teams:read`
-- Write: `games:write`, `leaderboards:write`, `scores:write`, `players:write`, `teams:write`
+- Read: `games:read`, `scores:read`, `leaderboards:read`, `analytics:read`, `players:read`, `teams:read`, `storage:read`
+- Write: `games:write`, `leaderboards:write`, `scores:write`, `players:write`, `teams:write`, `storage:write`
 
 Management endpoints (Bearer token, owned or team resources; team members can read, team admins and owners can write):
 
@@ -199,6 +201,8 @@ The GameMaker package (`sdk/GameMaker/sdk.yymps`) contains GML scripts:
 - `gmi_scores_get_list` -- Fetch leaderboard data
 - `gmi_login` / `gmi_logout` -- Player authentication
 - `gmi_sync_flush` -- Cloud save synchronization
+- `gmi_game_storage_get` / `gmi_game_storage_set` / `gmi_game_storage_delete` -- Game Storage (global keys per game)
+- `gmi_player_storage_get` / `gmi_player_storage_set` / `gmi_player_storage_delete` -- Player Storage (keys of the logged-in player)
 - `gmi_draw_debug` -- Debug overlay for development
 
 Import the `.yymps` file into your GameMaker project via Marketplace > Local Package.
@@ -243,7 +247,9 @@ vendored nlohmann/json. See each `README.md` for install and API details.
 
 MySQL tables are defined in `/models/` via schema arrays and managed through numbered migration scripts in `/migrations/`. Run the migration endpoint to apply pending schema changes.
 
-Core tables: `users`, `games`, `players`, `scores`, `bans`, `leaderboards`, `teams`, `team_members`, `cloud_saves`, `achievements`, `player_achievements`, `api_errors`, `sync_operations`, `api_tokens`, `api_audit_log`.
+Core tables: `users`, `games`, `players`, `scores`, `bans`, `leaderboards`, `teams`, `team_members`, `cloud_saves`, `achievements`, `player_achievements`, `api_errors`, `sync_operations`, `api_tokens`, `api_audit_log`, `game_storage`, `player_storage`.
+
+Storage services: `migrations/021_create_storage_tables.php` creates `game_storage` and `player_storage`. See [`docs/storage.md`](docs/storage.md) (evaluation) and [`docs/api/storage.md`](docs/api/storage.md) (API guide).
 
 Migration order for API tokens: deploy and run `020_create_api_tokens.php` (via `/admin/migrate/run`) before enabling the code/UI that reads `api_tokens` and `api_audit_log`.
 

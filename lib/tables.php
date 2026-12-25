@@ -30,3 +30,7 @@ $dbTableUserLoginSessions = "user_login_sessions";
 // Account API tokens (Settings > API tokens) and audit log
 $dbTableApiTokens = "api_tokens";
 $dbTableApiAuditLog = "api_audit_log";
+
+// Storage services V1 (Game Storage and Player Storage)
+$dbTableGameStorage = "game_storage";
+$dbTablePlayerStorage = "player_storage";

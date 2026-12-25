@@ -1,6 +1,7 @@
 <header class="ds-landing-header" role="banner">
   <div class="ds-landing-header__inner">
     <a href="/" title="GMI Cloud - Home" class="ds-landing-header__logo">
+      <span class="ds-holiday-hat" aria-hidden="true"></span>
       <img src="/assets/images/logo-480.webp" srcset="/assets/images/logo-240.webp 240w, /assets/images/logo-480.webp 480w" sizes="202px" alt="GMI Cloud" width="1940" height="368" decoding="async">
     </a>
 
@@ -61,6 +62,7 @@
       </ul>
     </nav>
   </div>
+  <div class="ds-holiday-garland" aria-hidden="true"></div>
 </header>
 <script>
 (function () {
@@ -84,6 +86,7 @@
   <div class="ds-hero__scrim" aria-hidden="true"></div>
   <div class="ds-hero__vignette" aria-hidden="true"></div>
   <div class="ds-hero__grain" aria-hidden="true"></div>
+  <div class="ds-holiday-garland ds-holiday-garland--hero" aria-hidden="true"></div>
 
   <div class="ds-hero__leaderboard" id="hero-leaderboard" aria-hidden="true">
     <div class="ds-hero__leaderboard-title"><i class="fas fa-crown" aria-hidden="true"></i> <?= __('hero_game_top_scores') ?></div>
@@ -197,6 +200,25 @@
   </div>
 </div>
 
+<section id="feste" class="ds-holiday-section" aria-labelledby="holiday-section-title">
+  <div class="ds-container">
+    <h2 id="holiday-section-title" class="ds-section-title ds-section-title--left"><?= __('holiday_section_title') ?></h2>
+    <div class="ds-holiday-countdown" data-holiday-countdown
+      data-label-newyear="<?= htmlspecialchars(__('holiday_countdown_newyear'), ENT_QUOTES, 'UTF-8') ?>"
+      data-label-epiphany="<?= htmlspecialchars(__('holiday_countdown_epiphany'), ENT_QUOTES, 'UTF-8') ?>"
+      data-label-done="<?= htmlspecialchars(__('holiday_countdown_done'), ENT_QUOTES, 'UTF-8') ?>">
+      <span class="ds-holiday-countdown__label"><?= __('holiday_countdown_newyear') ?></span>
+      <div class="ds-holiday-countdown__units">
+        <div class="ds-holiday-countdown__unit"><b data-unit="days">0</b><span><?= __('holiday_unit_days') ?></span></div>
+        <div class="ds-holiday-countdown__unit"><b data-unit="hours">00</b><span><?= __('holiday_unit_hours') ?></span></div>
+        <div class="ds-holiday-countdown__unit"><b data-unit="minutes">00</b><span><?= __('holiday_unit_minutes') ?></span></div>
+        <div class="ds-holiday-countdown__unit"><b data-unit="seconds">00</b><span><?= __('holiday_unit_seconds') ?></span></div>
+      </div>
+      <span class="ds-holiday-countdown__done" hidden><?= __('holiday_countdown_done') ?></span>
+    </div>
+  </div>
+</section>
+
 <div id="come-funziona" class="ds-section">
   <div class="ds-container">
     <div class="ds-how">
@@ -267,6 +289,8 @@
         ['icon' => 'fas fa-chart-pie', 'title' => __('index_service2_title'), 'desc' => __('index_service2_desc')],
         ['icon' => 'fas fa-user-shield', 'title' => __('index_service3_title'), 'desc' => __('index_service3_desc')],
         ['icon' => 'fas fa-cloud-upload-alt', 'title' => __('index_service4_title'), 'desc' => __('index_service4_desc')],
+        ['icon' => 'fas fa-database', 'title' => __('index_service6_title'), 'desc' => __('index_service6_desc')],
+        ['icon' => 'fas fa-sliders-h', 'title' => __('index_service5_title'), 'desc' => __('index_service5_desc')],
       ];
       foreach ($serviceCards as $service) {
         echo ui_card(

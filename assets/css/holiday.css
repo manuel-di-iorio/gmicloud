@@ -1,0 +1,199 @@
+/* ==========================================================================
+   Holiday theme - Christmas, New Year 2027 and Epiphany
+   Loaded after app.css. Every rule is scoped to ds-holiday-* classes.
+   ========================================================================== */
+:root {
+  --holiday-red: #b91c1c;
+  --holiday-red-dark: #7f1d1d;
+  --holiday-green: #14532d;
+  --holiday-green-light: #166534;
+  --holiday-gold: #f5c451;
+  --holiday-gold-dark: #b7791f;
+  --ds-holiday-banner-height: 36px;
+}
+
+/* ------------------------------------------------------------- Top banner -- */
+.ds-holiday-banner {
+  position: sticky;
+  top: 0;
+  z-index: 130;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(90deg, #14532d 0%, #166534 32%, #991b1b 68%, #b45309 100%);
+  color: #ffffff;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+.ds-holiday-banner__text {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* Push the fixed sidebar and the sticky landing header below the banner. */
+body .ds-sidebar {
+  top: var(--ds-holiday-banner-height);
+  height: calc(100vh - var(--ds-holiday-banner-height));
+}
+body .ds-landing-header {
+  top: var(--ds-holiday-banner-height);
+}
+@media (max-width: 640px) {
+  .ds-holiday-banner {
+    font-size: 0.78rem;
+  }
+}
+
+/* ------------------------------------------------------------------ Snow -- */
+.ds-holiday-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 45;
+}
+
+/* ------------------------------------------------------- Santa hat on logo -- */
+.ds-holiday-hat {
+  position: absolute;
+  top: -14px;
+  left: -6px;
+  width: 28px;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48'%3E%3Cpath d='M10 34C13 15 33 2 52 9c7 3 7 11 1 15-11 7-26 9-43 10z' fill='%23c81e1e'/%3E%3Cellipse cx='53' cy='12' rx='7' ry='7' fill='%23ffffff'/%3E%3Crect x='6' y='30' width='49' height='12' rx='6' fill='%23ffffff'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+  transform: rotate(-16deg);
+  z-index: 2;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+}
+.ds-landing-header__logo {
+  position: relative;
+}
+.ds-sidebar__brand a {
+  position: relative;
+  display: inline-block;
+}
+
+/* -------------------------------------------------------------- Light string -- */
+.ds-holiday-garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  pointer-events: none;
+  z-index: 3;
+  background-image:
+    radial-gradient(circle, #f87171 0 3px, rgba(248, 113, 113, 0.35) 3.5px, transparent 4.5px),
+    radial-gradient(circle, #fbbf24 0 3px, rgba(251, 191, 36, 0.35) 3.5px, transparent 4.5px),
+    radial-gradient(circle, #4ade80 0 3px, rgba(74, 222, 128, 0.35) 3.5px, transparent 4.5px);
+  background-size: 84px 16px;
+  background-position: 6px 9px, 34px 9px, 62px 9px;
+  background-repeat: repeat-x;
+  animation: dsHolidayBulbs 2.4s ease-in-out infinite;
+}
+.ds-holiday-garland::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(20, 83, 45, 0.55) 0 10px, rgba(185, 28, 28, 0.55) 10px 20px);
+}
+.ds-holiday-garland--hero {
+  top: 0;
+  bottom: auto;
+  height: 20px;
+  z-index: 3;
+}
+.ds-hero.is-playing .ds-holiday-garland--hero,
+.ds-hero.is-finished .ds-holiday-garland--hero {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+@keyframes dsHolidayBulbs {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.35); }
+}
+
+/* ------------------------------------------------------- Holiday section -- */
+.ds-holiday-section {
+  padding: 2.75rem 1rem;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef6f0 50%, #fdf2f2 100%);
+  border-top: 1px solid var(--ds-color-border);
+  border-bottom: 1px solid var(--ds-color-border);
+}
+@media (min-width: 768px) {
+  .ds-holiday-section {
+    padding: 3.25rem 1.9rem;
+  }
+}
+.ds-holiday-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(90deg, #0f2f22 0%, #14532d 45%, #7f1d1d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+.ds-holiday-countdown__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--holiday-gold);
+}
+.ds-holiday-countdown__units {
+  display: flex;
+  gap: 0.5rem;
+}
+.ds-holiday-countdown__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.5rem;
+  padding: 0.35rem 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.ds-holiday-countdown__unit b {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.ds-holiday-countdown__unit span {
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.ds-holiday-countdown__done {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--holiday-gold);
+}
+
+/* ------------------------------------------------------------ Footer note -- */
+.ds-holiday-footer-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--holiday-red-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-holiday-garland {
+    animation: none;
+  }
+}

@@ -5,6 +5,7 @@
     {"name":"__Internals","order":5,"path":"folders/Scripts/GMI Cloud/__Internals.yy",},
     {"name":"Player","order":3,"path":"folders/Scripts/GMI Cloud/Player.yy",},
     {"name":"Scores","order":4,"path":"folders/Scripts/GMI Cloud/Scores.yy",},
+    {"name":"Storage","order":6,"path":"folders/Scripts/GMI Cloud/Storage.yy",},
   ],
   "ResourceOrderSettings":[
     {"name":"__gmi_player_poll_login","order":1,"path":"scripts/__gmi_player_poll_login/__gmi_player_poll_login.yy",},
@@ -17,6 +18,13 @@
     {"name":"gmi_scores_get_list","order":1,"path":"scripts/gmi_scores_get_list/gmi_scores_get_list.yy",},
     {"name":"gmi_scores_send","order":4,"path":"scripts/gmi_scores_send/gmi_scores_send.yy",},
     {"name":"gmi_sync_flush","order":9,"path":"scripts/gmi_sync_flush/gmi_sync_flush.yy",},
+    {"name":"__gmi_storage_request","order":16,"path":"scripts/__gmi_storage_request/__gmi_storage_request.yy",},
+    {"name":"gmi_game_storage_delete","order":12,"path":"scripts/gmi_game_storage_delete/gmi_game_storage_delete.yy",},
+    {"name":"gmi_game_storage_get","order":10,"path":"scripts/gmi_game_storage_get/gmi_game_storage_get.yy",},
+    {"name":"gmi_game_storage_set","order":11,"path":"scripts/gmi_game_storage_set/gmi_game_storage_set.yy",},
+    {"name":"gmi_player_storage_delete","order":15,"path":"scripts/gmi_player_storage_delete/gmi_player_storage_delete.yy",},
+    {"name":"gmi_player_storage_get","order":13,"path":"scripts/gmi_player_storage_get/gmi_player_storage_get.yy",},
+    {"name":"gmi_player_storage_set","order":14,"path":"scripts/gmi_player_storage_set/gmi_player_storage_set.yy",},
     {"name":"uuid_generate","order":2,"path":"scripts/uuid_generate/uuid_generate.yy",},
   ],
 }

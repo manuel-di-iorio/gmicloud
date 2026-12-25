@@ -78,6 +78,10 @@ Browser / SDK
 | POST | `/games/{id}/scores/{scoreId}/ban-player` | `game-scores-ban-player.php` | `$_POST['id']`, `$_POST['game']` |
 | GET, POST | `/games/{id}/scores/export` | `game-scores-export.php` | `$_GET['id']` |
 | GET, POST | `/games/{id}/scores/import` | `game-scores-import.php` | `$_GET['id']` |
+| GET | `/games/{id}/storage` | `game.php` | `$_GET['id']`, `tab=storage` |
+| POST | `/games/{id}/storage` | `game-storage-save.php` | `$_GET['id']`; CSRF form: key, value (JSON), is_public |
+| POST | `/games/{id}/storage/{key}/delete` | `game-storage-delete.php` | `$_POST['id']`, `$_POST['key']` |
+| POST | `/games/{id}/player-storage/delete` | `game-player-storage-delete.php` | `$_POST['game_id']`, `player_id`, `key` |
 | GET | `/games/{id}/bans` | `game-bans.php` | `$_GET['id']` |
 | POST | `/games/{id}/bans` | `game-ban-add.php` | `$_POST['game_id']` |
 | POST | `/games/{id}/bans/remove` | `game-bans-remove.php` | `$_POST['game_id']` |
@@ -109,7 +113,7 @@ Browser / SDK
 | POST | `/admin/sync-indexes` | `sync-indexes.php` | - |
 | GET | `/openapi.json` | `openapi.php` | `application/json`; servers[0].url from `config['host']`; `Referrer-Policy: no-referrer` |
 | GET | `/docs/api` | `api-docs.php` (view `pages/api-docs/api-docs.view.php`) | Self-hosted Swagger UI, CSP nonce, `persistAuthorization: false` |
-| GET | `/docs/api/{guide}` | `api-guide.php` (view `pages/api-guide/api-guide.view.php`) | Human-readable guide rendered from `docs/api/*.md` inside the site layout; allowlist: `agent-quickstart`, `authentication`, `tokens` |
+| GET | `/docs/api/{guide}` | `api-guide.php` (view `pages/api-guide/api-guide.view.php`) | Human-readable guide rendered from `docs/api/*.md` inside the site layout; allowlist: `agent-quickstart`, `authentication`, `tokens`, `storage` |
 | GET | `/llms.txt` | `llms.php` | Markdown index (`text/markdown`) |
 | GET | `/llms-full.txt` | `llms.php` | Concatenated Markdown corpus (`text/markdown`) |
 | GET | `/docs/api/{doc}.md` | static files (`docs/api/*.md`) | Served directly (`text/markdown` via `.htaccess`) |
@@ -135,6 +139,8 @@ Every `/api/*` response also carries `Access-Control-Allow-Origin: *`.
 | POST | `/api/v1/games/{game}/scores` | `api/v1/scores/add.php` | `$_POST['game']`; 400 on conflict |
 | GET | `/api/v1/games/{game}/scores` | `api/v1/scores/list.php` | `$_GET['game']`; 400 on conflict |
 | POST | `/api/v1/sync` | `api/v1/sync.php` | JSON body passed through untouched |
+| GET, PUT, DELETE | `/api/v1/storage/game` | `api/v1/storage/game.php` | GET: public keys, or all keys with Bearer `storage:read`; PUT/DELETE: Bearer `storage:write`, DELETE needs `confirm=<key>` |
+| GET, PUT, DELETE | `/api/v1/storage/player` | `api/v1/storage/player.php` | Player token (own data) or Bearer `storage:read`/`storage:write` + `player_id`; DELETE needs `confirm=<key>` |
 | POST | `/api/v1/players/logout` | `api/v1/player-logout.php` | `?token=` |
 | GET | `/api/v1/auth/discord/callback` | `api/v1/gmi-login.php` | OAuth alias; `.php` callback stays registered |
 | GET, POST | `/api/v1/games` | `api/v1/games/index.php` | Bearer `games:read` / `games:write` |

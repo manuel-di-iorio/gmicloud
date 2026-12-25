@@ -208,6 +208,47 @@
         </div>
       </div>
 
+      <hr class="mb-6 mt-8 border-0 border-t border-solid border-[var(--ds-color-content-muted)] opacity-30">
+
+      <h6 class="documentation-example-title mt-0"><?= __('docs_sdk_storage_title') ?></h6>
+      <p class="documentation-text"><?= __('docs_sdk_storage_note') ?></p>
+
+      <div class="terminal-mockup mt-3">
+        <div class="terminal-header">
+          <span class="terminal-title">gmi_game_storage_get()</span>
+        </div>
+        <div class="terminal-body code-block-wrapper">
+          <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+            <i class="far fa-copy"></i>
+          </button>
+          <div class="code-block jsHigh">// <?= __('docs_sdk_storage_game_read_desc') ?><br/>gmi_game_storage_get({<br/>&nbsp;&nbsp;key: "season_config",<br/>&nbsp;&nbsp;on_success: function(data) {<br/>&nbsp;&nbsp;&nbsp;&nbsp;var _items = data.items;<br/>&nbsp;&nbsp;&nbsp;&nbsp;if (array_length(_items) &gt; 0) show_debug_message(string(_items[0].value));<br/>&nbsp;&nbsp;},<br/>&nbsp;&nbsp;on_error: function(err) {<br/>&nbsp;&nbsp;&nbsp;&nbsp;show_debug_message("Errore: " + string(err));<br/>&nbsp;&nbsp;}<br/>});</div>
+        </div>
+      </div>
+
+      <div class="terminal-mockup mt-3">
+        <div class="terminal-header">
+          <span class="terminal-title">gmi_game_storage_set() / gmi_game_storage_delete()</span>
+        </div>
+        <div class="terminal-body code-block-wrapper">
+          <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+            <i class="far fa-copy"></i>
+          </button>
+          <div class="code-block jsHigh">// <?= __('docs_sdk_storage_game_write_desc') ?><br/>gmi_game_storage_set({<br/>&nbsp;&nbsp;key: "season_config",<br/>&nbsp;&nbsp;value: { enabled: true, season: 4 },<br/>&nbsp;&nbsp;is_public: true,<br/>&nbsp;&nbsp;token: "gmi_...",<br/>&nbsp;&nbsp;on_success: function(data) {<br/>&nbsp;&nbsp;&nbsp;&nbsp;show_debug_message("v" + string(data.item.version));<br/>&nbsp;&nbsp;},<br/>&nbsp;&nbsp;on_error: function(err) {<br/>&nbsp;&nbsp;&nbsp;&nbsp;show_debug_message("Errore: " + string(err));<br/>&nbsp;&nbsp;}<br/>});<br/><br/>// <?= __('docs_sdk_storage_game_delete_desc') ?><br/>gmi_game_storage_delete({<br/>&nbsp;&nbsp;key: "season_config",<br/>&nbsp;&nbsp;token: "gmi_...",<br/>&nbsp;&nbsp;on_success: function(data) { show_debug_message("OK"); }<br/>});</div>
+        </div>
+      </div>
+
+      <div class="terminal-mockup mt-3">
+        <div class="terminal-header">
+          <span class="terminal-title">gmi_player_storage_set() / get() / delete()</span>
+        </div>
+        <div class="terminal-body code-block-wrapper">
+          <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
+            <i class="far fa-copy"></i>
+          </button>
+          <div class="code-block jsHigh">// <?= __('docs_sdk_storage_player_set_desc') ?><br/>gmi_player_storage_set({<br/>&nbsp;&nbsp;key: "settings",<br/>&nbsp;&nbsp;value: { music: 0.5, lang: "it" },<br/>&nbsp;&nbsp;on_success: function(data) {<br/>&nbsp;&nbsp;&nbsp;&nbsp;show_debug_message("Salvato");<br/>&nbsp;&nbsp;},<br/>&nbsp;&nbsp;on_error: function(err) {<br/>&nbsp;&nbsp;&nbsp;&nbsp;show_debug_message("Errore: " + string(err));<br/>&nbsp;&nbsp;}<br/>});<br/><br/>// <?= __('docs_sdk_storage_player_get_desc') ?><br/>gmi_player_storage_get({<br/>&nbsp;&nbsp;on_success: function(data) {<br/>&nbsp;&nbsp;&nbsp;&nbsp;show_debug_message("Chiavi: " + string(data.count));<br/>&nbsp;&nbsp;}<br/>});<br/><br/>// <?= __('docs_sdk_storage_player_delete_desc') ?><br/>gmi_player_storage_delete({<br/>&nbsp;&nbsp;key: "settings"<br/>});</div>
+        </div>
+      </div>
+
       <p class="documentation-text mt-5"><?= __('docs_sdk_token_persist_desc') ?></p>
 
       <hr class="mb-6 mt-8 border-0 border-t border-solid border-[var(--ds-color-content-muted)] opacity-30">
@@ -1405,6 +1446,331 @@ print(result.data.get("results", []))</pre>
     <p><i class="fas fa-info-circle mr-2"></i><?= __('docs_auth_note_player') ?></p>
   </div>
 
+  <!-- Storage endpoints -->
+  <?php
+  $storageParamRow = function (string $name, string $type, string $badge, string $desc): string {
+    return '<div class="api-param-row"><div class="api-param-header">'
+      . '<span class="api-param-name">' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '</span>'
+      . '<span class="api-param-type">' . htmlspecialchars($type, ENT_QUOTES, 'UTF-8') . '</span>'
+      . '<span class="api-param-badge api-param-badge--' . $badge . '">' . $badge . '</span>'
+      . '</div><div class="api-param-desc">' . htmlspecialchars($desc, ENT_QUOTES, 'UTF-8') . '</div></div>';
+  };
+  $storagePre = function (string $title, string $code, string $lang = 'bash'): string {
+    return '<h6 class="documentation-example-title mt-4">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h6>'
+      . '<div class="terminal-mockup"><div class="terminal-header"><span class="terminal-title">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</span></div>'
+      . '<div class="terminal-body code-block-wrapper"><button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice"><i class="far fa-copy"></i></button>'
+      . '<pre class="code-block engine-code" data-lang="' . htmlspecialchars($lang, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($code, ENT_QUOTES, 'UTF-8') . '</pre>'
+      . '</div></div>';
+  };
+
+  // GET /storage/game
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--get">GET</span><span class="font-mono font-semibold">/storage/game</span></div>';
+  ob_start();
+  ?>
+  <div class="api-endpoint-grid">
+    <div class="api-endpoint-left">
+      <p class="documentation-text"><?= __('docs_storage_get_desc') ?></p>
+      <div class="api-params-title mt-4"><?= __('docs_params_query') ?></div>
+      <div class="api-params-list">
+        <?= $storageParamRow('game', 'int', 'required', __('docs_param_game_id')) ?>
+        <?= $storageParamRow('key', 'string', 'optional', __('docs_storage_param_key')) ?>
+        <?= $storageParamRow('Authorization', 'Bearer', 'optional', __('docs_storage_header_bearer')) ?>
+      </div>
+    </div>
+    <div class="api-endpoint-right">
+      <h6 class="documentation-example-title"><?= __('docs_response_example') ?></h6>
+      <?= $storagePre('Response', '{
+  "status": 200,
+  "game_id": 123,
+  "items": [
+    {
+      "key": "season_config",
+      "value": { "enabled": true },
+      "is_public": true,
+      "version": 2,
+      "size": 18,
+      "created_at": "2026-01-01 10:00:00",
+      "updated_at": "2026-01-02 10:00:00"
+    }
+  ],
+  "count": 1
+}', 'json') ?>
+      <?= $storagePre('cURL', 'curl -G "' . $config['host'] . '/api/v1/storage/game" --data-urlencode "game=123" --data-urlencode "key=season_config"', 'bash') ?>
+      <div data-engine-example="gamemaker"<?= $sdkEngine !== 'gamemaker' ? ' hidden' : '' ?>>
+        <h6 class="documentation-example-title mt-4"><?= __('docs_example_gms') ?></h6>
+        <?= $storagePre('gmi_game_storage_get', 'gmi_game_storage_get({
+  key: "season_config",
+  on_success: function(data) {
+    show_debug_message(string(data.items));
+  },
+  on_error: function(err) {
+    show_debug_message("Errore: " + string(err));
+  }
+});', 'gml') ?>
+      </div>
+    </div>
+  </div>
+  <?php
+  $docContent = ob_get_clean();
+  echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
+  ?>
+
+  <!-- PUT /storage/game -->
+  <?php
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--put">PUT</span><span class="font-mono font-semibold">/storage/game</span></div>';
+  ob_start();
+  ?>
+  <div class="api-endpoint-grid">
+    <div class="api-endpoint-left">
+      <p class="documentation-text"><?= __('docs_storage_put_desc') ?></p>
+      <div class="api-params-title mt-4">JSON</div>
+      <div class="api-params-list">
+        <?= $storageParamRow('Authorization', 'Bearer', 'required', __('docs_storage_header_bearer')) ?>
+        <?= $storageParamRow('game', 'int', 'required', __('docs_param_game_id')) ?>
+        <?= $storageParamRow('key', 'string', 'required', __('docs_storage_param_key')) ?>
+        <?= $storageParamRow('value', 'mixed', 'required', __('docs_storage_param_value')) ?>
+        <?= $storageParamRow('is_public', 'bool', 'optional', __('docs_storage_param_is_public')) ?>
+      </div>
+    </div>
+    <div class="api-endpoint-right">
+      <h6 class="documentation-example-title"><?= __('docs_response_example') ?></h6>
+      <?= $storagePre('Response', '{
+  "status": 200,
+  "game_id": 123,
+  "created": true,
+  "item": {
+    "key": "season_config",
+    "value": { "enabled": true },
+    "is_public": true,
+    "version": 1,
+    "size": 18
+  }
+}', 'json') ?>
+      <?= $storagePre('cURL', 'curl -X PUT "' . $config['host'] . '/api/v1/storage/game" -H "Authorization: Bearer gmi_..." -H "Content-Type: application/json" -d \'{"game":123,"key":"season_config","value":{"enabled":true},"is_public":true}\'', 'bash') ?>
+      <div data-engine-example="gamemaker"<?= $sdkEngine !== 'gamemaker' ? ' hidden' : '' ?>>
+        <h6 class="documentation-example-title mt-4"><?= __('docs_example_gms') ?></h6>
+        <?= $storagePre('gmi_game_storage_set', 'gmi_game_storage_set({
+  key: "season_config",
+  value: { enabled: true },
+  is_public: true,
+  token: "gmi_...",
+  on_success: function(data) {
+    show_debug_message(string(data.item));
+  },
+  on_error: function(err) {
+    show_debug_message("Errore: " + string(err));
+  }
+});', 'gml') ?>
+      </div>
+    </div>
+  </div>
+  <?php
+  $docContent = ob_get_clean();
+  echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
+  ?>
+
+  <!-- DELETE /storage/game -->
+  <?php
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--delete">DELETE</span><span class="font-mono font-semibold">/storage/game</span></div>';
+  ob_start();
+  ?>
+  <div class="api-endpoint-grid">
+    <div class="api-endpoint-left">
+      <p class="documentation-text"><?= __('docs_storage_delete_desc') ?></p>
+      <div class="api-params-title mt-4"><?= __('docs_params_query') ?></div>
+      <div class="api-params-list">
+        <?= $storageParamRow('Authorization', 'Bearer', 'required', __('docs_storage_header_bearer')) ?>
+        <?= $storageParamRow('game', 'int', 'required', __('docs_param_game_id')) ?>
+        <?= $storageParamRow('key', 'string', 'required', __('docs_storage_param_key')) ?>
+        <?= $storageParamRow('confirm', 'string', 'required', __('docs_storage_param_confirm')) ?>
+      </div>
+    </div>
+    <div class="api-endpoint-right">
+      <h6 class="documentation-example-title"><?= __('docs_response_example') ?></h6>
+      <?= $storagePre('Response', '{
+  "status": 200,
+  "message": "Storage key deleted",
+  "game_id": 123,
+  "key": "season_config"
+}', 'json') ?>
+      <?= $storagePre('cURL', 'curl -X DELETE "' . $config['host'] . '/api/v1/storage/game?game=123&key=season_config&confirm=season_config" -H "Authorization: Bearer gmi_..."', 'bash') ?>
+      <div data-engine-example="gamemaker"<?= $sdkEngine !== 'gamemaker' ? ' hidden' : '' ?>>
+        <h6 class="documentation-example-title mt-4"><?= __('docs_example_gms') ?></h6>
+        <?= $storagePre('gmi_game_storage_delete', 'gmi_game_storage_delete({
+  key: "season_config",
+  token: "gmi_...",
+  on_success: function(data) {
+    show_debug_message("OK");
+  },
+  on_error: function(err) {
+    show_debug_message("Errore: " + string(err));
+  }
+});', 'gml') ?>
+      </div>
+    </div>
+  </div>
+  <?php
+  $docContent = ob_get_clean();
+  echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
+  ?>
+
+  <!-- GET /storage/player -->
+  <?php
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--get">GET</span><span class="font-mono font-semibold">/storage/player</span></div>';
+  ob_start();
+  ?>
+  <div class="api-endpoint-grid">
+    <div class="api-endpoint-left">
+      <p class="documentation-text"><?= __('docs_storage_get_desc') ?></p>
+      <div class="api-params-title mt-4"><?= __('docs_params_query') ?></div>
+      <div class="api-params-list">
+        <?= $storageParamRow('game', 'int', 'required', __('docs_param_game_id')) ?>
+        <?= $storageParamRow('token', 'string', 'optional', __('docs_storage_param_token')) ?>
+        <?= $storageParamRow('Authorization', 'Bearer', 'optional', __('docs_storage_header_bearer')) ?>
+        <?= $storageParamRow('player_id', 'int', 'optional', __('docs_storage_param_player_id')) ?>
+        <?= $storageParamRow('key', 'string', 'optional', __('docs_storage_param_key')) ?>
+      </div>
+    </div>
+    <div class="api-endpoint-right">
+      <h6 class="documentation-example-title"><?= __('docs_response_example') ?></h6>
+      <?= $storagePre('Response', '{
+  "status": 200,
+  "game_id": 123,
+  "player_id": 42,
+  "items": [
+    {
+      "key": "settings",
+      "value": { "music": 0.5 },
+      "version": 1,
+      "size": 16
+    }
+  ],
+  "count": 1
+}', 'json') ?>
+      <?= $storagePre('cURL', 'curl -G "' . $config['host'] . '/api/v1/storage/player" --data-urlencode "game=123" --data-urlencode "token=PLAYER_TOKEN"', 'bash') ?>
+      <div data-engine-example="gamemaker"<?= $sdkEngine !== 'gamemaker' ? ' hidden' : '' ?>>
+        <h6 class="documentation-example-title mt-4"><?= __('docs_example_gms') ?></h6>
+        <?= $storagePre('gmi_player_storage_get', 'gmi_player_storage_get({
+  key: "settings",
+  on_success: function(data) {
+    show_debug_message(string(data.items));
+  },
+  on_error: function(err) {
+    show_debug_message("Errore: " + string(err));
+  }
+});', 'gml') ?>
+      </div>
+    </div>
+  </div>
+  <?php
+  $docContent = ob_get_clean();
+  echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
+  ?>
+
+  <!-- PUT /storage/player -->
+  <?php
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--put">PUT</span><span class="font-mono font-semibold">/storage/player</span></div>';
+  ob_start();
+  ?>
+  <div class="api-endpoint-grid">
+    <div class="api-endpoint-left">
+      <p class="documentation-text"><?= __('docs_storage_put_desc') ?></p>
+      <div class="api-params-title mt-4">JSON</div>
+      <div class="api-params-list">
+        <?= $storageParamRow('game', 'int', 'required', __('docs_param_game_id')) ?>
+        <?= $storageParamRow('key', 'string', 'required', __('docs_storage_param_key')) ?>
+        <?= $storageParamRow('value', 'mixed', 'required', __('docs_storage_param_value')) ?>
+        <?= $storageParamRow('token', 'string', 'optional', __('docs_storage_param_token')) ?>
+        <?= $storageParamRow('Authorization', 'Bearer', 'optional', __('docs_storage_header_bearer')) ?>
+        <?= $storageParamRow('player_id', 'int', 'optional', __('docs_storage_param_player_id')) ?>
+      </div>
+    </div>
+    <div class="api-endpoint-right">
+      <h6 class="documentation-example-title"><?= __('docs_response_example') ?></h6>
+      <?= $storagePre('Response', '{
+  "status": 200,
+  "game_id": 123,
+  "player_id": 42,
+  "created": true,
+  "item": {
+    "key": "settings",
+    "value": { "music": 0.5 },
+    "version": 1,
+    "size": 16
+  }
+}', 'json') ?>
+      <?= $storagePre('cURL', 'curl -X PUT "' . $config['host'] . '/api/v1/storage/player" -H "Content-Type: application/json" -d \'{"game":123,"token":"PLAYER_TOKEN","key":"settings","value":{"music":0.5}}\'', 'bash') ?>
+      <div data-engine-example="gamemaker"<?= $sdkEngine !== 'gamemaker' ? ' hidden' : '' ?>>
+        <h6 class="documentation-example-title mt-4"><?= __('docs_example_gms') ?></h6>
+        <?= $storagePre('gmi_player_storage_set', 'gmi_player_storage_set({
+  key: "settings",
+  value: { music: 0.5, lang: "it" },
+  on_success: function(data) {
+    show_debug_message(string(data.item));
+  },
+  on_error: function(err) {
+    show_debug_message("Errore: " + string(err));
+  }
+});', 'gml') ?>
+      </div>
+    </div>
+  </div>
+  <?php
+  $docContent = ob_get_clean();
+  echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
+  ?>
+
+  <!-- DELETE /storage/player -->
+  <?php
+  $docHeader = '<div class="accordion-header-left"><span class="method-badge method-badge--delete">DELETE</span><span class="font-mono font-semibold">/storage/player</span></div>';
+  ob_start();
+  ?>
+  <div class="api-endpoint-grid">
+    <div class="api-endpoint-left">
+      <p class="documentation-text"><?= __('docs_storage_delete_desc') ?></p>
+      <div class="api-params-title mt-4"><?= __('docs_params_query') ?></div>
+      <div class="api-params-list">
+        <?= $storageParamRow('game', 'int', 'required', __('docs_param_game_id')) ?>
+        <?= $storageParamRow('key', 'string', 'required', __('docs_storage_param_key')) ?>
+        <?= $storageParamRow('confirm', 'string', 'required', __('docs_storage_param_confirm')) ?>
+        <?= $storageParamRow('token', 'string', 'optional', __('docs_storage_param_token')) ?>
+        <?= $storageParamRow('Authorization', 'Bearer', 'optional', __('docs_storage_header_bearer')) ?>
+        <?= $storageParamRow('player_id', 'int', 'optional', __('docs_storage_param_player_id')) ?>
+      </div>
+    </div>
+    <div class="api-endpoint-right">
+      <h6 class="documentation-example-title"><?= __('docs_response_example') ?></h6>
+      <?= $storagePre('Response', '{
+  "status": 200,
+  "message": "Storage key deleted",
+  "game_id": 123,
+  "player_id": 42,
+  "key": "settings"
+}', 'json') ?>
+      <?= $storagePre('cURL', 'curl -X DELETE "' . $config['host'] . '/api/v1/storage/player?game=123&key=settings&confirm=settings&token=PLAYER_TOKEN"', 'bash') ?>
+      <div data-engine-example="gamemaker"<?= $sdkEngine !== 'gamemaker' ? ' hidden' : '' ?>>
+        <h6 class="documentation-example-title mt-4"><?= __('docs_example_gms') ?></h6>
+        <?= $storagePre('gmi_player_storage_delete', 'gmi_player_storage_delete({
+  key: "settings",
+  on_success: function(data) {
+    show_debug_message("OK");
+  },
+  on_error: function(err) {
+    show_debug_message("Errore: " + string(err));
+  }
+});', 'gml') ?>
+      </div>
+    </div>
+  </div>
+  <?php
+  $docContent = ob_get_clean();
+  echo ui_accordion([['header' => $docHeader, 'content' => $docContent]]);
+  ?>
+
+  <div class="panel-info mt-4">
+    <p><i class="fas fa-info-circle mr-2"></i><?= __('docs_storage_note_limits') ?></p>
+  </div>
+
   <?php
   $endpointsContent = ob_get_clean();
 
@@ -1469,7 +1835,7 @@ print(result.data.get("results", []))</pre>
   ]);
   ?>
 
-  <div class="api-docs-links">
+  <div class="api-docs-links" id="api-docs-links" style="display:none" hidden>
     <div class="api-docs-links__head">
       <span class="api-docs-links__icon"><i class="fas fa-plug"></i></span>
       <div class="api-docs-links__text">
@@ -1479,12 +1845,12 @@ print(result.data.get("results", []))</pre>
     </div>
     <div class="api-docs-links__grid">
       <a class="api-docs-link" href="/docs/api" target="_blank" rel="noopener noreferrer"><i class="fas fa-book"></i><span>Swagger UI</span></a>
-      <a class="api-docs-link" href="/openapi.json" target="_blank" rel="noopener noreferrer"><i class="fas fa-code"></i><span>OpenAPI 3.1</span></a>
       <a class="api-docs-link" href="/llms.txt" target="_blank" rel="noopener noreferrer"><i class="fas fa-file-alt"></i><span>llms.txt</span></a>
       <a class="api-docs-link" href="/llms-full.txt" target="_blank" rel="noopener noreferrer"><i class="fas fa-file-alt"></i><span>llms-full.txt</span></a>
       <a class="api-docs-link" href="/docs/api/agent-quickstart"><i class="fas fa-rocket"></i><span><?= htmlspecialchars(__('docs_guide_quickstart_title'), ENT_QUOTES, 'UTF-8') ?></span></a>
       <a class="api-docs-link" href="/docs/api/authentication"><i class="fas fa-lock"></i><span><?= htmlspecialchars(__('docs_guide_authentication_title'), ENT_QUOTES, 'UTF-8') ?></span></a>
       <a class="api-docs-link" href="/docs/api/tokens"><i class="fas fa-key"></i><span><?= htmlspecialchars(__('docs_guide_tokens_title'), ENT_QUOTES, 'UTF-8') ?></span></a>
+      <a class="api-docs-link" href="/docs/api/storage"><i class="fas fa-database"></i><span><?= htmlspecialchars(__('docs_guide_storage_title'), ENT_QUOTES, 'UTF-8') ?></span></a>
     </div>
   </div>
 </div>
@@ -1621,6 +1987,33 @@ print(result.data.get("results", []))</pre>
     });
   })();
 
+
+  // Show the API tools box only while the API List tab is open.
+  (function initApiToolsVisibility() {
+    var box = document.getElementById('api-docs-links');
+    var page = box ? box.closest('.documentation-page') : null;
+    var tabs = page ? page.querySelector('ds-tabs, .ds-tabs') : null;
+    if (!box || !tabs) return;
+
+    function activeTab() {
+      var button = tabs.querySelector('.ds-tabs__btn.is-active');
+      return button ? button.getAttribute('data-tab') : '';
+    }
+
+    function syncApiToolsBox() {
+      var show = activeTab() === 'endpoints';
+      box.hidden = !show;
+      box.style.display = show ? '' : 'none';
+    }
+
+    tabs.addEventListener('click', function (event) {
+      if (event.target && event.target.closest && event.target.closest('.ds-tabs__btn')) {
+        setTimeout(syncApiToolsBox, 0);
+      }
+    });
+    tabs.addEventListener('ds-tab-change', syncApiToolsBox);
+    syncApiToolsBox();
+  })();
 
   // Copy URL Helper
   function copyTextToClipboard(elementId, btn) {

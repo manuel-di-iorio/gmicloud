@@ -14,6 +14,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <link rel="shortcut icon" href="/assets/images/favicon.ico">
     <title><?= $config["platformTitle"] ?></title>
     <link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_version('assets/css/app.css') ?>">
+    <link rel="stylesheet" href="/assets/css/holiday.css?v=<?= asset_version('assets/css/holiday.css') ?>">
     <script defer src="/assets/ui-kit/dist/ui-kit.min.js?v=<?= asset_version('assets/ui-kit/dist/ui-kit.min.js') ?>"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   </head>
@@ -21,5 +22,6 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <?= ui_toast_container() ?>
     <?php require_once(__DIR__ . "/../pages/$view/$view.view.php"); ?>
     <?php require_once(__DIR__ . "/footer.php"); ?>
+    <script src="/assets/js/holiday.js?v=<?= asset_version('assets/js/holiday.js') ?>"></script>
   </body>
 </html>

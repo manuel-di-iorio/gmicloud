@@ -9,7 +9,7 @@
  */
 final class OpenApiSpec
 {
-    public const VERSION = '1.2.0';
+    public const VERSION = '1.3.0';
 
     public static function build(?string $host = null): array
     {
@@ -46,6 +46,7 @@ final class OpenApiSpec
                 ['name' => 'Bans', 'description' => 'Player ban management (Bearer API token)'],
                 ['name' => 'Teams', 'description' => 'Team and team member management (Bearer API token)'],
                 ['name' => 'Tokens', 'description' => 'Account API token renewal'],
+                ['name' => 'Storage', 'description' => 'Game Storage (global game settings keys) and Player Storage (per-player key-value data)'],
             ],
             'paths' => self::paths(),
             'components' => self::components(),
@@ -339,6 +340,99 @@ final class OpenApiSpec
                     'responses' => array_merge([
                         '200' => self::json('SyncResponse'),
                     ], self::standardErrors()),
+                ],
+            ],
+
+            '/api/v1/storage/game' => [
+                'get' => [
+                    'tags' => ['Storage'],
+                    'operationId' => 'getGameStorage',
+                    'summary' => 'Read global game settings keys (Game Storage)',
+                    'description' => "Without Authorization the endpoint returns only public keys, so game clients can read settings with the game id. With a Bearer token that has `storage:read` and access to the game (owner or team member) it returns all keys, private keys included.\n\nUse the optional `key` query parameter to read a single key.",
+                    'security' => [[], ['bearerAuth' => []]],
+                    'parameters' => [
+                        ['$ref' => '#/components/parameters/GameQuery'],
+                        ['$ref' => '#/components/parameters/StorageKeyQuery'],
+                    ],
+                    'responses' => array_merge([
+                        '200' => self::json('GameStorageList'),
+                    ], self::authErrors(), self::standardErrors()),
+                    'x-codeSamples' => [
+                        ['lang' => 'cURL', 'label' => 'Public keys (game client)', 'source' => "curl -G \"\$GMI_HOST/api/v1/storage/game\" --data-urlencode \"game=12\""],
+                        ['lang' => 'cURL', 'label' => 'All keys with API token', 'source' => "curl -G \"\$GMI_HOST/api/v1/storage/game\" \\\n  -H \"Authorization: Bearer \$GMI_TOKEN\" \\\n  --data-urlencode \"game=12\""],
+                    ],
+                ],
+                'put' => [
+                    'tags' => ['Storage'],
+                    'operationId' => 'setGameStorageKey',
+                    'summary' => 'Create or update a global game setting key (storage:write)',
+                    'description' => 'Owner or team admin. `value` can be any JSON value in a JSON body (object, array, string, number, boolean, null); in a form body it is stored as a string. New keys are public unless `is_public` is false. Updating a key increments `version` and keeps the current visibility when `is_public` is omitted. Maximum 64 KB per value and 200 keys per game.',
+                    'security' => $bearer,
+                    'requestBody' => self::jsonBody('GameStorageSetRequest'),
+                    'responses' => array_merge([
+                        '200' => self::json('GameStorageItemResponse'),
+                    ], self::authErrors(), self::standardErrors()),
+                    'x-codeSamples' => [
+                        ['lang' => 'cURL', 'label' => 'Set a public key with API token', 'source' => "curl -X PUT \"\$GMI_HOST/api/v1/storage/game\" \\\n  -H \"Authorization: Bearer \$GMI_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"game\":12,\"key\":\"season\",\"value\":{\"id\":3,\"active\":true},\"is_public\":true}'"],
+                    ],
+                ],
+                'delete' => [
+                    'tags' => ['Storage'],
+                    'operationId' => 'deleteGameStorageKey',
+                    'summary' => 'Delete a global game setting key (storage:write)',
+                    'description' => 'Destructive action. Requires `confirm` equal to the key name. Audited.',
+                    'security' => $bearer,
+                    'requestBody' => self::jsonBody('GameStorageDeleteRequest'),
+                    'responses' => array_merge([
+                        '200' => self::json('MessageResponse'),
+                    ], self::authErrors(), self::standardErrors()),
+                ],
+            ],
+
+            '/api/v1/storage/player' => [
+                'get' => [
+                    'tags' => ['Storage'],
+                    'operationId' => 'getPlayerStorage',
+                    'summary' => 'Read a player storage (Player Storage)',
+                    'description' => 'Game clients send the player `token` (query or JSON/form body) and read their own keys for the game. With a Bearer token that has `storage:read` and access to the game, send `player_id` to read any player keys. Banned players receive 403 AuthorizationError. Maximum 100 keys per player per game.',
+                    'security' => [['playerToken' => []], ['bearerAuth' => []]],
+                    'parameters' => [
+                        ['$ref' => '#/components/parameters/GameQuery'],
+                        ['$ref' => '#/components/parameters/PlayerTokenQuery'],
+                        ['$ref' => '#/components/parameters/PlayerIdQuery'],
+                        ['$ref' => '#/components/parameters/StorageKeyQuery'],
+                    ],
+                    'responses' => array_merge([
+                        '200' => self::json('PlayerStorageList'),
+                    ], self::authErrors(), self::standardErrors()),
+                    'x-codeSamples' => [
+                        ['lang' => 'cURL', 'label' => 'Player reads own storage', 'source' => "curl -G \"\$GMI_HOST/api/v1/storage/player\" \\\n  --data-urlencode \"game=12\" \\\n  --data-urlencode \"token=\$PLAYER_TOKEN\""],
+                    ],
+                ],
+                'put' => [
+                    'tags' => ['Storage'],
+                    'operationId' => 'setPlayerStorageKey',
+                    'summary' => 'Create or update a player storage key (player token or storage:write)',
+                    'description' => 'Game clients send the player `token` and write their own keys. With a Bearer token that has `storage:write`, send `player_id` to write any player key. `value` can be any JSON value in a JSON body; in a form body it is stored as a string. Maximum 64 KB per value and 100 keys per player per game.',
+                    'security' => [['playerToken' => []], ['bearerAuth' => []]],
+                    'requestBody' => self::jsonBody('PlayerStorageSetRequest'),
+                    'responses' => array_merge([
+                        '200' => self::json('PlayerStorageItemResponse'),
+                    ], self::authErrors(), self::standardErrors()),
+                    'x-codeSamples' => [
+                        ['lang' => 'cURL', 'label' => 'Player saves a key', 'source' => "curl -X PUT \"\$GMI_HOST/api/v1/storage/player\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"game\":12,\"token\":\"PLAYER_TOKEN\",\"key\":\"settings\",\"value\":{\"music\":0.5}}'"],
+                    ],
+                ],
+                'delete' => [
+                    'tags' => ['Storage'],
+                    'operationId' => 'deletePlayerStorageKey',
+                    'summary' => 'Delete a player storage key (player token or storage:write)',
+                    'description' => 'Destructive action. Requires `confirm` equal to the key name. Use a player token for own data, or a Bearer token with `storage:write` and `player_id` for any player. Audited in Bearer mode.',
+                    'security' => [['playerToken' => []], ['bearerAuth' => []]],
+                    'requestBody' => self::jsonBody('PlayerStorageDeleteRequest'),
+                    'responses' => array_merge([
+                        '200' => self::json('MessageResponse'),
+                    ], self::authErrors(), self::standardErrors()),
                 ],
             ],
 
@@ -798,7 +892,7 @@ final class OpenApiSpec
                     'type' => 'http',
                     'scheme' => 'bearer',
                     'bearerFormat' => 'gmi_<base64url>',
-                    'description' => 'Account API token created in Settings > API tokens. Send `Authorization: Bearer gmi_...`. Tokens are stored as SHA-256 hashes, expire after at most 90 days and carry explicit scopes (games:read, scores:read, leaderboards:read, analytics:read, players:read, teams:read, games:write, leaderboards:write, scores:write, players:write, teams:write). Read-only tokens never expose game client secrets. Tokens cannot delete the account or perform admin actions.',
+                    'description' => 'Account API token created in Settings > API tokens. Send `Authorization: Bearer gmi_...`. Tokens are stored as SHA-256 hashes, expire after at most 90 days and carry explicit scopes (games:read, scores:read, leaderboards:read, analytics:read, players:read, teams:read, storage:read, games:write, leaderboards:write, scores:write, players:write, teams:write, storage:write). Read-only tokens never expose game client secrets. Tokens cannot delete the account or perform admin actions.',
                 ],
                 'gameHash' => [
                     'type' => 'apiKey',
@@ -835,6 +929,8 @@ final class OpenApiSpec
                 'Env' => ['name' => 'env', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'enum' => ['production', 'test', 'all'], 'default' => 'production']],
                 'HashQuery' => ['name' => 'hash', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string'], 'description' => 'SHA-1 hash required for private leaderboards'],
                 'PlayerTokenQuery' => ['name' => 'token', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string'], 'description' => 'Opaque player token (URL-encoded)'],
+                'PlayerIdQuery' => ['name' => 'player_id', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'integer'], 'description' => 'Player id (Bearer management mode only)'],
+                'StorageKeyQuery' => ['name' => 'key', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string'], 'description' => 'Storage key (1-64 chars: letters, digits, . _ : -)'],
             ],
             'headers' => [
                 'X-RateLimit-Limit' => ['schema' => ['type' => 'integer'], 'description' => 'Maximum requests in the current window'],
@@ -905,6 +1001,115 @@ final class OpenApiSpec
                         'ban_id' => ['type' => 'integer'],
                         'team_id' => ['type' => 'integer'],
                         'user_id' => ['type' => 'integer'],
+                        'key' => ['type' => 'string'],
+                    ],
+                ],
+                'GameStorageItem' => [
+                    'type' => 'object',
+                    'required' => ['key', 'value', 'is_public', 'version', 'size'],
+                    'properties' => [
+                        'key' => ['type' => 'string'],
+                        'value' => ['description' => 'Stored JSON value (object, array, string, number, boolean or null)'],
+                        'is_public' => ['type' => 'boolean'],
+                        'version' => ['type' => 'integer'],
+                        'size' => ['type' => 'integer', 'description' => 'Encoded JSON size in bytes'],
+                        'created_at' => $nullableString,
+                        'updated_at' => $nullableString,
+                    ],
+                ],
+                'GameStorageList' => [
+                    'type' => 'object',
+                    'required' => ['status', 'game_id', 'items', 'count'],
+                    'properties' => [
+                        'status' => ['type' => 'integer', 'example' => 200],
+                        'game_id' => ['type' => 'integer'],
+                        'items' => ['type' => 'array', 'items' => self::ref('GameStorageItem')],
+                        'count' => ['type' => 'integer'],
+                    ],
+                ],
+                'GameStorageItemResponse' => [
+                    'type' => 'object',
+                    'required' => ['status', 'game_id', 'created', 'item'],
+                    'properties' => [
+                        'status' => ['type' => 'integer', 'example' => 200],
+                        'game_id' => ['type' => 'integer'],
+                        'created' => ['type' => 'boolean'],
+                        'item' => self::ref('GameStorageItem'),
+                    ],
+                ],
+                'GameStorageSetRequest' => [
+                    'type' => 'object',
+                    'required' => ['game', 'key', 'value'],
+                    'properties' => [
+                        'game' => ['type' => 'integer'],
+                        'key' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 64],
+                        'value' => ['description' => 'Any JSON value (object, array, string, number, boolean or null)'],
+                        'is_public' => ['type' => 'boolean', 'default' => true],
+                    ],
+                ],
+                'GameStorageDeleteRequest' => [
+                    'type' => 'object',
+                    'required' => ['game', 'key', 'confirm'],
+                    'properties' => [
+                        'game' => ['type' => 'integer'],
+                        'key' => ['type' => 'string'],
+                        'confirm' => ['type' => 'string', 'description' => 'Must equal the key name'],
+                    ],
+                ],
+                'PlayerStorageItem' => [
+                    'type' => 'object',
+                    'required' => ['key', 'value', 'version', 'size'],
+                    'properties' => [
+                        'key' => ['type' => 'string'],
+                        'value' => ['description' => 'Stored JSON value (object, array, string, number, boolean or null)'],
+                        'version' => ['type' => 'integer'],
+                        'size' => ['type' => 'integer', 'description' => 'Encoded JSON size in bytes'],
+                        'created_at' => $nullableString,
+                        'updated_at' => $nullableString,
+                    ],
+                ],
+                'PlayerStorageList' => [
+                    'type' => 'object',
+                    'required' => ['status', 'game_id', 'player_id', 'items', 'count'],
+                    'properties' => [
+                        'status' => ['type' => 'integer', 'example' => 200],
+                        'game_id' => ['type' => 'integer'],
+                        'player_id' => ['type' => 'integer'],
+                        'items' => ['type' => 'array', 'items' => self::ref('PlayerStorageItem')],
+                        'count' => ['type' => 'integer'],
+                    ],
+                ],
+                'PlayerStorageItemResponse' => [
+                    'type' => 'object',
+                    'required' => ['status', 'game_id', 'player_id', 'created', 'item'],
+                    'properties' => [
+                        'status' => ['type' => 'integer', 'example' => 200],
+                        'game_id' => ['type' => 'integer'],
+                        'player_id' => ['type' => 'integer'],
+                        'created' => ['type' => 'boolean'],
+                        'item' => self::ref('PlayerStorageItem'),
+                    ],
+                ],
+                'PlayerStorageSetRequest' => [
+                    'type' => 'object',
+                    'required' => ['game', 'key', 'value'],
+                    'properties' => [
+                        'game' => ['type' => 'integer'],
+                        'key' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 64],
+                        'value' => ['description' => 'Any JSON value (object, array, string, number, boolean or null)'],
+                        'token' => ['type' => 'string', 'description' => 'Player token (game client mode)'],
+                        'player_id' => ['type' => 'integer', 'description' => 'Player id (Bearer management mode only)'],
+                    ],
+                ],
+                'PlayerStorageDeleteRequest' => [
+                    'type' => 'object',
+                    'required' => ['game', 'key', 'confirm'],
+                    'properties' => [
+                        'game' => ['type' => 'integer'],
+                        'key' => ['type' => 'string'],
+                        'confirm' => ['type' => 'string', 'description' => 'Must equal the key name'],
+                        'token' => ['type' => 'string', 'description' => 'Player token (game client mode)'],
+                        'player_id' => ['type' => 'integer', 'description' => 'Player id (Bearer management mode only)'],
                     ],
                 ],
                 'ScoreSubmitRequest' => [
@@ -1205,6 +1410,9 @@ final class OpenApiSpec
                         'players_total' => ['type' => 'integer'],
                         'leaderboards_total' => ['type' => 'integer'],
                         'bans_total' => ['type' => 'integer'],
+                        'storage_total_bytes' => ['type' => 'integer', 'description' => 'Total bytes used by Game Storage and Player Storage for this game.'],
+                        'game_storage_bytes' => ['type' => 'integer'],
+                        'player_storage_bytes' => ['type' => 'integer'],
                         'last_score_at' => $nullableString,
                         'scores_per_day' => [
                             'type' => 'array',
@@ -1344,7 +1552,7 @@ final class OpenApiSpec
                         'id' => ['type' => 'integer'],
                         'name' => ['type' => 'string'],
                         'token_prefix' => ['type' => 'string', 'example' => 'gmi_ab12'],
-                        'scopes' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['games:read', 'scores:read', 'leaderboards:read', 'analytics:read', 'games:write', 'leaderboards:write', 'scores:write', 'players:write']]],
+                        'scopes' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['games:read', 'scores:read', 'leaderboards:read', 'analytics:read', 'players:read', 'teams:read', 'storage:read', 'games:write', 'leaderboards:write', 'scores:write', 'players:write', 'teams:write', 'storage:write']]],
                         'status' => ['type' => 'string', 'enum' => ['active', 'expired', 'revoked']],
                         'created_at' => $nullableString,
                         'last_used_at' => $nullableString,
@@ -1493,7 +1701,7 @@ final class OpenApiSpec
             }
         }
 
-        foreach (['Error', 'Score', 'ScoreList', 'ScoreSubmitRequest', 'ScoreSubmitResponse', 'SyncRequest', 'SyncResponse', 'PlayerSessionStart', 'PlayerTokenCheck', 'ApiToken', 'TokenCreatedResponse', 'Game', 'Leaderboard', 'Analytics', 'Ban', 'Team', 'TeamList', 'TeamResponse', 'TeamMember', 'TeamMemberList', 'TeamMemberResponse'] as $schemaName) {
+        foreach (['Error', 'Score', 'ScoreList', 'ScoreSubmitRequest', 'ScoreSubmitResponse', 'SyncRequest', 'SyncResponse', 'PlayerSessionStart', 'PlayerTokenCheck', 'ApiToken', 'TokenCreatedResponse', 'Game', 'Leaderboard', 'Analytics', 'Ban', 'Team', 'TeamList', 'TeamResponse', 'TeamMember', 'TeamMemberList', 'TeamMemberResponse', 'GameStorageItem', 'GameStorageList', 'PlayerStorageItem', 'PlayerStorageList'] as $schemaName) {
             if (!isset($spec['components']['schemas'][$schemaName])) {
                 $errors[] = 'Missing schema: ' . $schemaName;
             }

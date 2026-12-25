@@ -47,5 +47,6 @@ $footerGo = function_exists('canonicalize_url')
       <span style="opacity:.4">|</span>
       <a href="/switch-lang?lang=de&go=<?= urlencode($footerGo) ?>" <?= $currentLang === 'de' ? 'aria-current="true"' : '' ?>><?= __("lang_de") ?></a>
     </div>
+    <p class="ds-holiday-footer-note"><span aria-hidden="true">🎄 🎆 👑</span> <?= __("holiday_footer_note") ?></p>
   </div>
 </footer>

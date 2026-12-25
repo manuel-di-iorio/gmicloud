@@ -28,6 +28,12 @@ function api_guide_definitions(): array {
       'desc_key' => 'docs_guide_tokens_desc',
       'icon' => 'fas fa-key',
     ],
+    'storage' => [
+      'file' => 'storage.md',
+      'title_key' => 'docs_guide_storage_title',
+      'desc_key' => 'docs_guide_storage_desc',
+      'icon' => 'fas fa-database',
+    ],
   ];
 }
 

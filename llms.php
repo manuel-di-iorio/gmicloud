@@ -20,6 +20,7 @@ $docFiles = [
   'tokens.md' => 'Account API tokens and scopes',
   'agent-quickstart.md' => 'Agent quickstart',
   'errors.md' => 'Errors, rate limits and environments',
+  'storage.md' => 'Storage (Game Storage and Player Storage)',
 ];
 
 $endpointLines = [];
@@ -47,14 +48,15 @@ $index = "# GMI Scores API\n\n"
   . "- [Authentication](" . ($gmiLlmsBase !== '' ? $gmiLlmsBase : '') . "/docs/api/authentication.md): game hash, player token and Bearer API token.\n"
   . "- [API tokens](" . ($gmiLlmsBase !== '' ? $gmiLlmsBase : '') . "/docs/api/tokens.md): scopes, expiry, renewal and revocation.\n"
   . "- [Errors and rate limits](" . ($gmiLlmsBase !== '' ? $gmiLlmsBase : '') . "/docs/api/errors.md): error codes, limits and test/production.\n"
+  . "- [Storage](" . ($gmiLlmsBase !== '' ? $gmiLlmsBase : '') . "/docs/api/storage.md): Game Storage and Player Storage keys, limits and examples.\n"
   . "- [SDK protocol](" . ($gmiLlmsBase !== '' ? $gmiLlmsBase : '') . "/sdk/PROTOCOL.md): signing rules shared by all game SDKs.\n\n"
   . "## Authentication at a glance\n\n"
   . "- Game clients: signed requests with `sha1(signed_string + client_secret)` (Base64 player name, URL-encoded in forms).\n"
   . "- Players: opaque player token from `/player-auth/sessions` and `/player-auth/discord/login`.\n"
   . "- Agents and automation: account API token from Settings > API tokens, sent as `Authorization: Bearer gmi_...`. Tokens are hashed at rest, never returned twice, expire after at most 90 days, and can be renewed with `POST /api/v1/tokens/renew`.\n\n"
   . "## Scopes\n\n"
-  . "Read: `games:read`, `scores:read`, `leaderboards:read`, `analytics:read`, `players:read`, `teams:read`. "
-  . "Write: `games:write`, `leaderboards:write`, `scores:write`, `players:write`, `teams:write`. "
+  . "Read: `games:read`, `scores:read`, `leaderboards:read`, `analytics:read`, `players:read`, `teams:read`, `storage:read`. "
+  . "Write: `games:write`, `leaderboards:write`, `scores:write`, `players:write`, `teams:write`, `storage:write`. "
   . "Read-only tokens never expose `client_secret`. Destructive writes need an explicit `confirm` value and are audited.\n\n"
   . "## Endpoints\n\n" . $endpointIndex . "\n\n"
   . "## Rules for agents\n\n"

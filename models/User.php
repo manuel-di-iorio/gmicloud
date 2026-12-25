@@ -198,6 +198,7 @@ class User {
   public static function deleteAccount(int $userId): void {
     global $db, $dbTableUsers, $dbTableGames, $dbTablePlayers, $dbTableScores;
     global $dbTableBans, $dbTableLeaderboards, $dbTableSyncOperations;
+    global $dbTableGameStorage, $dbTablePlayerStorage;
 
     $run = static function (string $sql, string $types = "", array $values = []) use ($db): void {
       $stmt = $db->prepare($sql);
@@ -231,6 +232,8 @@ class User {
         $run("DELETE FROM $dbTableScores WHERE game_id IN ($placeholders)", $types, $gameIds);
         $run("DELETE FROM $dbTableBans WHERE game_id IN ($placeholders)", $types, $gameIds);
         $run("DELETE FROM $dbTableSyncOperations WHERE game_id IN ($placeholders)", $types, $gameIds);
+        $run("DELETE FROM $dbTableGameStorage WHERE game_id IN ($placeholders)", $types, $gameIds);
+        $run("DELETE FROM $dbTablePlayerStorage WHERE game_id IN ($placeholders)", $types, $gameIds);
         $run("DELETE FROM $dbTablePlayers WHERE game_id IN ($placeholders)", $types, $gameIds);
         $run("DELETE FROM $dbTableLeaderboards WHERE game_id IN ($placeholders)", $types, $gameIds);
         $run("DELETE FROM $dbTableGames WHERE game_id IN ($placeholders)", $types, $gameIds);

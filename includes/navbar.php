@@ -48,6 +48,7 @@ if ($selectedTeamId !== null && isset($user)) {
 <nav id="navbar" class="ds-sidebar">
   <div class="ds-sidebar__brand">
     <a href="/" class="navbar-logo-link">
+      <span class="ds-holiday-hat" aria-hidden="true"></span>
       <img src="/assets/images/logo-240.webp" srcset="/assets/images/logo-240.webp 240w, /assets/images/logo-480.webp 480w" sizes="120px" class="Logo" alt="Logo Piattaforma" width="1940" height="368" decoding="async">
     </a>
   </div>

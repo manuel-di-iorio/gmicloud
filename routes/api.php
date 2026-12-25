@@ -8,6 +8,8 @@ return [
     ['name' => 'api.v1.games.scores.create', 'methods' => ['POST'], 'path' => '/api/v1/games/{game}/scores', 'handler' => 'api/v1/scores/add.php', 'post' => ['game' => 'game'], 'strict_post' => ['game' => 'game']],
     ['name' => 'api.v1.games.scores.index', 'methods' => ['GET'], 'path' => '/api/v1/games/{game}/scores', 'handler' => 'api/v1/scores/list.php', 'get' => ['game' => 'game'], 'strict_get' => ['game' => 'game']],
     ['name' => 'api.v1.sync', 'methods' => ['POST'], 'path' => '/api/v1/sync', 'handler' => 'api/v1/sync.php'],
+    ['name' => 'api.v1.storage.game', 'methods' => ['GET', 'PUT', 'DELETE'], 'path' => '/api/v1/storage/game', 'handler' => 'api/v1/storage/game.php'],
+    ['name' => 'api.v1.storage.player', 'methods' => ['GET', 'PUT', 'DELETE'], 'path' => '/api/v1/storage/player', 'handler' => 'api/v1/storage/player.php'],
     ['name' => 'api.v1.players.logout', 'methods' => ['POST'], 'path' => '/api/v1/players/logout', 'handler' => 'api/v1/player-logout.php'],
     ['name' => 'api.v1.auth.discord.callback', 'methods' => ['GET'], 'path' => '/api/v1/auth/discord/callback', 'handler' => 'api/v1/gmi-login.php'],
 
