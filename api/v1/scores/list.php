@@ -83,18 +83,27 @@ if ($requiresAuth && !$ownerAccess) {
   }
 }
 
-// leaderboard_id: INT (new client) or tag string (old client)
+// leaderboardId is the canonical query field; leaderboard_id is the legacy alias.
+// Accept an integer id (new clients) or a tag string (old clients).
 $leaderboardId = NULL;
+$leaderboardField = null;
 
-if (isset($_GET["leaderboard_id"])) {
-  if (is_numeric($_GET["leaderboard_id"])) {
-    $leaderboardId = (int)$_GET["leaderboard_id"];
+if (isset($_GET["leaderboardId"]) && $_GET["leaderboardId"] !== "") {
+  $leaderboardField = "leaderboardId";
+} elseif (isset($_GET["leaderboard_id"])) {
+  $leaderboardField = "leaderboard_id";
+}
+
+if ($leaderboardField !== null) {
+  $rawLeaderboard = $_GET[$leaderboardField];
+  if (is_numeric($rawLeaderboard)) {
+    $leaderboardId = (int)$rawLeaderboard;
     $lb = Leaderboard::getById($leaderboardId);
     if (!$lb || $lb['game_id'] != $gameId) {
-      api_reply_error("Invalid leaderboard_id", "ValidationError", 400);
+      api_reply_error("Invalid $leaderboardField", "ValidationError", 400);
     }
   } else {
-    $tags = (string)$_GET["leaderboard_id"];
+    $tags = (string)$rawLeaderboard;
   }
 }
 
@@ -118,7 +127,8 @@ if ($lb && $lb['is_private'] && !$ownerAccess) {
     api_reply_error("Game not found", "NotFoundError", 404);
   }
   $clientSecret = $secretResult->fetch_assoc()["client_secret"];
-  $salt = "game=$gameId&leaderboard_id=$leaderboardId";
+  $hashField = $leaderboardField !== null ? $leaderboardField : "leaderboard_id";
+  $salt = "game=$gameId&$hashField=$leaderboardId";
   $serverHash = sha1($salt . $clientSecret);
   if (!hash_equals($clientHash, $serverHash)) {
     api_reply_error("Access denied: private leaderboard", "AuthorizationError", 403);

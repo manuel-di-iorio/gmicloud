@@ -163,11 +163,11 @@ if (!$secretData || !isset($secretData["client_secret"])) {
 }
 $secret = $secretData["client_secret"];
 
-function computeAddHash($overrides = [], $lbId = null, $tagVal = null) {
+function computeAddHash($overrides = [], $lbId = null, $tagVal = null, $leaderboardField = "leaderboard_id") {
   global $gameId, $score, $player, $secret;
   $salt = "game=$gameId";
   if ($lbId !== null) {
-    $salt .= "&leaderboard_id=$lbId";
+    $salt .= "&$leaderboardField=$lbId";
   }
   if ($tagVal !== null) {
     $salt .= "&tags=$tagVal";
@@ -361,13 +361,22 @@ addRequest("add: minimal (game, score, player, hash)", [
   "hash" => computeAddHash(),
 ]);
 
-// 2. With leaderboard_id (numeric)
+// 2. With leaderboard_id (numeric, legacy)
 addRequest("add: + leaderboard_id (numeric)", [
   "game" => $gameId,
   "leaderboard_id" => $testLbId,
   "score" => $score,
   "player" => $player,
   "hash" => computeAddHash([], $testLbId),
+]);
+
+// 2b. With leaderboardId (numeric, canonical)
+addRequest("add: + leaderboardId (numeric)", [
+  "game" => $gameId,
+  "leaderboardId" => $testLbId,
+  "score" => $score,
+  "player" => $player,
+  "hash" => computeAddHash([], $testLbId, null, "leaderboardId"),
 ]);
 
 // 3. With leaderboard_id as tag string (old client compat)
@@ -378,6 +387,15 @@ addRequest("add: + leaderboard_id as tag string", [
   "score" => $score,
   "player" => $player,
   "hash" => computeAddHash([], $tagLeaderboardId),
+]);
+
+// 3b. With leaderboardId as tag string (canonical)
+addRequest("add: + leaderboardId as tag string", [
+  "game" => $gameId,
+  "leaderboardId" => $tagLeaderboardId,
+  "score" => $score,
+  "player" => $player,
+  "hash" => computeAddHash([], $tagLeaderboardId, null, "leaderboardId"),
 ]);
 
 // 4. With tags
@@ -774,16 +792,28 @@ listRequest("list: minimal (game only)", [
   "game" => $gameId,
 ]);
 
-// 2. With leaderboard_id (numeric)
+// 2. With leaderboard_id (numeric, legacy)
 listRequest("list: + leaderboard_id (numeric)", [
   "game" => $gameId,
   "leaderboard_id" => $testLbId,
 ]);
 
-// 3. With leaderboard_id as tag string
+// 2b. With leaderboardId (numeric, canonical)
+listRequest("list: + leaderboardId (numeric)", [
+  "game" => $gameId,
+  "leaderboardId" => $testLbId,
+]);
+
+// 3. With leaderboard_id as tag string (legacy)
 listRequest("list: + leaderboard_id as tag string", [
   "game" => $gameId,
   "leaderboard_id" => "secondary",
+]);
+
+// 3b. With leaderboardId as tag string (canonical)
+listRequest("list: + leaderboardId as tag string", [
+  "game" => $gameId,
+  "leaderboardId" => "secondary",
 ]);
 
 // 4. With tags
@@ -973,6 +1003,57 @@ listRequest("list: leaderboard_id tag + tags (tag overrides)", [
   "tags" => "primary",
 ]);
 
+// 32b. leaderboardId as tag + tags together (tag overrides)
+listRequest("list: leaderboardId tag + tags (tag overrides)", [
+  "game" => $gameId,
+  "leaderboardId" => "secondary",
+  "tags" => "primary",
+]);
+
+// 32c. Private leaderboard hash: canonical name, legacy name and matching rules
+$testLbRow = Leaderboard::getById($testLbId);
+$testLbWasPrivate = !empty($testLbRow["is_private"]);
+exec_query("UPDATE $dbTableLeaderboards SET is_private = 1 WHERE leaderboard_id = ?", ["i", $testLbId]);
+try {
+  clearRateLimit("get_scores");
+  $resp = rawRequest("GET", listUrl([
+    "game" => $gameId,
+    "leaderboardId" => $testLbId,
+    "hash" => sha1("game=$gameId&leaderboardId=$testLbId" . $secret),
+  ]));
+  assertTest(
+    "list private hash: leaderboardId signed as leaderboardId",
+    isset($resp["status"]) && $resp["status"] === 200,
+    "got " . json_encode($resp)
+  );
+
+  clearRateLimit("get_scores");
+  $resp = rawRequest("GET", listUrl([
+    "game" => $gameId,
+    "leaderboard_id" => $testLbId,
+    "hash" => sha1("game=$gameId&leaderboard_id=$testLbId" . $secret),
+  ]));
+  assertTest(
+    "list private hash: legacy leaderboard_id still works",
+    isset($resp["status"]) && $resp["status"] === 200,
+    "got " . json_encode($resp)
+  );
+
+  clearRateLimit("get_scores");
+  $resp = rawRequest("GET", listUrl([
+    "game" => $gameId,
+    "leaderboardId" => $testLbId,
+    "hash" => sha1("game=$gameId&leaderboard_id=$testLbId" . $secret),
+  ]));
+  assertTest(
+    "list private hash: leaderboardId requires matching canonical signature",
+    isset($resp["status"]) && $resp["status"] !== 200 && ($resp["code"] ?? "") === "AuthorizationError",
+    "got " . json_encode($resp)
+  );
+} finally {
+  exec_query("UPDATE $dbTableLeaderboards SET is_private = ? WHERE leaderboard_id = ?", ["ii", $testLbWasPrivate ? 1 : 0, $testLbId]);
+}
+
 // =========================================================================
 // LIST TESTS - Error paths
 // =========================================================================
@@ -986,6 +1067,12 @@ listRequest("list error: missing game", [
 listRequest("list error: invalid leaderboard_id (wrong game)", [
   "game" => $gameId,
   "leaderboard_id" => 99999,
+], 400);
+
+// 34b. Invalid leaderboardId (numeric, wrong game)
+listRequest("list error: invalid leaderboardId (wrong game)", [
+  "game" => $gameId,
+  "leaderboardId" => 99999,
 ], 400);
 
 // 35. Invalid startTime (not a valid date)

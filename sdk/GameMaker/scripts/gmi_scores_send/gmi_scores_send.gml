@@ -23,7 +23,7 @@ function gmi_scores_send(opts = {}) {
 	// server would rebuild a different hash.
 	var player_b64 = base64_encode(is_undefined(player) ? "" : player);
 	var signed = "game=" + string(global.GMI_GAME_CLIENT_ID);
-	signed += "&leaderboard_id=" + string(leaderboard_id);
+	signed += "&leaderboardId=" + string(leaderboard_id);
 	if (!is_undefined(tags)) signed += "&tags=" + string(tags);
 	signed += "&score=" + string(points) + "&player=" + player_b64;
 

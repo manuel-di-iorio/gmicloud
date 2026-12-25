@@ -119,15 +119,24 @@ function process_score_submission(array $params): array {
 
   $leaderboardId = NULL;
 
-  if (isset($params["leaderboard_id"])) {
-    if (is_numeric($params["leaderboard_id"])) {
-      $leaderboardId = (int)$params["leaderboard_id"];
+  // Accept the canonical camelCase field and the legacy snake_case alias.
+  $leaderboardField = null;
+  if (isset($params["leaderboardId"]) && $params["leaderboardId"] !== "") {
+    $leaderboardField = "leaderboardId";
+  } elseif (isset($params["leaderboard_id"])) {
+    $leaderboardField = "leaderboard_id";
+  }
+
+  if ($leaderboardField !== null) {
+    $rawLeaderboard = $params[$leaderboardField];
+    if (is_numeric($rawLeaderboard)) {
+      $leaderboardId = (int)$rawLeaderboard;
       $lb = Leaderboard::getById($leaderboardId);
       if (!$lb || $lb['game_id'] != $gameId) {
-        return ['ok' => false, 'error' => 'Invalid leaderboard_id', 'code' => 'ValidationError', 'status' => 400];
+        return ['ok' => false, 'error' => "Invalid $leaderboardField", 'code' => 'ValidationError', 'status' => 400];
       }
     } else {
-      $tags = (string)$params["leaderboard_id"];
+      $tags = (string)$rawLeaderboard;
     }
   }
 
@@ -154,11 +163,11 @@ function process_score_submission(array $params): array {
   $clientSecret = $result->fetch_assoc()["client_secret"];
 
   $salt = "game=$gameId";
-  if (isset($params["leaderboard_id"])) {
-    if (is_numeric($params["leaderboard_id"])) {
-      $salt .= "&leaderboard_id=$leaderboardId";
+  if ($leaderboardField !== null) {
+    if (is_numeric($params[$leaderboardField])) {
+      $salt .= "&$leaderboardField=$leaderboardId";
     } else {
-      $salt .= "&leaderboard_id=" . $params["leaderboard_id"];
+      $salt .= "&$leaderboardField=" . $params[$leaderboardField];
     }
   }
   if (isset($params["tags"])) $salt .= "&tags=$tags";

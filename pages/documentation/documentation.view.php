@@ -56,7 +56,7 @@
         <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
           <i class="far fa-copy"></i>
         </button>
-        <div class="code-block jsHigh">// <?= __('docs_security_example_comment') ?><br/>var data = "game=" + game_id + "&amp;leaderboard_id=" + lb_id + "&amp;score=" + score + "&amp;player=" + base64_encode(player);<br/>var secret = "SECRET_DEL_GIOCO";<br/>var hash = sha1_string_utf8(data + secret);<br/><br/>// <?= __('docs_security_example_send') ?><br/>http_post_string(ENDPOINT + "/scores", data + "&amp;hash=" + hash);</div>
+        <div class="code-block jsHigh">// <?= __('docs_security_example_comment') ?><br/>var data = "game=" + game_id + "&amp;leaderboardId=" + lb_id + "&amp;score=" + score + "&amp;player=" + base64_encode(player);<br/>var secret = "SECRET_DEL_GIOCO";<br/>var hash = sha1_string_utf8(data + secret);<br/><br/>// <?= __('docs_security_example_send') ?><br/>http_post_string(ENDPOINT + "/scores", data + "&amp;hash=" + hash);</div>
       </div>
     </div>
 
@@ -611,15 +611,15 @@ Cloud-&gt;Login(OnLogin);</pre>
               </div>
             </div>
             
-            <!-- leaderboard_id -->
+            <!-- leaderboardId -->
             <div class="api-param-row">
               <div class="api-param-header">
-                <span class="api-param-name">leaderboard_id</span>
+                <span class="api-param-name">leaderboardId</span>
                 <span class="api-param-type">int</span>
                 <span class="api-param-badge api-param-badge--required">required</span>
               </div>
               <div class="api-param-desc">
-                <?= __('docs_param_lb_id') ?>
+                <?= __('docs_param_lb_id') ?><br/><span class="text-xs opacity-70"><?= __('docs_param_lb_id_legacy') ?></span>
               </div>
             </div>
             
@@ -655,7 +655,7 @@ Cloud-&gt;Login(OnLogin);</pre>
                 <span class="api-param-badge api-param-badge--required">required</span>
               </div>
               <div class="api-param-desc">
-                <code class="inline-code">sha1("game=" + game_id + "&amp;leaderboard_id=" + leaderboard_id + "&amp;score=" + score + "&amp;player=" + player + secret)</code>
+                <code class="inline-code">sha1("game=" + game_id + "&amp;leaderboardId=" + leaderboardId + "&amp;score=" + score + "&amp;player=" + player + secret)</code>
               </div>
             </div>
             
@@ -745,7 +745,7 @@ Cloud-&gt;Login(OnLogin);</pre>
               </button>
               <pre class="code-block engine-code" data-lang="bash">curl -X POST "<?= $config["host"] ?>/api/v1/scores" \
   --data-urlencode "game=123" \
-  --data-urlencode "leaderboard_id=30" \
+  --data-urlencode "leaderboardId=30" \
   --data-urlencode "score=5000" \
   --data-urlencode "player=$(printf 'Harry' | base64)" \
   --data-urlencode "hash=HASH"</pre>
@@ -762,7 +762,7 @@ Cloud-&gt;Login(OnLogin);</pre>
               <button class="copy-code-btn" onclick="copyBlockContent(this)" data-tippy-content="Copia codice">
                 <i class="far fa-copy"></i>
               </button>
-              <div class="code-block jsHigh">var points = 100; // <?= __('docs_code_points') ?><br/>var player = "Harry"; // <?= __('docs_code_player') ?><br/>var data = "game=ID&amp;leaderboard_id=ID_LEADERBOARD&amp;score=" + string(points) + "&amp;player=" + base64_encode(player);<br/>var secret = "SECRET_DEL_GIOCO"; // <?= __('docs_code_secret') ?><br/>var hash = "&amp;hash=" + sha1_string_utf8(data + secret);<br/>http_post_string("<?= $baseApiPath ?>/scores", data + hash);</div>
+              <div class="code-block jsHigh">var points = 100; // <?= __('docs_code_points') ?><br/>var player = "Harry"; // <?= __('docs_code_player') ?><br/>var data = "game=ID&amp;leaderboardId=ID_LEADERBOARD&amp;score=" + string(points) + "&amp;player=" + base64_encode(player);<br/>var secret = "SECRET_DEL_GIOCO"; // <?= __('docs_code_secret') ?><br/>var hash = "&amp;hash=" + sha1_string_utf8(data + secret);<br/>http_post_string("<?= $baseApiPath ?>/scores", data + hash);</div>
             </div>
           </div>
           </div>
@@ -818,15 +818,15 @@ if result.ok:
               </div>
             </div>
             
-            <!-- leaderboard_id -->
+            <!-- leaderboardId -->
             <div class="api-param-row">
               <div class="api-param-header">
-                <span class="api-param-name">leaderboard_id</span>
+                <span class="api-param-name">leaderboardId</span>
                 <span class="api-param-type">int</span>
                 <span class="api-param-badge api-param-badge--required">required</span>
               </div>
               <div class="api-param-desc">
-                <?= __('docs_param_list_lb_id') ?>
+                <?= __('docs_param_list_lb_id') ?><br/><span class="text-xs opacity-70"><?= __('docs_param_lb_id_legacy') ?></span>
               </div>
             </div>
 
@@ -996,7 +996,7 @@ if result.ok:
               </button>
               <pre class="code-block engine-code" data-lang="bash">curl -G "<?= $config["host"] ?>/api/v1/scores" \
   --data-urlencode "game=123" \
-  --data-urlencode "leaderboard_id=30" \
+  --data-urlencode "leaderboardId=30" \
   --data-urlencode "limit=10" \
   --data-urlencode "hash=HASH"</pre>
             </div>
@@ -1140,7 +1140,7 @@ for row in result.data.get("scores", []):
               </button>
               <pre class="code-block engine-code" data-lang="bash">curl -X POST "<?= $config["host"] ?>/api/v1/sync" \
   -H "Content-Type: application/json" \
-  -d '{"operations":[{"op_id":"op_1","type":"score.submit","payload":{"game":123,"leaderboard_id":30,"score":5000,"player":"SGFycnk=","hash":"HASH"}}]}'</pre>
+  -d '{"operations":[{"op_id":"op_1","type":"score.submit","payload":{"game":123,"leaderboardId":30,"score":5000,"player":"SGFycnk=","hash":"HASH"}}]}'</pre>
             </div>
           </div>
 

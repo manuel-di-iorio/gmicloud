@@ -18,7 +18,7 @@ function gmi_scores_get_list(opts = {}) {
 	var on_error = variable_struct_exists(opts, "on_error") ? opts.on_error : undefined;
 	
 	var url = global.GMI_ENDPOINT_HOST + "/scores/list.php?game=" + string(global.GMI_GAME_CLIENT_ID);
-	url += "&leaderboard_id=" + string(leaderboard_id);
+	url += "&leaderboardId=" + string(leaderboard_id);
 
 	if (!is_undefined(page)) url += "&page=" + string(page);
 	if (!is_undefined(limit)) url += "&limit=" + string(limit);
@@ -36,7 +36,7 @@ function gmi_scores_get_list(opts = {}) {
 	if (!is_undefined(authToken)) url += "&token=" + authToken;
 
 	var dataForHash = "game=" + string(global.GMI_GAME_CLIENT_ID);
-	if (!is_undefined(leaderboard_id)) dataForHash += "&leaderboard_id=" + string(leaderboard_id);
+	if (!is_undefined(leaderboard_id)) dataForHash += "&leaderboardId=" + string(leaderboard_id);
 	url += "&hash=" + sha1_string_utf8(dataForHash + global.GMI_GAME_CLIENT_SECRET);
     if (global.GMI_LOGS) show_debug_message("[GMI] GetList → GET /scores/list.php: " + url);
 

@@ -63,7 +63,8 @@ names. Follow them exactly.
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `game` | int | yes | Game id |
-| `leaderboard_id` | int | no | Defaults to the game's first leaderboard |
+| `leaderboardId` | int | no | Preferred field name; defaults to the game's first leaderboard |
+| `leaderboard_id` | int | no | Legacy alias, still accepted for backwards compatibility |
 | `tags` | string | no | Omit entirely when empty |
 | `score` | number | yes | Sent as-is in the signed string |
 | `player` | string | conditional | URL-encoded Base64 name; ignored when `token` is valid |
@@ -78,10 +79,13 @@ names. Follow them exactly.
 Build the string in this exact order, then append the secret and hash it:
 
 ```
-game=<game>[&leaderboard_id=<leaderboard_id>][&tags=<tags>]&score=<score>&player=<base64 player>
+game=<game>[&leaderboardId=<leaderboardId>][&tags=<tags>]&score=<score>&player=<base64 player>
 ```
 
-- Include `leaderboard_id` only if the request includes it.
+- Include `leaderboardId` only if the request includes it.
+- For backwards compatibility, `leaderboard_id` is still accepted as a legacy
+  alias of `leaderboardId`. When using the legacy field, sign it with the same
+  name (`&leaderboard_id=<id>`) that is sent in the request.
 - Include `tags` only if the request includes a non-empty `tags`.
 - `player` here is the **raw** Base64 string.
 
@@ -93,11 +97,11 @@ Append `&hash=<hash>` to the signed string, but send the Base64 player value
 URL-encoded. Example (player `~~~`, Base64 `fn5+`, secret `test-secret`):
 
 ```
-game=1&leaderboard_id=42&tags=weekly&score=1337&player=fn5%2B&hash=14c813033498f4ec178c57e5cefb5feb6b69935a
+game=1&leaderboardId=42&tags=weekly&score=1337&player=fn5%2B&hash=0c73e66dfa10b0c47b7f1f7d3be75cb6574eabe3
 ```
 
 The signed string for that request is
-`game=1&leaderboard_id=42&tags=weekly&score=1337&player=fn5+`.
+`game=1&leaderboardId=42&tags=weekly&score=1337&player=fn5+`.
 
 ### Response
 
@@ -115,7 +119,8 @@ hash; private leaderboards require the hash and usually a token.
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `game` | int | yes | Game id |
-| `leaderboard_id` | int | yes | Leaderboard id |
+| `leaderboardId` | int | yes | Preferred field name: leaderboard id |
+| `leaderboard_id` | int | no | Legacy alias, still accepted for backwards compatibility |
 | `hash` | string | private only | See below |
 | `token` | string | private only | URL-encoded player token |
 | `tags` | string | no | Filter by tag |
@@ -127,10 +132,12 @@ hash; private leaderboards require the hash and usually a token.
 | `includePlayer` | string | no | Base64 name to include in `playerScore` |
 | `env` | string | no | `test` or `production` |
 
-Private hash: `sha1("game=<game>&leaderboard_id=<leaderboard_id>" + client_secret)`.
+Private hash: `sha1("game=<game>&leaderboardId=<leaderboardId>" + client_secret)`.
+For backwards compatibility, the legacy field signs as
+`sha1("game=<game>&leaderboard_id=<leaderboard_id>" + client_secret)`.
 The token is not signed.
 
-Example: `game=1&leaderboard_id=42` → `da2b50c191ddce85c1793d60ca3423b52db5205c`.
+Example: `game=1&leaderboardId=42` → `7cff7f133aa4f3f077b4297a1302904c23590992`.
 
 ### Response
 
@@ -213,10 +220,10 @@ send it as `text/plain` to keep the request CORS-simple):
       "type": "score.submit",
       "payload": {
         "game": 1,
-        "leaderboard_id": 42,
+        "leaderboardId": 42,
         "score": 1337,
         "player": "fn5+",
-        "hash": "14c813033498f4ec178c57e5cefb5feb6b69935a"
+        "hash": "67bbb523c5df55820aa40505add40fbd9eba8a98"
       }
     }
   ]
@@ -232,8 +239,9 @@ Rules:
   deduplicates applied operations and answers `duplicate` with the cached result.
 - `payload.player` is the raw Base64 name (no percent-encoding).
 - `payload.hash` is the same hash as the direct form submission, computed over the
-  same signed string. `tags`, `insertMode`, `data` and `token` may be added to the
-  payload and are handled like their form counterparts.
+  same signed string (using `leaderboardId`, or the legacy `leaderboard_id` alias
+  if that is the field present in the payload). `tags`, `insertMode`, `data` and
+  `token` may be added to the payload and are handled like their form counterparts.
 - A `failed` result for `ValidationError`/`InvalidHashError` is permanent: drop the
   operation instead of retrying it forever. Network errors and 429/5xx are
   retryable.

@@ -25,7 +25,8 @@ serverseitiges Secret.
 1. Kodiere den Spielernamen als UTF-8, entferne Leerzeichen am Anfang und Ende
    und kodiere ihn dann in Standard-Base64 (`+`, `/`, Padding `=` erlaubt).
 2. Baue die signierte Zeichenkette mit dem **rohen** Base64-Wert:
-   `game=<game>[&leaderboard_id=<id>][&tags=<tags>]&score=<score>&player=<base64 player>`
+   `game=<game>[&leaderboardId=<id>][&tags=<tags>]&score=<score>&player=<base64 player>`
+   Das bevorzugte Feld ist `leaderboardId`; das alte `leaderboard_id` wird weiterhin akzeptiert (signiere es mit demselben Namen wie in der Anfrage).
 3. Berechne den Hash: `hash = sha1(signed_string + client_secret)` (Hex in
    Kleinbuchstaben).
 4. Sende `application/x-www-form-urlencoded`. URL-kodiere den Base64-Wert des
@@ -35,16 +36,16 @@ Beispiel mit Platzhaltern (Spieler `~~~`, Base64 `fn5+`):
 
 ```bash
 curl -X POST "https://gmicloud.altervista.org/api/v1/scores" \
-  -d "game=12&leaderboard_id=42&score=1337&player=fn5%2B&hash=<sha1_of_signed_string_plus_secret>"
+  -d "game=12&leaderboardId=42&score=1337&player=fn5%2B&hash=<sha1_of_signed_string_plus_secret>"
 ```
 
 ### Private Bestenlisten (`GET /api/v1/scores`)
 
 Private Bestenlisten erfordern:
 
-`hash = sha1("game=<game>&leaderboard_id=<leaderboard_id>" + client_secret)`
+`hash = sha1("game=<game>&leaderboardId=<leaderboardId>" + client_secret)`
 
-Sende es als Query-Parameter `hash`. Das Spieler-Token wird nicht signiert.
+Sende es als Query-Parameter `hash`. `leaderboardId` ist das bevorzugte Query-Feld; das alte `leaderboard_id` wird weiterhin akzeptiert und muss als `leaderboard_id=<id>` signiert werden. Das Spieler-Token wird nicht signiert.
 
 Verwende keine echten Secrets in Beispielen, Tickets oder Logs.
 

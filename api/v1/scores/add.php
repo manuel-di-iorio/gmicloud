@@ -60,14 +60,20 @@ try {
     $env = isset($data['env']) && $data['env'] === 'test' ? 'test' : 'production';
 
     $leaderboardId = null;
-    if (isset($data['leaderboard_id']) && $data['leaderboard_id'] !== '') {
-      if (!is_numeric($data['leaderboard_id'])) {
-        api_reply_error("Invalid leaderboard_id", "ValidationError", 400);
+    $leaderboardParam = null;
+    if (isset($data['leaderboardId']) && $data['leaderboardId'] !== '') {
+      $leaderboardParam = $data['leaderboardId'];
+    } elseif (isset($data['leaderboard_id']) && $data['leaderboard_id'] !== '') {
+      $leaderboardParam = $data['leaderboard_id'];
+    }
+    if ($leaderboardParam !== null) {
+      if (!is_numeric($leaderboardParam)) {
+        api_reply_error("Invalid leaderboardId", "ValidationError", 400);
       }
-      $leaderboardId = (int)$data['leaderboard_id'];
+      $leaderboardId = (int)$leaderboardParam;
       $lb = Leaderboard::getById($leaderboardId);
       if (!$lb || (int)$lb['game_id'] !== $gameId) {
-        api_reply_error("Invalid leaderboard_id", "ValidationError", 400);
+        api_reply_error("Invalid leaderboardId", "ValidationError", 400);
       }
     }
     if (!$leaderboardId) {

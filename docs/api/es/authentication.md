@@ -25,7 +25,8 @@ secreto del lado del servidor.
 1. Codifica el nombre del jugador en UTF-8, elimina los espacios al inicio y al
    final y codifícalo en Base64 estándar (`+`, `/`, relleno `=` permitido).
 2. Construye la cadena firmada con el valor Base64 **sin procesar**:
-   `game=<game>[&leaderboard_id=<id>][&tags=<tags>]&score=<score>&player=<base64 player>`
+   `game=<game>[&leaderboardId=<id>][&tags=<tags>]&score=<score>&player=<base64 player>`
+   El campo preferido es `leaderboardId`; el antiguo `leaderboard_id` sigue siendo aceptado (fírmalo con el mismo nombre enviado en la solicitud).
 3. Calcula el hash: `hash = sha1(signed_string + client_secret)` (hex en
    minúsculas).
 4. Envía `application/x-www-form-urlencoded`. Codifica en URL el valor Base64
@@ -35,16 +36,16 @@ Ejemplo con marcadores (jugador `~~~`, Base64 `fn5+`):
 
 ```bash
 curl -X POST "https://gmicloud.altervista.org/api/v1/scores" \
-  -d "game=12&leaderboard_id=42&score=1337&player=fn5%2B&hash=<sha1_of_signed_string_plus_secret>"
+  -d "game=12&leaderboardId=42&score=1337&player=fn5%2B&hash=<sha1_of_signed_string_plus_secret>"
 ```
 
 ### Clasificaciones privadas (`GET /api/v1/scores`)
 
 Las clasificaciones privadas requieren:
 
-`hash = sha1("game=<game>&leaderboard_id=<leaderboard_id>" + client_secret)`
+`hash = sha1("game=<game>&leaderboardId=<leaderboardId>" + client_secret)`
 
-Envíalo como parámetro query `hash`. El token de jugador no se firma.
+Envíalo como parámetro query `hash`. `leaderboardId` es el campo query preferido; el antiguo `leaderboard_id` sigue siendo aceptado y debe firmarse como `leaderboard_id=<id>`. El token de jugador no se firma.
 
 No uses secretos reales en ejemplos, tickets ni registros.
 

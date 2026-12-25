@@ -24,7 +24,8 @@ check against casual tampering, not a server-side secret.
 1. Encode the player name as UTF-8, trim it, then encode it with standard Base64
    (`+`, `/`, `=` padding allowed).
 2. Build the signed string with the **raw** Base64 value:
-   `game=<game>[&leaderboard_id=<id>][&tags=<tags>]&score=<score>&player=<base64 player>`
+   `game=<game>[&leaderboardId=<id>][&tags=<tags>]&score=<score>&player=<base64 player>`
+   The preferred field is `leaderboardId`; the legacy `leaderboard_id` is still accepted (sign it with the same name used in the request).
 3. Hash it: `hash = sha1(signed_string + client_secret)` (lowercase hex).
 4. Send `application/x-www-form-urlencoded`. URL-encode the Base64 player in the
    form body (`fn5+` becomes `fn5%2B`).
@@ -33,16 +34,16 @@ Example with placeholders (player `~~~`, Base64 `fn5+`):
 
 ```bash
 curl -X POST "https://gmicloud.altervista.org/api/v1/scores" \
-  -d "game=12&leaderboard_id=42&score=1337&player=fn5%2B&hash=<sha1_of_signed_string_plus_secret>"
+  -d "game=12&leaderboardId=42&score=1337&player=fn5%2B&hash=<sha1_of_signed_string_plus_secret>"
 ```
 
 ### Private leaderboards (`GET /api/v1/scores`)
 
 Private leaderboards require:
 
-`hash = sha1("game=<game>&leaderboard_id=<leaderboard_id>" + client_secret)`
+`hash = sha1("game=<game>&leaderboardId=<leaderboardId>" + client_secret)`
 
-Send it as the `hash` query parameter. The player token is not signed.
+Send it as the `hash` query parameter. `leaderboardId` is the preferred query field; the legacy `leaderboard_id` is still accepted and must be signed as `leaderboard_id=<id>`. The player token is not signed.
 
 Do not use real secrets in examples, tickets or logs.
 

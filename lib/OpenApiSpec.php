@@ -155,12 +155,13 @@ final class OpenApiSpec
                     'operationId' => 'listScores',
                     'summary' => 'List scores for a game',
                     'description' => "Returns paginated scores for a game/leaderboard.\n\n"
-                        . "Without Authorization the existing public rules apply: games with player auth require `token`, private leaderboards require `hash=sha1(\"game=<game>&leaderboard_id=<leaderboard_id>\" + client_secret)`. "
+                        . "Without Authorization the existing public rules apply: games with player auth require `token`, private leaderboards require `hash=sha1(\"game=<game>&leaderboardId=<leaderboardId>\" + client_secret)`. The legacy `leaderboard_id` query field is still accepted; when used, sign it as `leaderboard_id=<id>`. "
                         . "With a valid Bearer token that has `scores:read` and access to the game (owner or team member), player auth and private leaderboard checks are skipped.",
                     'security' => $optionalAuth,
                     'parameters' => [
                         ['$ref' => '#/components/parameters/GameQuery'],
                         ['$ref' => '#/components/parameters/LeaderboardId'],
+                        ['$ref' => '#/components/parameters/LegacyLeaderboardId'],
                         ['$ref' => '#/components/parameters/Tags'],
                         ['$ref' => '#/components/parameters/Page'],
                         ['$ref' => '#/components/parameters/Limit'],
@@ -181,8 +182,8 @@ final class OpenApiSpec
                         '401' => self::err('Player authentication required or invalid API token'),
                     ]),
                     'x-codeSamples' => [
-                        ['lang' => 'cURL', 'label' => 'Public list', 'source' => "curl -G \"\$GMI_HOST/api/v1/scores\" \\\n  --data-urlencode \"game=12\" \\\n  --data-urlencode \"limit=10\""],
-                        ['lang' => 'cURL', 'label' => 'Owner list with API token', 'source' => "curl -G \"\$GMI_HOST/api/v1/scores\" \\\n  -H \"Authorization: Bearer \$GMI_TOKEN\" \\\n  --data-urlencode \"game=12\""],
+                        ['lang' => 'cURL', 'label' => 'Public list', 'source' => "curl -G \"\$GMI_HOST/api/v1/scores\" \\\n  --data-urlencode \"game=12\" \\\n  --data-urlencode \"leaderboardId=42\" \\\n  --data-urlencode \"limit=10\""],
+                        ['lang' => 'cURL', 'label' => 'Owner list with API token', 'source' => "curl -G \"\$GMI_HOST/api/v1/scores\" \\\n  -H \"Authorization: Bearer \$GMI_TOKEN\" \\\n  --data-urlencode \"game=12\" \\\n  --data-urlencode \"leaderboardId=42\""],
                     ],
                 ],
                 'post' => [
@@ -191,10 +192,10 @@ final class OpenApiSpec
                     'summary' => 'Submit a score',
                     'description' => "Signed game-client flow (form-urlencoded):\n\n"
                         . "1. Player name is UTF-8, trimmed (max 64 chars), encoded with standard Base64.\n"
-                        . "2. Build the signed string with the **raw** Base64 value: `game=<game>[&leaderboard_id=<id>][&tags=<tags>]&score=<score>&player=<base64 player>`.\n"
+                        . "2. Build the signed string with the **raw** Base64 value: `game=<game>[&leaderboardId=<id>][&tags=<tags>]&score=<score>&player=<base64 player>`. The legacy `leaderboard_id` field name is still accepted; when used, sign it as `leaderboard_id=<id>`.\n"
                         . "3. `hash = sha1(signed_string + client_secret)` (lowercase hex).\n"
                         . "4. URL-encode the Base64 player in the form body (for example `fn5+` becomes `fn5%2B`).\n\n"
-                        . "Management flow: with a Bearer token that has `scores:write` and write access to the game, send JSON or form data with a plain `player` name, `score` and optional `leaderboard_id`, `tags`, `data`, `insertMode`, `env`. No hash is needed in this mode.",
+                        . "Management flow: with a Bearer token that has `scores:write` and write access to the game, send JSON or form data with a plain `player` name, `score` and optional `leaderboardId` (legacy alias: `leaderboard_id`), `tags`, `data`, `insertMode`, `env`. No hash is needed in this mode.",
                     'security' => [[], ['bearerAuth' => []], ['playerToken' => []]],
                     'requestBody' => [
                         'required' => true,
@@ -206,7 +207,7 @@ final class OpenApiSpec
                                         'summary' => 'Signed score submission',
                                         'value' => [
                                             'game' => 12,
-                                            'leaderboard_id' => 42,
+                                            'leaderboardId' => 42,
                                             'score' => 1337,
                                             'player' => 'fn5+',
                                             'hash' => '<sha1(signed_string + client_secret)>',
@@ -214,7 +215,7 @@ final class OpenApiSpec
                                     ],
                                     'owner' => [
                                         'summary' => 'Owner submission with API token (plain player name)',
-                                        'value' => ['game' => 12, 'player' => 'Player One', 'score' => 1337, 'leaderboard_id' => 42],
+                                        'value' => ['game' => 12, 'player' => 'Player One', 'score' => 1337, 'leaderboardId' => 42],
                                     ],
                                 ],
                             ],
@@ -223,7 +224,7 @@ final class OpenApiSpec
                                 'examples' => [
                                     'owner' => [
                                         'summary' => 'Owner submission with API token',
-                                        'value' => ['player' => 'Player One', 'score' => 1337, 'leaderboard_id' => 42, 'env' => 'test'],
+                                        'value' => ['player' => 'Player One', 'score' => 1337, 'leaderboardId' => 42, 'env' => 'test'],
                                     ],
                                 ],
                             ],
@@ -252,6 +253,7 @@ final class OpenApiSpec
                     'parameters' => [
                         ['$ref' => '#/components/parameters/GamePath'],
                         ['$ref' => '#/components/parameters/LeaderboardId'],
+                        ['$ref' => '#/components/parameters/LegacyLeaderboardId'],
                         ['$ref' => '#/components/parameters/Tags'],
                         ['$ref' => '#/components/parameters/Page'],
                         ['$ref' => '#/components/parameters/Limit'],
@@ -898,7 +900,7 @@ final class OpenApiSpec
                     'type' => 'apiKey',
                     'in' => 'query',
                     'name' => 'hash',
-                    'description' => 'SHA-1 game hash for private leaderboards and score submission: `sha1(signed_string + client_secret)`. Player names inside the signed string are standard Base64 of the UTF-8 name; form and query values must be URL-encoded (JSON keeps raw Base64). Example: `sha1("game=12&leaderboard_id=42" + client_secret)`.',
+                    'description' => 'SHA-1 game hash for private leaderboards and score submission: `sha1(signed_string + client_secret)`. Player names inside the signed string are standard Base64 of the UTF-8 name; form and query values must be URL-encoded (JSON keeps raw Base64). Score submission example: `sha1("game=12&leaderboardId=42&score=1337&player=fn5+" + client_secret)`; private leaderboard listing uses `game=<game>&leaderboardId=<id>` (or `leaderboard_id=<id>` when using the legacy field).',
                 ],
                 'playerToken' => [
                     'type' => 'apiKey',
@@ -917,7 +919,8 @@ final class OpenApiSpec
                 'SessionTokenPath' => ['name' => 'token', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Login session token (64 hex chars)'],
                 'AuthTokenPath' => ['name' => 'token', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Opaque player token (URL-encoded)'],
                 'GameQuery' => ['name' => 'game', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'integer'], 'description' => 'Game id'],
-                'LeaderboardId' => ['name' => 'leaderboard_id', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string'], 'description' => 'Leaderboard id (integer) or legacy tag string; defaults to the first leaderboard'],
+                'LeaderboardId' => ['name' => 'leaderboardId', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string'], 'description' => 'Leaderboard id (integer) or legacy tag string; defaults to the first leaderboard. Takes precedence over legacy `leaderboard_id`.'],
+                'LegacyLeaderboardId' => ['name' => 'leaderboard_id', 'in' => 'query', 'required' => false, 'deprecated' => true, 'schema' => ['type' => 'string'], 'description' => 'Legacy alias of `leaderboardId`, kept for backwards compatibility. When reading a private leaderboard with this field, sign it as `leaderboard_id=<id>`.'],
                 'Tags' => ['name' => 'tags', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string'], 'description' => 'Filter by tag'],
                 'Page' => ['name' => 'page', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'integer', 'minimum' => 0, 'default' => 0]],
                 'Limit' => ['name' => 'limit', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 1000, 'default' => 10]],
@@ -1116,7 +1119,8 @@ final class OpenApiSpec
                     'type' => 'object',
                     'properties' => [
                         'game' => ['type' => 'integer', 'description' => 'Game id (from path when using /games/{game}/scores)'],
-                        'leaderboard_id' => ['type' => 'string', 'description' => 'Leaderboard id (integer) or legacy tag; defaults to the first leaderboard'],
+                        'leaderboardId' => ['type' => 'string', 'description' => 'Leaderboard id (integer) or legacy tag; defaults to the first leaderboard'],
+                        'leaderboard_id' => ['type' => 'string', 'deprecated' => true, 'description' => 'Legacy alias of `leaderboardId`, kept for backwards compatibility. Sign it as `leaderboard_id` when using the signed flow.'],
                         'tags' => ['type' => 'string'],
                         'score' => ['type' => 'number'],
                         'player' => ['type' => 'string', 'description' => 'Signed flow: URL-encoded Base64 player name. Bearer management flow: plain player name (1-32 chars).'],

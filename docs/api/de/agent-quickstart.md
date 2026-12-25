@@ -100,7 +100,7 @@ ist:
 curl -G "$GMI_HOST/api/v1/scores" \
   -H "Authorization: Bearer $GMI_TOKEN" \
   --data-urlencode "game=12" \
-  --data-urlencode "leaderboard_id=42" \
+  --data-urlencode "leaderboardId=42" \
   --data-urlencode "limit=25"
 ```
 
@@ -124,7 +124,7 @@ curl -X POST "$GMI_HOST/api/v1/games/12/leaderboards" \
 curl -X POST "$GMI_HOST/api/v1/games/12/scores" \
   -H "Authorization: Bearer $GMI_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"player":"Player One","score":1337,"leaderboard_id":42,"env":"test"}'
+  -d '{"player":"Player One","score":1337,"leaderboardId":42,"env":"test"}'
 
 # Score löschen (scores:write, ausdrückliche Bestätigung)
 curl -X DELETE "$GMI_HOST/api/v1/games/12/scores/9001" \
