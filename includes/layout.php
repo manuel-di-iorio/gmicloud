@@ -1,6 +1,8 @@
 <?php
 require_once(__DIR__ . "/../lib/csrf.php");
 require_once(__DIR__ . "/../lib/consent.php");
+require_once(__DIR__ . "/holiday.php");
+$holidayActive = holiday_is_active();
 $consentAnalytics = consent_has_analytics();
 $consentDecided = consent_has_decided();
 $pageURI = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
@@ -67,7 +69,9 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <meta property="og:site_name" content="<?= $config["platformTitle"] ?>">
 
     <link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_version('assets/css/app.css') ?>">
+    <?php if ($holidayActive): ?>
     <link rel="stylesheet" href="/assets/css/holiday.css?v=<?= asset_version('assets/css/holiday.css') ?>">
+    <?php endif; ?>
     <script defer src="/assets/ui-kit/dist/ui-kit.min.js?v=<?= asset_version('assets/ui-kit/dist/ui-kit.min.js') ?>"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"></noscript>
@@ -76,8 +80,8 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <?php endif; ?>
   </head>
 
-  <body>
-    <?php require_once(__DIR__ . "/holiday-banner.php"); ?>
+  <body data-holiday-until="<?= holiday_epiphany_end() * 1000 ?>">
+    <?php if ($holidayActive) require_once(__DIR__ . "/holiday-banner.php"); ?>
     <?= ui_toast_container() ?>
     <?php require_once(__DIR__ . "/cookie-banner.php"); ?>
     <?php if ($config["maintenance"]) { ?>
@@ -131,7 +135,9 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
 
   <script>window.dsConfirmLabel = <?= json_encode(__("admin_confirm_confirm")) ?>;</script>
   <script src="/assets/js/dist/main.min.js?v=<?= asset_version('assets/js/dist/main.min.js') ?>"></script>
+  <?php if ($holidayActive): ?>
   <script src="/assets/js/holiday.js?v=<?= asset_version('assets/js/holiday.js') ?>"></script>
+  <?php endif; ?>
   <script src="/assets/js/dist/support-chat.min.js?v=<?= asset_version('assets/js/dist/support-chat.min.js') ?>"></script>
   <?php if (!empty($GLOBALS['ds_table_filters_used']) || !empty($needsTableFilters)): ?>
   <script src="/assets/js/dist/table-filters.min.js?v=<?= asset_version('assets/js/dist/table-filters.min.js') ?>"></script>

@@ -1,6 +1,46 @@
 // Holiday theme: New Year 2027 countdown, snowfall.
+// Active until Epiphany ends (7 January 2027, 00:00 Europe/Rome).
 (function () {
   'use strict';
+
+  var defaultEnd = new Date(2027, 0, 7, 0, 0, 0).getTime();
+  var untilAttr = document.body ? document.body.getAttribute('data-holiday-until') : null;
+  var untilMs = untilAttr ? parseInt(untilAttr, 10) : NaN;
+  var epiphanyEnd = new Date(!isNaN(untilMs) ? untilMs : defaultEnd);
+  var cleanupDone = false;
+  var stopSnow = function () {};
+
+  function cleanupHoliday() {
+    if (cleanupDone) return;
+    cleanupDone = true;
+    stopSnow();
+    var nodes = document.querySelectorAll('#holiday-banner, .ds-holiday-snow, .ds-holiday-hat, .ds-holiday-garland, .ds-holiday-section');
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].parentNode) nodes[i].parentNode.removeChild(nodes[i]);
+    }
+    if (document.body) document.body.style.setProperty('--ds-holiday-banner-height', '0px');
+  }
+
+  if (new Date() >= epiphanyEnd) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', cleanupHoliday);
+    } else {
+      cleanupHoliday();
+    }
+    return;
+  }
+
+  // Remove the whole theme as soon as Epiphany ends, even without a reload.
+  function scheduleCleanup() {
+    var delay = epiphanyEnd.getTime() - Date.now();
+    if (delay <= 0) { cleanupHoliday(); return; }
+    if (delay > 2147483647) {
+      setTimeout(scheduleCleanup, 2147483647);
+    } else {
+      setTimeout(cleanupHoliday, delay + 50);
+    }
+  }
+  scheduleCleanup();
 
   // Keep the sidebar and landing header below the banner and push the page
   // content down by the real banner height.
@@ -14,19 +54,16 @@
     if (window.ResizeObserver) new ResizeObserver(syncBanner).observe(banner);
   }
 
-  // Countdown: New Year 2027, then Epiphany 2027, then a greeting.
+  // Countdown: New Year 2027, then Epiphany 2027.
   var countdown = document.querySelector('[data-holiday-countdown]');
   if (countdown) {
     var newYear = new Date(2027, 0, 1, 0, 0, 0);
-    var epiphanyEnd = new Date(2027, 0, 7, 0, 0, 0);
     var labels = {
       newYear: countdown.getAttribute('data-label-newyear') || '',
-      epiphany: countdown.getAttribute('data-label-epiphany') || '',
-      done: countdown.getAttribute('data-label-done') || ''
+      epiphany: countdown.getAttribute('data-label-epiphany') || ''
     };
     var labelEl = countdown.querySelector('.ds-holiday-countdown__label');
     var unitsEl = countdown.querySelector('.ds-holiday-countdown__units');
-    var doneEl = countdown.querySelector('.ds-holiday-countdown__done');
     var units = {
       days: countdown.querySelector('[data-unit="days"]'),
       hours: countdown.querySelector('[data-unit="hours"]'),
@@ -38,15 +75,12 @@
 
     function tick() {
       var now = new Date();
-      var target = now < newYear ? newYear : (now < epiphanyEnd ? epiphanyEnd : null);
-      if (!target) {
-        if (labelEl) labelEl.textContent = labels.done;
-        if (unitsEl) unitsEl.hidden = true;
-        if (doneEl) doneEl.hidden = true;
+      if (now >= epiphanyEnd) {
+        cleanupHoliday();
         return;
       }
+      var target = now < newYear ? newYear : epiphanyEnd;
       if (labelEl) labelEl.textContent = target === newYear ? labels.newYear : labels.epiphany;
-      if (doneEl) doneEl.hidden = true;
       if (unitsEl) unitsEl.hidden = false;
       var diff = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
       if (units.days) units.days.textContent = String(Math.floor(diff / 86400));
@@ -60,6 +94,7 @@
 
   // Snowfall on a fixed canvas, skipped for reduced motion or data saving.
   function startSnow() {
+    if (cleanupDone) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (navigator.connection && navigator.connection.saveData) return;
     if (!document.createElement('canvas').getContext) return;
@@ -75,6 +110,7 @@
     var width = 0;
     var height = 0;
     var dpr = 1;
+    var removed = false;
 
     function resetFlake(flake, randomY) {
       flake.x = Math.random() * width;
@@ -104,6 +140,7 @@
 
     var rafId = null;
     function frame() {
+      if (removed) return;
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = '#ffffff';
       for (var i = 0; i < flakes.length; i++) {
@@ -124,7 +161,7 @@
     }
 
     function start() {
-      if (rafId !== null) return;
+      if (removed || rafId !== null) return;
       rafId = window.requestAnimationFrame(frame);
     }
     function stop() {
@@ -132,6 +169,14 @@
       window.cancelAnimationFrame(rafId);
       rafId = null;
     }
+
+    stopSnow = function () {
+      if (removed) return;
+      removed = true;
+      stop();
+      window.removeEventListener('resize', resize);
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
+    };
 
     resize();
     start();

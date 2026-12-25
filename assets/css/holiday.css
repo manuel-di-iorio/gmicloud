@@ -157,6 +157,10 @@ body .ds-landing-header {
   display: flex;
   gap: 0.5rem;
 }
+.ds-holiday-countdown__units[hidden],
+.ds-holiday-countdown__done[hidden] {
+  display: none;
+}
 .ds-holiday-countdown__unit {
   display: flex;
   flex-direction: column;
@@ -182,14 +186,6 @@ body .ds-landing-header {
   font-size: 1.05rem;
   font-weight: 500;
   color: var(--holiday-gold);
-}
-
-/* ------------------------------------------------------------ Footer note -- */
-.ds-holiday-footer-note {
-  margin: 0.5rem 0 0;
-  font-size: 0.85rem;
-  text-align: center;
-  color: var(--holiday-red-dark);
 }
 
 @media (prefers-reduced-motion: reduce) {

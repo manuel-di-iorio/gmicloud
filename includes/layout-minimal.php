@@ -1,5 +1,7 @@
 <?php
 require_once(__DIR__ . "/../lib/csrf.php");
+require_once(__DIR__ . "/holiday.php");
+$holidayActive = holiday_is_active();
 $pageURI = $_SERVER["REQUEST_URI"];
 $isIndexPage = false;
 $layoutPageTitle = $pageName ?? $config["platformTitle"];
@@ -14,14 +16,18 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <link rel="shortcut icon" href="/assets/images/favicon.ico">
     <title><?= $config["platformTitle"] ?></title>
     <link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_version('assets/css/app.css') ?>">
+    <?php if ($holidayActive): ?>
     <link rel="stylesheet" href="/assets/css/holiday.css?v=<?= asset_version('assets/css/holiday.css') ?>">
+    <?php endif; ?>
     <script defer src="/assets/ui-kit/dist/ui-kit.min.js?v=<?= asset_version('assets/ui-kit/dist/ui-kit.min.js') ?>"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   </head>
-  <body class="minimal-layout">
+  <body class="minimal-layout" data-holiday-until="<?= holiday_epiphany_end() * 1000 ?>">
     <?= ui_toast_container() ?>
     <?php require_once(__DIR__ . "/../pages/$view/$view.view.php"); ?>
     <?php require_once(__DIR__ . "/footer.php"); ?>
+    <?php if ($holidayActive): ?>
     <script src="/assets/js/holiday.js?v=<?= asset_version('assets/js/holiday.js') ?>"></script>
+    <?php endif; ?>
   </body>
 </html>
