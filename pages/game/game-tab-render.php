@@ -378,7 +378,7 @@ function deleteLeaderboard() {
 
     // --- Player Storage card (read-only overview + delete) ---
     echo '<div class="' . ui_card_classes(['padding' => 'md']) . ' mb-5">';
-    echo ui_card_title(__('game_player_storage_title'), ['icon' => 'fas fa-database']);
+    echo ui_card_title(__('game_player_storage_title'), ['icon' => 'fas fa-database', 'badge' => ui_badge(__('label_new'), 'primary')]);
     echo '<p class="mb-4">' . htmlspecialchars(__('game_player_storage_desc'), ENT_QUOTES, 'UTF-8') . '</p>';
     echo '<div class="mb-5 flex flex-wrap items-center gap-2">';
     echo ui_stat_card(number_format(count($playerStorageSummary)), __('game_player_storage_stat_players'), ['icon' => 'fas fa-users']);
@@ -433,7 +433,7 @@ function deleteLeaderboard() {
 
     // --- Game Storage card (global keys) ---
     echo '<div class="' . ui_card_classes(['padding' => 'md']) . '">';
-    echo ui_card_title(__('game_storage_title'), ['icon' => 'fas fa-sliders-h']);
+    echo ui_card_title(__('game_storage_title'), ['icon' => 'fas fa-sliders-h', 'badge' => ui_badge(__('label_new'), 'primary')]);
     echo '<p class="mb-4">' . htmlspecialchars(__('game_storage_desc'), ENT_QUOTES, 'UTF-8') . '</p>';
     if ($canManageGame) {
       echo '<div class="mb-4 flex flex-wrap items-center justify-end gap-2">';

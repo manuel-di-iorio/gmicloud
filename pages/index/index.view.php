@@ -289,12 +289,16 @@
         ['icon' => 'fas fa-chart-pie', 'title' => __('index_service2_title'), 'desc' => __('index_service2_desc')],
         ['icon' => 'fas fa-user-shield', 'title' => __('index_service3_title'), 'desc' => __('index_service3_desc')],
         ['icon' => 'fas fa-cloud-upload-alt', 'title' => __('index_service4_title'), 'desc' => __('index_service4_desc')],
-        ['icon' => 'fas fa-database', 'title' => __('index_service6_title'), 'desc' => __('index_service6_desc')],
-        ['icon' => 'fas fa-sliders-h', 'title' => __('index_service5_title'), 'desc' => __('index_service5_desc')],
+        ['icon' => 'fas fa-database', 'title' => __('index_service6_title'), 'desc' => __('index_service6_desc'), 'badge' => __('label_new')],
+        ['icon' => 'fas fa-sliders-h', 'title' => __('index_service5_title'), 'desc' => __('index_service5_desc'), 'badge' => __('label_new')],
       ];
       foreach ($serviceCards as $service) {
+        $serviceTitleHtml = htmlspecialchars($service['title']);
+        if (!empty($service['badge'])) {
+          $serviceTitleHtml .= ' ' . ui_badge($service['badge'], 'primary');
+        }
         echo ui_card(
-          '<h3>' . htmlspecialchars($service['title']) . '</h3><p>' . htmlspecialchars($service['desc']) . '</p>',
+          '<h3 class="flex flex-wrap items-center gap-2">' . $serviceTitleHtml . '</h3><p>' . htmlspecialchars($service['desc']) . '</p>',
           ['media' => '<div class="ds-card__media--icon"><i class="' . $service['icon'] . '" aria-hidden="true"></i></div>']
         );
       }

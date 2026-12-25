@@ -249,6 +249,7 @@
   "game_tab_players": "Spieler",
   "game_tab_leaderboards_tab": "Bestenlisten",
   "game_tab_storage": "Storage",
+  "label_new": "New",
   "game_storage_title": "Game Storage",
   "game_storage_desc": "Globale Einstellungsschlüssel für dieses Spiel. Öffentliche Schlüssel können von Spielclients gelesen werden; private Schlüssel sind nur für dich und dein Team sichtbar.",
   "game_storage_key_label": "Schlüssel",

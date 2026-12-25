@@ -14,6 +14,7 @@ function ui_tabs($tabs, $options = []) {
     $tabId = $tab['id'] ?? 'tab-' . $i;
     $isActive = $tabId === $activeTab;
     $icon = isset($tab['icon']) ? '<i class="' . htmlspecialchars($tab['icon']) . '"></i>' : '';
+    $badge = $tab['badge'] ?? '';
 
     $html .= '<button class="ds-tabs__btn' . ($isActive ? ' is-active' : '') . '"';
     $html .= ' role="tab" aria-selected="' . ($isActive ? 'true' : 'false') . '"';
@@ -22,7 +23,7 @@ function ui_tabs($tabs, $options = []) {
       $html .= ' data-href="' . htmlspecialchars($tab['href']) . '"';
     }
     $html .= '>';
-    $html .= $icon . '<span>' . htmlspecialchars($tab['label'] ?? 'Tab') . '</span>';
+    $html .= $icon . '<span>' . htmlspecialchars($tab['label'] ?? 'Tab') . '</span>' . $badge;
     $html .= '</button>';
   }
 

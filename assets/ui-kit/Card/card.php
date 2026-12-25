@@ -22,9 +22,11 @@ function ui_card_classes(array $options = []): string {
 
 function ui_card_title(string $title, array $options = []): string {
   $icon = $options['icon'] ?? null;
+  $badge = $options['badge'] ?? '';
   $class = $options['class'] ?? '';
   $iconHtml = $icon ? '<i class="' . htmlspecialchars((string) $icon, ENT_QUOTES, 'UTF-8') . '" aria-hidden="true"></i> ' : '';
-  return '<div class="ds-card__title ' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8') . '">' . $iconHtml . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</div>';
+  $badgeHtml = $badge !== '' ? $badge : '';
+  return '<div class="ds-card__title ' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8') . '">' . $iconHtml . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . $badgeHtml . '</div>';
 }
 
 function ui_card($content, $options = []) {

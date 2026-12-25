@@ -226,6 +226,7 @@
   "game_tab_players": "Jugadores",
   "game_tab_leaderboards_tab": "Clasificaciones",
   "game_tab_storage": "Storage",
+  "label_new": "New",
   "game_storage_title": "Game Storage",
   "game_storage_desc": "Claves de configuración globales para este juego. Los clientes del juego pueden leer las claves públicas; las claves privadas solo las ves tú y tu equipo.",
   "game_storage_key_label": "Clave",

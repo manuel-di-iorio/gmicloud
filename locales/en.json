@@ -226,6 +226,7 @@
   "game_tab_players": "Players",
   "game_tab_leaderboards_tab": "Leaderboards",
   "game_tab_storage": "Storage",
+  "label_new": "New",
   "game_storage_title": "Game Storage",
   "game_storage_desc": "Global settings keys for this game. Public keys can be read by game clients; private keys are visible only to you and your team.",
   "game_storage_key_label": "Key",

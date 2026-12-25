@@ -75,7 +75,7 @@ echo ui_tabs([
   ["id" => "config", "label" => __('game_tab_config'), "icon" => "fas fa-cog", "content" => $configContent, "href" => "/games/$gameId?tab=config"],
   ["id" => "players", "label" => __('game_tab_players'), "icon" => "fas fa-users", "content" => $activeTab === 'players' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'players' ? "/games/$gameId/players?ajax=1" : null, "href" => "/games/$gameId?tab=players"],
   ["id" => "leaderboards", "label" => __('game_tab_leaderboards_tab'), "icon" => "fas fa-trophy", "content" => $activeTab === 'leaderboards' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'leaderboards' ? "/games/$gameId?tab=leaderboards&ajax=1" : null, "href" => "/games/$gameId?tab=leaderboards"],
-  ["id" => "storage", "label" => __('game_tab_storage'), "icon" => "fas fa-database", "content" => $activeTab === 'storage' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'storage' ? "/games/$gameId?tab=storage&ajax=1" : null, "href" => "/games/$gameId?tab=storage"],
+  ["id" => "storage", "label" => __('game_tab_storage'), "icon" => "fas fa-database", "badge" => ui_badge(__('label_new'), 'primary'), "content" => $activeTab === 'storage' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'storage' ? "/games/$gameId?tab=storage&ajax=1" : null, "href" => "/games/$gameId?tab=storage"],
   ["id" => "analytics", "label" => __('game_tab_analytics'), "icon" => "fas fa-chart-pie", "content" => $activeTab === 'analytics' ? $tabContent : ui_skeleton('chart', 2), "url" => $activeTab !== 'analytics' ? "/games/$gameId?tab=analytics&ajax=1" : null, "href" => "/games/$gameId?tab=analytics"],
 ], ["active" => $activeTab]);
 ?>
