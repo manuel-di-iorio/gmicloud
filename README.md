@@ -97,6 +97,26 @@ pages redirect back with a toast and JSON API write endpoints answer `503` with
 the admin *Migrations* tab stay reachable, so maintenance mode can be enabled
 while applying a migration.
 
+### Holiday and fireworks local preview
+
+Holiday timestamps use `Europe/Rome`. The holiday theme runs until 7 January
+2027 00:00, while the New Year fireworks overlay (`assets/js/fireworks.js`)
+runs only on 1 January 2027 from 00:00 through 23:59:59 and removes itself at
+midnight without a reload.
+
+To preview the fireworks before the real date, set this in `.env`:
+
+```ini
+APP_ENV=local
+HOLIDAY_SIMULATED_NOW="2027-01-01T20:00:00+01:00"
+```
+
+`HOLIDAY_SIMULATED_NOW` accepts any date parsable by PHP and defaults to
+`Europe/Rome` when no offset is given. It is ignored unless `APP_ENV=local`.
+PHP and `holiday.js`/`fireworks.js` share the same simulated clock, so the
+countdown, snowfall, fireworks start/stop and holiday cleanup all behave as if
+it were that date. Leave the value empty to use real time.
+
 ## .htaccess
 
 The root `.htaccess` handles:

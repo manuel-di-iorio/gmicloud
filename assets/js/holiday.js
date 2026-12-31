@@ -3,10 +3,19 @@
 (function () {
   'use strict';
 
+  var body = document.body;
+  var defaultNewYear = new Date(2027, 0, 1, 0, 0, 0).getTime();
   var defaultEnd = new Date(2027, 0, 7, 0, 0, 0).getTime();
-  var untilAttr = document.body ? document.body.getAttribute('data-holiday-until') : null;
-  var untilMs = untilAttr ? parseInt(untilAttr, 10) : NaN;
-  var epiphanyEnd = new Date(!isNaN(untilMs) ? untilMs : defaultEnd);
+  function readTimeAttr(name, fallback) {
+    var raw = body ? body.getAttribute(name) : null;
+    var parsed = raw !== null ? parseInt(raw, 10) : NaN;
+    return isNaN(parsed) ? fallback : parsed;
+  }
+  var epiphanyEnd = new Date(readTimeAttr('data-holiday-until', defaultEnd));
+  var newYear = new Date(readTimeAttr('data-holiday-newyear', defaultNewYear));
+  // Local previews pass an offset so JS uses the same simulated clock as PHP.
+  var clockOffset = readTimeAttr('data-holiday-now-offset', 0);
+  function nowMs() { return Date.now() + clockOffset; }
   var cleanupDone = false;
   var stopSnow = function () {};
 
@@ -21,7 +30,7 @@
     if (document.body) document.body.style.setProperty('--ds-holiday-banner-height', '0px');
   }
 
-  if (new Date() >= epiphanyEnd) {
+  if (nowMs() >= epiphanyEnd.getTime()) {
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', cleanupHoliday);
     } else {
@@ -32,7 +41,7 @@
 
   // Remove the whole theme as soon as Epiphany ends, even without a reload.
   function scheduleCleanup() {
-    var delay = epiphanyEnd.getTime() - Date.now();
+    var delay = epiphanyEnd.getTime() - nowMs();
     if (delay <= 0) { cleanupHoliday(); return; }
     if (delay > 2147483647) {
       setTimeout(scheduleCleanup, 2147483647);
@@ -57,7 +66,6 @@
   // Countdown: New Year 2027, then Epiphany 2027.
   var countdown = document.querySelector('[data-holiday-countdown]');
   if (countdown) {
-    var newYear = new Date(2027, 0, 1, 0, 0, 0);
     var labels = {
       newYear: countdown.getAttribute('data-label-newyear') || '',
       epiphany: countdown.getAttribute('data-label-epiphany') || ''
@@ -74,7 +82,7 @@
     function pad(n) { return n < 10 ? '0' + n : String(n); }
 
     function tick() {
-      var now = new Date();
+      var now = new Date(nowMs());
       if (now >= epiphanyEnd) {
         cleanupHoliday();
         return;
