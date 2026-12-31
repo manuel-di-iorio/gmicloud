@@ -2,7 +2,6 @@
 $apiMode = true;
 require_once(__DIR__ . "/../../lib/db.php");
 require_once(__DIR__ . "/../../lib/support.php");
-require_once(__DIR__ . "/../../lib/rateLimit.php");
 require_once(__DIR__ . "/../../lib/maintenance.php");
 
 header("Content-Type: application/json");
@@ -14,7 +13,6 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 
 check_maintenance_api();
 
-check_rate_limit("support_start", 30, 60);
 support_require_csrf();
 
 $input = support_json_input();

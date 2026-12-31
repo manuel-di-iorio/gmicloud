@@ -12,7 +12,6 @@
  */
 $apiMode = true;
 require_once("lib/db.php");
-require_once("lib/rateLimit.php");
 require_once("lib/heroGame.php");
 require_once("models/HeroGameScore.php");
 
@@ -45,8 +44,6 @@ function hero_scores_list(int $limit): array {
 
 try {
   if ($method === "GET") {
-    check_rate_limit("hero_scores_list", 60, 60);
-
     $limit = isset($_GET["limit"]) ? (int)$_GET["limit"] : 10;
     $limit = max(1, min(20, $limit));
 
@@ -61,8 +58,6 @@ try {
   if ($method !== "POST") {
     api_reply_error("Request method not allowed", "MethodNotAllowed", 405);
   }
-
-  check_rate_limit("hero_scores_submit", 10, 60);
 
   $contentType = $_SERVER["CONTENT_TYPE"] ?? "";
   if (stripos($contentType, "application/json") !== false) {

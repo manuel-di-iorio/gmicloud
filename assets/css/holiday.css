@@ -170,9 +170,9 @@ body .ds-landing-header {
   display: flex;
   gap: 0.5rem;
 }
+.ds-holiday-countdown[hidden],
 .ds-holiday-countdown__label[hidden],
-.ds-holiday-countdown__units[hidden],
-.ds-holiday-countdown__done[hidden] {
+.ds-holiday-countdown__units[hidden] {
   display: none;
 }
 .ds-holiday-countdown__unit {
@@ -196,12 +196,6 @@ body .ds-landing-header {
   text-transform: uppercase;
   opacity: 0.75;
 }
-.ds-holiday-countdown__done {
-  font-size: 1.05rem;
-  font-weight: 500;
-  color: var(--holiday-gold);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ds-holiday-garland {
     animation: none;

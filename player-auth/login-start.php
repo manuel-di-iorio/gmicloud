@@ -1,7 +1,6 @@
 <?php
 $apiMode = true;
 require_once("../lib/db.php");
-require_once("../lib/rateLimit.php");
 
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json");
@@ -9,8 +8,6 @@ header("Content-Type: application/json");
 if ($_SERVER['REQUEST_METHOD'] !== "POST") {
   api_reply_error("Request method not allowed", "MethodNotAllowed", 405);
 }
-
-check_rate_limit('player_login_start', 30, 60);
 
 $sessionToken = bin2hex(random_bytes(32));
 

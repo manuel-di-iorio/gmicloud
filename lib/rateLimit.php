@@ -20,7 +20,6 @@ function check_rate_limit(string $endpoint, int $maxRequests = 10, int $windowSe
   if ($identifier === null || $identifier === '') {
     $identifier = request_client_ip();
   }
-  $cutoff = date('Y-m-d H:i:s', time() - $windowSeconds);
 
   // Record this request first
   exec_query(
@@ -29,10 +28,11 @@ function check_rate_limit(string $endpoint, int $maxRequests = 10, int $windowSe
   );
   $insertedId = (isset($db) && isset($db->insert_id)) ? (int)$db->insert_id : 0;
 
-  // Count requests in the current window
+  // Count requests in the current window using the database clock so the
+  // window stays correct even when PHP and MySQL timezones differ.
   $countResult = exec_query(
-    "SELECT COUNT(*) AS cnt FROM $table WHERE identifier = ? AND endpoint = ? AND requested_at >= ?",
-    ["sss", $identifier, $endpoint, $cutoff]
+    "SELECT COUNT(*) AS cnt FROM $table WHERE identifier = ? AND endpoint = ? AND requested_at >= DATE_SUB(NOW(), INTERVAL ? SECOND)",
+    ["ssi", $identifier, $endpoint, $windowSeconds]
   );
   $row = $countResult->fetch_assoc();
   $count = $row ? (int)$row['cnt'] : 0;

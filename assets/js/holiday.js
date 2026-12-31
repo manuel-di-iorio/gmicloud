@@ -63,13 +63,12 @@
     if (window.ResizeObserver) new ResizeObserver(syncBanner).observe(banner);
   }
 
-  // Countdown to New Year 2027 only; once it arrives, show the greeting.
+  // Countdown to New Year 2027 only; once it arrives, remove the countdown box.
   var countdown = document.querySelector('[data-holiday-countdown]');
   if (countdown) {
     var labelNewYear = countdown.getAttribute('data-label-newyear') || '';
     var labelEl = countdown.querySelector('.ds-holiday-countdown__label');
     var unitsEl = countdown.querySelector('.ds-holiday-countdown__units');
-    var doneEl = countdown.querySelector('.ds-holiday-countdown__done');
     var units = {
       days: countdown.querySelector('[data-unit="days"]'),
       hours: countdown.querySelector('[data-unit="hours"]'),
@@ -86,9 +85,7 @@
         return;
       }
       if (now >= newYear) {
-        if (labelEl) labelEl.hidden = true;
-        if (unitsEl) unitsEl.hidden = true;
-        if (doneEl) doneEl.hidden = false;
+        countdown.hidden = true;
         return;
       }
       if (labelEl) {
@@ -96,7 +93,6 @@
         labelEl.textContent = labelNewYear;
       }
       if (unitsEl) unitsEl.hidden = false;
-      if (doneEl) doneEl.hidden = true;
       var diff = Math.max(0, Math.floor((newYear.getTime() - now.getTime()) / 1000));
       if (units.days) units.days.textContent = String(Math.floor(diff / 86400));
       if (units.hours) units.hours.textContent = pad(Math.floor((diff % 86400) / 3600));

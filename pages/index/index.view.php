@@ -204,9 +204,9 @@
 <section id="feste" class="ds-holiday-section" aria-labelledby="holiday-section-title">
   <div class="ds-container">
     <h2 id="holiday-section-title" class="ds-section-title ds-section-title--left"><?= __('holiday_section_title') ?></h2>
+    <?php if (holiday_now() < holiday_newyear()): ?>
     <div class="ds-holiday-countdown" data-holiday-countdown
-      data-label-newyear="<?= htmlspecialchars(__('holiday_countdown_newyear'), ENT_QUOTES, 'UTF-8') ?>"
-      data-label-done="<?= htmlspecialchars(__('holiday_countdown_done'), ENT_QUOTES, 'UTF-8') ?>">
+      data-label-newyear="<?= htmlspecialchars(__('holiday_countdown_newyear'), ENT_QUOTES, 'UTF-8') ?>">
       <span class="ds-holiday-countdown__label"><?= __('holiday_countdown_newyear') ?></span>
       <div class="ds-holiday-countdown__units">
         <div class="ds-holiday-countdown__unit"><b data-unit="days">0</b><span><?= __('holiday_unit_days') ?></span></div>
@@ -214,8 +214,8 @@
         <div class="ds-holiday-countdown__unit"><b data-unit="minutes">00</b><span><?= __('holiday_unit_minutes') ?></span></div>
         <div class="ds-holiday-countdown__unit"><b data-unit="seconds">00</b><span><?= __('holiday_unit_seconds') ?></span></div>
       </div>
-      <span class="ds-holiday-countdown__done" hidden><?= __('holiday_countdown_done') ?></span>
     </div>
+    <?php endif; ?>
   </div>
 </section>
 <?php endif; ?>
