@@ -11,7 +11,7 @@ function app_send_csp_header(): void {
   }
   $csp = implode('; ', [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://www.w3schools.com https://www.googletagmanager.com https://cdn.tailwindcss.com",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.w3schools.com https://www.googletagmanager.com https://cdn.tailwindcss.com",
     "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com",
     "font-src 'self' data: https://cdnjs.cloudflare.com",
     "img-src 'self' data: blob: https://cdn.discordapp.com https://www.googletagmanager.com https://www.google-analytics.com",

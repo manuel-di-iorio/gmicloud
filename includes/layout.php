@@ -81,7 +81,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"></noscript>
     <?php if ($needsChart): ?>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="/assets/vendor/chartjs/chart.umd.min.js?v=<?= asset_version('assets/vendor/chartjs/chart.umd.min.js') ?>"></script>
     <?php endif; ?>
   </head>
 
@@ -141,8 +141,8 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
   </body>
 
   <?php if (!$isIndexPage): ?>
-  <script src="https://unpkg.com/@popperjs/core@2"></script>
-  <script src="https://unpkg.com/tippy.js@6"></script>
+  <script src="/assets/vendor/popper/popper.min.js?v=<?= asset_version('assets/vendor/popper/popper.min.js') ?>"></script>
+  <script src="/assets/vendor/tippy/tippy-bundle.umd.min.js?v=<?= asset_version('assets/vendor/tippy/tippy-bundle.umd.min.js') ?>"></script>
   <?php endif; ?>
 
   <script>window.dsConfirmLabel = <?= json_encode(__("admin_confirm_confirm")) ?>;</script>
