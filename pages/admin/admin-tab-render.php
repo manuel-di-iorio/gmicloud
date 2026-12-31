@@ -569,100 +569,196 @@ switch ($activeTab) {
     }
     break;
 
-  case 'api-errors':
-    $csrfToken = csrf_token();
-    $html = '<div id="api-errors-container">
-      <div class="px-5 py-10 text-center text-content-muted">
-        <i class="fas fa-spinner fa-spin text-2xl opacity-50"></i>
-      </div>
-    </div>';
+  case 'api-calls':
+    require_once(__DIR__ . "/../../includes/table-filters.php");
+
+    $apiCallChannelOptions = [
+      'site_api' => 'Site API',
+      'sdk' => 'SDK',
+      'player_auth' => 'Player Auth',
+    ];
+    $apiCallMethodOptions = [
+      'GET' => 'GET',
+      'POST' => 'POST',
+      'PUT' => 'PUT',
+      'PATCH' => 'PATCH',
+      'DELETE' => 'DELETE',
+    ];
+    $apiCallFilterFields = [
+      ['name' => 'q', 'label' => 'Search', 'type' => 'text', 'placeholder' => 'Path, IP, user...'],
+      ['name' => 'channel', 'label' => 'Tipo', 'type' => 'select', 'options' => $apiCallChannelOptions],
+      ['name' => 'method', 'label' => 'Metodo', 'type' => 'select', 'options' => $apiCallMethodOptions],
+      ['name' => 'game_id', 'label' => 'Gioco', 'type' => 'number', 'placeholder' => 'Game ID'],
+      ['name' => 'only_errors', 'label' => 'Solo errori', 'type' => 'checkbox'],
+    ];
+    render_table_filters($apiCallFilterFields, [
+      'action' => '/admin/api-calls',
+      'reset_preserve' => [],
+      'target' => '#panel-api-calls',
+      'mode' => 'content',
+      'loading_target' => '#api-calls-results',
+      'ajax_params' => ['ajax' => '1'],
+    ]);
+
+    $apiCalls = $apiCalls ?? [];
+    $totalApiCalls = (int)($totalApiCalls ?? 0);
+    $apiCallsPage = max(0, (int)($apiCallsPage ?? 0));
+    $apiCallsPerPage = max(1, (int)($apiCallsPerPage ?? 50));
+    $apiCallFilters = $apiCallFilters ?? [
+      'q' => '',
+      'channel' => '',
+      'method' => '',
+      'game_id' => null,
+      'only_errors' => false,
+    ];
+
+    $e = function ($value): string {
+      return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+    };
+
+    $html = '<div id="api-calls-results">';
+    $html .= '<div class="mb-3 text-[0.85rem] text-content-muted">Total results: ' . number_format($totalApiCalls) . '</div>';
+
+    if (empty($apiCalls)) {
+      $html .= ui_empty_state('No API calls found.', ['icon' => 'fas fa-inbox']);
+    } else {
+      $html .= '<div class="ds-table-wrap"><table class="ds-table"><thead class="ds-table__head"><tr>';
+      $html .= '<th class="ds-table__th">Data/ora</th>';
+      $html .= '<th class="ds-table__th">Tipo</th>';
+      $html .= '<th class="ds-table__th">Metodo</th>';
+      $html .= '<th class="ds-table__th">Endpoint</th>';
+      $html .= '<th class="ds-table__th">Status</th>';
+      $html .= '<th class="ds-table__th">Durata</th>';
+      $html .= '<th class="ds-table__th">Utente / Token</th>';
+      $html .= '<th class="ds-table__th">Gioco</th>';
+      $html .= '<th class="ds-table__th">IP</th>';
+      $html .= '<th class="ds-table__th">Errore</th>';
+      $html .= '</tr></thead><tbody class="ds-table__body">';
+
+      foreach ($apiCalls as $call) {
+        $id = (int)$call['id'];
+        $status = (int)$call['status'];
+        $channel = (string)$call['channel'];
+
+        $rowStyle = 'cursor:pointer;';
+        if ($status >= 500) {
+          $rowStyle .= 'background:rgba(239,68,68,0.12);';
+        } elseif ($status >= 400) {
+          $rowStyle .= 'background:rgba(245,158,11,0.12);';
+        }
+
+        $channelLabel = $channel === 'site_api' ? 'Site API' : ($channel === 'sdk' ? 'SDK' : ($channel === 'player_auth' ? 'Player Auth' : $channel));
+        $channelBadge = $channel === 'sdk' ? 'ds-badge--accent' : ($channel === 'player_auth' ? 'ds-badge--warning' : 'ds-badge--neutral');
+        $statusBadge = $status >= 500 ? 'ds-badge--danger' : ($status >= 400 ? 'ds-badge--warning' : ($status >= 300 ? 'ds-badge--neutral' : 'ds-badge--success'));
+
+        $who = 'Anon';
+        if (!empty($call['username'])) {
+          $who = $e($call['username']);
+        } elseif (!empty($call['token_name']) || !empty($call['token_prefix'])) {
+          $who = $e(!empty($call['token_name']) ? $call['token_name'] : $call['token_prefix']);
+          if (!empty($call['token_prefix'])) {
+            $who .= ' <code class="text-[0.8rem]">' . $e($call['token_prefix']) . '</code>';
+          }
+        }
+
+        $game = !empty($call['game_name']) ? $e($call['game_name']) : (!empty($call['game_id']) ? '#' . (int)$call['game_id'] : '-');
+        $ip = !empty($call['ip']) ? $e($call['ip']) : '-';
+        if (!empty($call['country_code'])) {
+          $ip .= ' <span class="text-content-muted">(' . $e($call['country_code']) . ')</span>';
+        }
+
+        $err = '-';
+        if (!empty($call['error_code']) || !empty($call['message'])) {
+          $err = !empty($call['error_code']) ? '<code class="text-[0.8rem]">' . $e($call['error_code']) . '</code>' : '';
+          if (!empty($call['message'])) {
+            $err .= '<div class="max-w-[300px] truncate" title="' . $e($call['message']) . '">' . $e($call['message']) . '</div>';
+          }
+        }
+
+        $route = !empty($call['route_name']) ? '<div class="text-[0.8rem] text-content-muted">' . $e($call['route_name']) . '</div>' : '';
+        $duration = isset($call['duration_ms']) && $call['duration_ms'] !== null ? ((int)$call['duration_ms'] . ' ms') : '-';
+
+        $pretty = '-';
+        if (!empty($call['request_data'])) {
+          $decoded = json_decode((string)$call['request_data'], true);
+          if ($decoded !== null) {
+            $prettyJson = json_encode($decoded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+            $pretty = $prettyJson !== false ? $prettyJson : (string)$call['request_data'];
+          } else {
+            $pretty = (string)$call['request_data'];
+          }
+        }
+
+        $html .= '<tr class="ds-table__row" data-api-call-row="' . $id . '" style="' . $rowStyle . '">';
+        $html .= '<td class="ds-table__cell whitespace-nowrap text-[0.85rem]">' . $e($call['created_at']) . '</td>';
+        $html .= '<td class="ds-table__cell"><span class="ds-badge ' . $channelBadge . '">' . $e($channelLabel) . '</span></td>';
+        $html .= '<td class="ds-table__cell">' . $e($call['method']) . '</td>';
+        $html .= '<td class="ds-table__cell"><code class="text-[0.85rem]">' . $e($call['path']) . '</code>' . $route . '</td>';
+        $html .= '<td class="ds-table__cell"><span class="ds-badge ' . $statusBadge . '">' . $status . '</span></td>';
+        $html .= '<td class="ds-table__cell whitespace-nowrap">' . $duration . '</td>';
+        $html .= '<td class="ds-table__cell">' . $who . '</td>';
+        $html .= '<td class="ds-table__cell">' . $game . '</td>';
+        $html .= '<td class="ds-table__cell"><code class="text-[0.85rem]">' . $ip . '</code></td>';
+        $html .= '<td class="ds-table__cell">' . $err . '</td>';
+        $html .= '</tr>';
+
+        $detail = 'route_name: ' . $e($call['route_name'] ?? '-')
+          . ' | user_id: ' . ($call['user_id'] !== null ? (int)$call['user_id'] : '-')
+          . ' | token_id: ' . ($call['token_id'] !== null ? (int)$call['token_id'] : '-')
+          . ' | token_prefix: ' . $e($call['token_prefix'] ?? '-')
+          . ' | game_id: ' . ($call['game_id'] !== null ? (int)$call['game_id'] : '-');
+
+        $detailHtml = '<div style="padding:0.75rem 1rem;font-size:0.82rem;line-height:1.5;">';
+        $detailHtml .= '<div style="margin-bottom:0.35rem;">' . $detail . '</div>';
+        if (!empty($call['message'])) {
+          $detailHtml .= '<div style="margin-bottom:0.35rem;"><strong>Message:</strong> ' . $e($call['message']) . '</div>';
+        }
+        $detailHtml .= '<div style="margin-bottom:0.35rem;"><strong>Request data:</strong><pre style="margin:0.25rem 0 0;white-space:pre-wrap;word-break:break-all;">' . $e($pretty) . '</pre></div>';
+        $detailHtml .= '<div style="margin-bottom:0.2rem;"><strong>User-Agent:</strong> ' . $e($call['user_agent'] ?: '-') . '</div>';
+        $detailHtml .= '<div><strong>Referer:</strong> ' . $e($call['referer'] ?: '-') . '</div>';
+        $detailHtml .= '</div>';
+
+        $html .= '<tr data-api-call-detail="' . $id . '" style="display:none;"><td class="ds-table__cell" colspan="10">' . $detailHtml . '</td></tr>';
+      }
+
+      $html .= '</tbody></table></div>';
+
+      $urlParams = [];
+      if (($apiCallFilters['q'] ?? '') !== '') $urlParams['q'] = $apiCallFilters['q'];
+      if (($apiCallFilters['channel'] ?? '') !== '') $urlParams['channel'] = $apiCallFilters['channel'];
+      if (($apiCallFilters['method'] ?? '') !== '') $urlParams['method'] = $apiCallFilters['method'];
+      if (!empty($apiCallFilters['game_id'])) $urlParams['game_id'] = (string)$apiCallFilters['game_id'];
+      if (!empty($apiCallFilters['only_errors'])) $urlParams['only_errors'] = '1';
+      $baseQuery = http_build_query($urlParams);
+      $totalPages = (int)ceil($totalApiCalls / $apiCallsPerPage);
+      if ($totalPages > 1) {
+        $urlPattern = '/admin/api-calls?' . ($baseQuery !== '' ? $baseQuery . '&' : '') . 'page={page}';
+        $html .= '<div class="mt-4 text-center">' . ui_paginator($apiCallsPage, $totalPages, [
+          'url' => $urlPattern,
+          'prevLabel' => 'Previous',
+          'nextLabel' => 'Next',
+        ]) . '</div>';
+      }
+    }
+    $html .= '</div>';
+
     echo $html;
-    echo '<script>
+    echo <<<'HTML'
+<script>
 (function() {
-  var container = document.getElementById("api-errors-container");
-  if (!container) return;
-
-  var currentPage = 0;
-  var csrfToken = "' . addslashes($csrfToken) . '";
-
-  function loadPage(page) {
-    container.innerHTML = "<div class=\"px-5 py-10 text-center text-content-muted\"><i class=\"fas fa-spinner fa-spin text-2xl opacity-50\"></i></div>";
-
-    fetch("/api/internal/admin/errors?page=" + page + "&csrf_token=" + encodeURIComponent(csrfToken), {
-      credentials: "same-origin"
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      if (!data.errors || data.errors.length === 0) {
-        container.innerHTML = "<div class=\"px-5 py-10 text-center text-content-muted\"><i class=\"fas fa-check-circle mb-3 block text-4xl opacity-30\"></i>No errors logged.</div>";
-        return;
-      }
-
-      var html = "<div class=\"mb-3 text-[0.85rem] text-content-muted\">Total: " + data.total + " errors</div>";
-      html += "<div class=\"ds-table-wrap\"><table class=\"ds-table\"><thead class=\"ds-table__head\"><tr>";
-      html += "<th class=\"ds-table__th\">Date</th>";
-      html += "<th class=\"ds-table__th\">Code</th>";
-      html += "<th class=\"ds-table__th\">Status</th>";
-      html += "<th class=\"ds-table__th\">Game</th>";
-      html += "<th class=\"ds-table__th\">Endpoint</th>";
-      html += "<th class=\"ds-table__th\">Method</th>";
-      html += "<th class=\"ds-table__th\">IP</th>";
-      html += "<th class=\"ds-table__th\">Message</th>";
-      html += "<th class=\"ds-table__th\">Request Data</th>";
-      html += "</tr></thead><tbody class=\"ds-table__body\">";
-
-      data.errors.forEach(function(e) {
-        var statusClass = e.status >= 500 ? "danger" : (e.status >= 400 ? "warning" : "neutral");
-        html += "<tr class=\"ds-table__row\">";
-        html += "<td class=\"ds-table__cell whitespace-nowrap text-[0.85rem]\">" + escapeHtml(e.created_at) + "</td>";
-        html += "<td class=\"ds-table__cell\"><code class=\"text-[0.85rem]\">" + escapeHtml(e.error_code) + "</code></td>";
-        html += "<td class=\"ds-table__cell\"><span class=\"ds-badge ds-badge--" + statusClass + "\">" + e.status + "</span></td>";
-        html += "<td class=\"ds-table__cell\"><code class=\"text-[0.85rem]\">" + (e.game_id ? escapeHtml(e.game_id) : "-") + "</code></td>";
-        html += "<td class=\"ds-table__cell\"><code class=\"text-[0.85rem]\">" + escapeHtml(e.endpoint) + "</code></td>";
-        html += "<td class=\"ds-table__cell\">" + escapeHtml(e.method) + "</td>";
-        html += "<td class=\"ds-table__cell\"><code class=\"text-[0.85rem]\">" + escapeHtml(e.ip || "-") + "</code></td>";
-        html += "<td class=\"ds-table__cell max-w-[300px] truncate\" title=\"" + escapeHtml(e.message) + "\">" + escapeHtml(e.message) + "</td>";
-        html += "<td class=\"ds-table__cell max-w-[250px] truncate text-[0.8rem] text-content-muted\" title=\"" + escapeHtml(e.request_data || "") + "\">" + escapeHtml(e.request_data || "-") + "</td>";
-        html += "</tr>";
-      });
-
-      html += "</tbody></table></div>";
-
-      var totalPages = Math.ceil(data.total / data.perPage) - 1;
-      if (totalPages > 0) {
-        html += "<div class=\"mt-4 flex items-center justify-center gap-2 text-center\">";
-        if (data.page > 0) {
-          html += "<button class=\"inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-sm border-0 bg-surface-muted px-3 py-1.5 text-sm font-semibold text-content transition-colors hover:bg-surface-muted\" onclick=\"window._apiErrorsLoadPage(" + (data.page - 1) + ")\"><i class=\"fas fa-chevron-left\"></i> Previous</button>";
-        }
-        html += "<span class=\"text-[0.85rem] text-content-muted\">Page " + (data.page + 1) + " of " + (totalPages + 1) + "</span>";
-        if (data.page < totalPages) {
-          html += "<button class=\"inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-sm border-0 bg-surface-muted px-3 py-1.5 text-sm font-semibold text-content transition-colors hover:bg-surface-muted\" onclick=\"window._apiErrorsLoadPage(" + (data.page + 1) + ")\">Next <i class=\"fas fa-chevron-right\"></i></button>";
-        }
-        html += "</div>";
-      }
-
-      container.innerHTML = html;
-    })
-    .catch(function(err) {
-      container.innerHTML = "<div class=\"px-5 py-10 text-center text-red-600\"><i class=\"fas fa-exclamation-triangle mb-3 block text-4xl opacity-30\"></i>Error loading data: " + escapeHtml(err.message) + "</div>";
-    });
-  }
-
-  function escapeHtml(str) {
-    if (!str) return "";
-    var div = document.createElement("div");
-    div.appendChild(document.createTextNode(str));
-    return div.innerHTML;
-  }
-
-  window._apiErrorsLoadPage = function(page) {
-    currentPage = page;
-    loadPage(page);
-  };
-
-  loadPage(0);
+  if (window.__apiCallsRowHandlerBound) return;
+  window.__apiCallsRowHandlerBound = true;
+  document.addEventListener("click", function(e) {
+    if (!e.target || !e.target.closest) return;
+    var row = e.target.closest("[data-api-call-row]");
+    if (!row) return;
+    var id = row.getAttribute("data-api-call-row");
+    var detail = document.querySelector("[data-api-call-detail=\"" + id + "\"]");
+    if (detail) detail.style.display = detail.style.display === "none" ? "" : "none";
+  });
 })();
-</script>';
+</script>
+HTML;
     break;
 
   case 'migrate':

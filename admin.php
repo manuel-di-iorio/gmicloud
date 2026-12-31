@@ -1,4 +1,7 @@
 <?php
+if (($GLOBALS["gmi_route"]["name"] ?? "") === "admin.api-errors.redirect") {
+  redirect("/admin/api-calls", [], 301);
+}
 require_once("lib/db.php");
 require_once("lib/checkSession.php");
 require_once("models/Game.php");
@@ -8,6 +11,7 @@ require_once("models/Leaderboard.php");
 require_once("models/Ban.php");
 require_once("models/SupportConversation.php");
 require_once("models/SupportMessage.php");
+require_once("models/ApiCall.php");
 require_once("assets/ui-kit/kit.php");
 require_once("lib/csrf.php");
 
@@ -18,6 +22,9 @@ if (!$isAdmin) {
 }
 
 $activeTab = $_GET["tab"] ?? "support";
+if ($activeTab === "api-errors") {
+  redirect("/admin/api-calls", [], 301);
+}
 
 // Load only the active tab's data
 switch ($activeTab) {
@@ -129,6 +136,15 @@ switch ($activeTab) {
     while ($row = $result->fetch_assoc()) {
       $globalCountriesList[] = $row;
     }
+    break;
+
+  case 'api-calls':
+    request_log_cleanup_if_due($db);
+    $apiCallFilters = ApiCall::filtersFromInput($_GET);
+    $apiCallsPage = max(0, (int)($_GET["page"] ?? 0));
+    $apiCallsPerPage = 50;
+    $apiCalls = ApiCall::listFiltered($apiCallFilters, $apiCallsPage, $apiCallsPerPage);
+    $totalApiCalls = ApiCall::countFiltered($apiCallFilters);
     break;
 
   case 'migrate':

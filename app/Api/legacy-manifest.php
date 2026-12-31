@@ -6,7 +6,7 @@ declare(strict_types=1);
  * here, and no path outside api/ may be listed.
  */
 return [
-    'api/internal/admin/api-errors.php',
+    'api/internal/admin/calls.php',
     'api/internal/games/toggle-player-auth.php',
     'api/internal/support/list.php',
     'api/internal/support/messages.php',

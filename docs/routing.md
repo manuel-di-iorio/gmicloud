@@ -103,7 +103,8 @@ Browser / SDK
 | POST | `/settings/api-tokens/{id}/revoke` | `settings-api-token-revoke.php` | `$_POST['id']`; owner check |
 | POST, DELETE | `/settings/account/delete` | `settings-account-delete.php` | - |
 | GET | `/admin` | `admin.php` | - |
-| GET, POST | `/admin/{tab}` | `admin.php` | `tab` (support, users, games, players, scores, analytics, api-errors, migrate) |
+| GET, POST | `/admin/{tab}` | `admin.php` | `tab` (support, users, games, players, scores, analytics, api-calls, migrate) |
+| GET | `/admin/api-errors` | `admin.php` (301 → `/admin/api-calls`) | - |
 | POST | `/admin/users/{id}/toggle` | `admin-users-toggle.php` | `$_POST['id']` |
 | POST | `/admin/players/{id}/toggle` | `admin-players-toggle.php` | `$_POST['id']` |
 | POST | `/admin/scores/{id}/delete` | `admin-scores-delete.php` | `$_POST['id']` |
@@ -118,7 +119,8 @@ Browser / SDK
 | GET | `/llms-full.txt` | `llms.php` | Concatenated Markdown corpus (`text/markdown`) |
 | GET | `/docs/api/{doc}.md` | static files (`docs/api/*.md`) | Served directly (`text/markdown` via `.htaccess`) |
 
-`/admin/{tab}` returns 404 for any tab outside the allowlist.
+`/admin/{tab}` returns 404 for any tab outside the allowlist. `/admin/api-errors`
+returns `301` to `/admin/api-calls`.
 
 ## API, player-auth and support routes
 
@@ -171,7 +173,7 @@ Every `/api/*` response also carries `Access-Control-Allow-Origin: *`.
 | POST | `/api/internal/support/reply` | `api/internal/support/reply.php` | - |
 | POST | `/api/internal/support/status` | `api/internal/support/status.php` | - |
 | GET | `/api/internal/support/unread` | `api/internal/support/unread.php` | - |
-| GET | `/api/internal/admin/errors` | `api/internal/admin/api-errors.php` | - |
+| GET | `/api/internal/admin/calls` | `api/internal/admin/calls.php` | - |
 | POST | `/api/internal/games/{id}/player-auth` | `api/internal/games/toggle-player-auth.php` | `$_POST['id']` |
 
 The canonical player-auth routes are additive aliases. The `.php` paths under
@@ -267,10 +269,12 @@ Hardening:
    `php://input`).
 5. The endpoint runs as a clean subrequest: `REQUEST_METHOD`, `SCRIPT_NAME`,
    `PHP_SELF`, `SCRIPT_FILENAME` are set, `$GLOBALS['gmi_api_path']` is set to
-   the endpoint path for error logging, `chdir(dirname($file))` is applied and
+   the endpoint path for request logging, `chdir(dirname($file))` is applied and
    restored afterwards. `path` and `_method` are removed from `$_GET`.
-6. `lib/apiReplyError.php` logs errors for all `/api/` paths and prefers
-   `$GLOBALS['gmi_api_path']`.
+6. `lib/requestLog.php` logs each API call once in the shutdown handler
+   (channel, path, status, duration, sanitized data) and prefers
+   `$GLOBALS['gmi_api_path']`. `lib/apiReplyError.php` and `app/Router.php` only
+   record the error code/message in `$GLOBALS['gmi_request_error']`.
 
 The test suite verifies that the manifest and the files under `api/` match
 exactly, and covers traversal, invalid paths, invalid methods, form bodies and

@@ -12,7 +12,7 @@
  *    'mode' => 'extract',            // 'extract' = full page response, 'content' = partial response
  *  ]);
  *
- * Supported field types: text, number, date, select
+ * Supported field types: text, number, date, select, checkbox
  *
  * AJAX options:
  *  - target: CSS selector of the element whose content is replaced with the response.
@@ -148,7 +148,9 @@ function render_table_filters(array $fields, array $options = []) {
         $value = isset($_GET[$name]) ? $_GET[$name] : ($field['default'] ?? '');
 
         echo '<div>';
-        echo '<label class="ds-field__label">' . htmlspecialchars($label) . '</label>';
+        if ($type !== 'checkbox') {
+            echo '<label class="ds-field__label">' . htmlspecialchars($label) . '</label>';
+        }
 
         if ($type === 'select' && isset($field['options']) && is_array($field['options'])) {
             echo '<select name="' . htmlspecialchars($name) . '" class="ds-select ds-input" style="height:2.5rem">';
@@ -158,6 +160,13 @@ function render_table_filters(array $fields, array $options = []) {
                 echo '<option value="' . htmlspecialchars($optValue) . '"' . $sel . '>' . htmlspecialchars($optLabel) . '</option>';
             }
             echo '</select>';
+        } elseif ($type === 'checkbox') {
+            $checkboxValue = isset($field['value']) ? (string)$field['value'] : '1';
+            $checked = ((string)$value === $checkboxValue || $value === true || $value === 1 || $value === 'on');
+            echo ui_checkbox($name, $checked, [
+                'label' => $label,
+                'value' => $checkboxValue,
+            ]);
         } else {
             $htmlType = 'text';
             if ($type === 'number') $htmlType = 'number';

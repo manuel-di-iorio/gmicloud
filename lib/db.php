@@ -5,6 +5,7 @@ require_once("getTheme.php");
 require_once("getLang.php");
 require_once("apiReplyError.php");
 require_once("tables.php");
+require_once(__DIR__ . "/requestLog.php");
 require_once(__DIR__ . "/../models/User.php");
 require_once(__DIR__ . "/../models/LoginSession.php");
 require_once(__DIR__ . "/../models/ApiToken.php");
@@ -27,6 +28,7 @@ try {
 }
 
 $db->set_charset("utf8mb4");
+request_log_register();
 
 // Get the logged in user from the remember me cookie (skip for API endpoints)
 if (!isset($apiMode) && !isset($user) && isset($_COOKIE["user"])) {

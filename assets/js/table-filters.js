@@ -166,7 +166,11 @@
         e.preventDefault();
 
         form.querySelectorAll('input[name]:not([type="hidden"]), select[name]').forEach(function (field) {
-          field.value = '';
+          if (field.type === 'checkbox' || field.type === 'radio') {
+            field.checked = false;
+          } else {
+            field.value = '';
+          }
         });
 
         if (typeof form.requestSubmit === 'function') {

@@ -268,7 +268,7 @@ vendored nlohmann/json. See each `README.md` for install and API details.
 
 MySQL tables are defined in `/models/` via schema arrays and managed through numbered migration scripts in `/migrations/`. Run the migration endpoint to apply pending schema changes.
 
-Core tables: `users`, `games`, `players`, `scores`, `bans`, `leaderboards`, `teams`, `team_members`, `cloud_saves`, `achievements`, `player_achievements`, `api_errors`, `sync_operations`, `api_tokens`, `api_audit_log`, `game_storage`, `player_storage`.
+Core tables: `users`, `games`, `players`, `scores`, `bans`, `leaderboards`, `teams`, `team_members`, `cloud_saves`, `achievements`, `player_achievements`, `api_calls`, `sync_operations`, `api_tokens`, `api_audit_log`, `game_storage`, `player_storage`.
 
 Storage services: `migrations/021_create_storage_tables.php` creates `game_storage` and `player_storage`. See [`docs/storage.md`](docs/storage.md) (evaluation) and [`docs/api/storage.md`](docs/api/storage.md) (API guide).
 

@@ -17,7 +17,7 @@ $dbTableMigrations = "migrations";
 $dbTableHeroGameScores = "hero_game_scores";
 
 // API tables
-$dbTableApiErrors = "api_errors";
+$dbTableApiCalls = "api_calls";
 $dbTableSyncOperations = "sync_operations";
 
 // Support chat

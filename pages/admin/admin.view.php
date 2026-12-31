@@ -7,7 +7,7 @@ $activeContent = ob_get_clean();
 
 // Build tab array with lazy loading for inactive tabs
 $tabs = [];
-$tabIds = ['support', 'users', 'games', 'players', 'scores', 'analytics', 'api-errors', 'migrate'];
+$tabIds = ['support', 'users', 'games', 'players', 'scores', 'analytics', 'api-calls', 'migrate'];
 $tabLabels = [
   'support' => 'Support',
   'users' => 'Users',
@@ -15,7 +15,7 @@ $tabLabels = [
   'players' => 'Players',
   'scores' => 'Scores',
   'analytics' => 'Analytics',
-  'api-errors' => 'API Errors',
+  'api-calls' => 'API Calls',
   'migrate' => 'Migrations',
 ];
 $tabIcons = [
@@ -25,7 +25,7 @@ $tabIcons = [
   'players' => 'fas fa-user-friends',
   'scores' => 'fas fa-star',
   'analytics' => 'fas fa-chart-pie',
-  'api-errors' => 'fas fa-exclamation-triangle',
+  'api-calls' => 'fas fa-exchange-alt',
   'migrate' => 'fas fa-database',
 ];
 
@@ -41,7 +41,7 @@ foreach ($tabIds as $id) {
     $tab['content'] = $activeContent;
   } else {
     $tab['url'] = '/admin/' . $id . '?ajax=1';
-    $skeletonType = ($id === 'analytics' || $id === 'api-errors') ? 'chart' : 'table-row';
+    $skeletonType = ($id === 'analytics') ? 'chart' : 'table-row';
     $tab['content'] = ui_skeleton($skeletonType, $skeletonType === 'chart' ? 2 : 8);
   }
 

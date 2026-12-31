@@ -60,7 +60,7 @@ return [
     ['name' => 'api.internal.support.reply', 'methods' => ['POST'], 'path' => '/api/internal/support/reply', 'handler' => 'api/internal/support/reply.php'],
     ['name' => 'api.internal.support.status', 'methods' => ['POST'], 'path' => '/api/internal/support/status', 'handler' => 'api/internal/support/status.php'],
     ['name' => 'api.internal.support.unread', 'methods' => ['GET'], 'path' => '/api/internal/support/unread', 'handler' => 'api/internal/support/unread.php'],
-    ['name' => 'api.internal.admin.errors', 'methods' => ['GET'], 'path' => '/api/internal/admin/errors', 'handler' => 'api/internal/admin/api-errors.php'],
+    ['name' => 'api.internal.admin.calls', 'methods' => ['GET'], 'path' => '/api/internal/admin/calls', 'handler' => 'api/internal/admin/calls.php'],
     ['name' => 'api.internal.games.player-auth', 'methods' => ['POST'], 'path' => '/api/internal/games/{id}/player-auth', 'handler' => 'api/internal/games/toggle-player-auth.php', 'post' => ['id' => 'id']],
 
     // Tutorial progress (JSON, authenticated)

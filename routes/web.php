@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$adminTabs = ['support', 'users', 'games', 'players', 'scores', 'analytics', 'api-errors', 'migrate'];
+$adminTabs = ['support', 'users', 'games', 'players', 'scores', 'analytics', 'api-calls', 'migrate'];
 
 return [
     // Public pages
@@ -78,6 +78,8 @@ return [
 
     // Admin
     ['name' => 'admin.index', 'methods' => ['GET'], 'path' => '/admin', 'handler' => 'admin.php'],
+    ['name' => 'admin.api-calls', 'methods' => ['GET', 'POST'], 'path' => '/admin/api-calls', 'handler' => 'admin.php', 'query' => ['tab' => 'api-calls']],
+    ['name' => 'admin.api-errors.redirect', 'methods' => ['GET'], 'path' => '/admin/api-errors', 'handler' => 'admin.php'],
     ['name' => 'admin.users.toggle', 'methods' => ['POST'], 'path' => '/admin/users/{id}/toggle', 'handler' => 'admin-users-toggle.php', 'post' => ['id' => 'id']],
     ['name' => 'admin.players.toggle', 'methods' => ['POST'], 'path' => '/admin/players/{id}/toggle', 'handler' => 'admin-players-toggle.php', 'post' => ['id' => 'id']],
     ['name' => 'admin.scores.delete', 'methods' => ['POST'], 'path' => '/admin/scores/{id}/delete', 'handler' => 'admin-scores-delete.php', 'post' => ['id' => 'id']],

@@ -108,6 +108,12 @@ function api_authenticate_bearer(array $requiredScopes = [], bool $optional = fa
     'user' => $user,
   ];
 
+  if (function_exists('request_log_set_token')) {
+    request_log_set_token((int)$row['id']);
+  } else {
+    $GLOBALS['gmi_request_token_id'] = (int)$row['id'];
+  }
+
   foreach ($requiredScopes as $scope) {
     api_token_require_scope($context, (string)$scope);
   }

@@ -181,7 +181,7 @@ final class Router
         global $dbTableUsers, $dbTableGames, $dbTablePlayers, $dbTableScores, $dbTableBans;
         global $dbTableAchievements, $dbTablePlayerAchievements, $dbTableCloudSaves, $dbTableLeaderboards;
         global $dbTableTeams, $dbTableTeamMembers, $dbTableMigrations, $dbTableHeroGameScores;
-        global $dbTableApiErrors, $dbTableSyncOperations, $dbTableSupportConversations, $dbTableSupportMessages;
+        global $dbTableApiCalls, $dbTableSyncOperations, $dbTableSupportConversations, $dbTableSupportMessages;
         global $dbTableUserLoginSessions, $dbTableApiTokens, $dbTableApiAuditLog;
         global $dbTableGameStorage, $dbTablePlayerStorage;
         global $view, $pageName, $pageTitle, $pageDesc, $breadcrumbs, $backUrl, $hidePageHeader;
@@ -251,6 +251,10 @@ final class Router
 
     private static function apiError(string $message, string $code, int $status): void
     {
+        $GLOBALS['gmi_request_error'] = [
+            'code' => $code,
+            'message' => $message,
+        ];
         http_response_code($status);
         header('Content-Type: application/json');
         echo json_encode([
