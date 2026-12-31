@@ -3,8 +3,6 @@ require_once(__DIR__ . "/../lib/csrf.php");
 require_once(__DIR__ . "/holiday.php");
 $holidayNow = holiday_now();
 $holidayActive = holiday_is_active($holidayNow);
-$fireworksActive = holiday_fireworks_is_active($holidayNow);
-$fireworksScript = $holidayActive && $holidayNow < holiday_fireworks_end();
 $pageURI = $_SERVER["REQUEST_URI"];
 $isIndexPage = false;
 $layoutPageTitle = $pageName ?? $config["platformTitle"];
@@ -27,20 +25,12 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
   </head>
   <body class="minimal-layout" data-holiday-until="<?= holiday_epiphany_end() * 1000 ?>"
     data-holiday-newyear="<?= holiday_newyear() * 1000 ?>"
-    data-holiday-now-offset="<?= holiday_clock_offset_ms() ?>"
-    data-fireworks-start="<?= holiday_fireworks_start() * 1000 ?>"
-    data-fireworks-end="<?= holiday_fireworks_end() * 1000 ?>">
-    <?php if ($fireworksActive): ?>
-    <canvas id="holiday-fireworks" class="ds-fireworks" aria-hidden="true"></canvas>
-    <?php endif; ?>
+    data-holiday-now-offset="<?= holiday_clock_offset_ms() ?>">
     <?= ui_toast_container() ?>
     <?php require_once(__DIR__ . "/../pages/$view/$view.view.php"); ?>
     <?php require_once(__DIR__ . "/footer.php"); ?>
     <?php if ($holidayActive): ?>
     <script src="/assets/js/holiday.js?v=<?= asset_version('assets/js/holiday.js') ?>"></script>
-    <?php endif; ?>
-    <?php if ($fireworksScript): ?>
-    <script src="/assets/js/fireworks.js?v=<?= asset_version('assets/js/fireworks.js') ?>"></script>
     <?php endif; ?>
   </body>
 </html>

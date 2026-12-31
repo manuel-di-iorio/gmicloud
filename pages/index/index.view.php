@@ -206,7 +206,6 @@
     <h2 id="holiday-section-title" class="ds-section-title ds-section-title--left"><?= __('holiday_section_title') ?></h2>
     <div class="ds-holiday-countdown" data-holiday-countdown
       data-label-newyear="<?= htmlspecialchars(__('holiday_countdown_newyear'), ENT_QUOTES, 'UTF-8') ?>"
-      data-label-epiphany="<?= htmlspecialchars(__('holiday_countdown_epiphany'), ENT_QUOTES, 'UTF-8') ?>"
       data-label-done="<?= htmlspecialchars(__('holiday_countdown_done'), ENT_QUOTES, 'UTF-8') ?>">
       <span class="ds-holiday-countdown__label"><?= __('holiday_countdown_newyear') ?></span>
       <div class="ds-holiday-countdown__units">

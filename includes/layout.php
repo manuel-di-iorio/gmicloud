@@ -2,15 +2,17 @@
 require_once(__DIR__ . "/../lib/csrf.php");
 require_once(__DIR__ . "/../lib/consent.php");
 require_once(__DIR__ . "/holiday.php");
-$holidayNow = holiday_now();
-$holidayActive = holiday_is_active($holidayNow);
-$fireworksActive = holiday_fireworks_is_active($holidayNow);
-$fireworksScript = $holidayActive && $holidayNow < holiday_fireworks_end();
 $consentAnalytics = consent_has_analytics();
 $consentDecided = consent_has_decided();
 $pageURI = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
 if (!is_string($pageURI) || $pageURI === '') { $pageURI = '/'; }
 $isIndexPage = $pageURI === '/' || $pageURI === '/index.php';
+$holidayNow = holiday_now();
+$holidayActive = holiday_is_active($holidayNow);
+// Fireworks are a landing-page-only effect. The script is loaded before New
+// Year's Day too, so it can start at midnight without a page reload.
+$fireworksActive = $isIndexPage && holiday_fireworks_is_active($holidayNow);
+$fireworksScript = $isIndexPage && $holidayActive && $holidayNow < holiday_fireworks_end();
 // Chart.js is only needed by the pages that actually render charts. Keeping it
 // out of the other pages avoids a third-party request on every navigation.
 $needsChart = $needsChart ?? in_array($view ?? '', ['home', 'admin', 'game'], true);
@@ -85,9 +87,9 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
 
   <body data-holiday-until="<?= holiday_epiphany_end() * 1000 ?>"
     data-holiday-newyear="<?= holiday_newyear() * 1000 ?>"
-    data-holiday-now-offset="<?= holiday_clock_offset_ms() ?>"
+    data-holiday-now-offset="<?= holiday_clock_offset_ms() ?>"<?php if ($isIndexPage): ?>
     data-fireworks-start="<?= holiday_fireworks_start() * 1000 ?>"
-    data-fireworks-end="<?= holiday_fireworks_end() * 1000 ?>">
+    data-fireworks-end="<?= holiday_fireworks_end() * 1000 ?>"<?php endif; ?>>
     <?php if ($fireworksActive): ?>
     <canvas id="holiday-fireworks" class="ds-fireworks" aria-hidden="true"></canvas>
     <?php endif; ?>

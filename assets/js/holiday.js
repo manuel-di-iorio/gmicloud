@@ -63,15 +63,13 @@
     if (window.ResizeObserver) new ResizeObserver(syncBanner).observe(banner);
   }
 
-  // Countdown: New Year 2027, then Epiphany 2027.
+  // Countdown to New Year 2027 only; once it arrives, show the greeting.
   var countdown = document.querySelector('[data-holiday-countdown]');
   if (countdown) {
-    var labels = {
-      newYear: countdown.getAttribute('data-label-newyear') || '',
-      epiphany: countdown.getAttribute('data-label-epiphany') || ''
-    };
+    var labelNewYear = countdown.getAttribute('data-label-newyear') || '';
     var labelEl = countdown.querySelector('.ds-holiday-countdown__label');
     var unitsEl = countdown.querySelector('.ds-holiday-countdown__units');
+    var doneEl = countdown.querySelector('.ds-holiday-countdown__done');
     var units = {
       days: countdown.querySelector('[data-unit="days"]'),
       hours: countdown.querySelector('[data-unit="hours"]'),
@@ -87,10 +85,19 @@
         cleanupHoliday();
         return;
       }
-      var target = now < newYear ? newYear : epiphanyEnd;
-      if (labelEl) labelEl.textContent = target === newYear ? labels.newYear : labels.epiphany;
+      if (now >= newYear) {
+        if (labelEl) labelEl.hidden = true;
+        if (unitsEl) unitsEl.hidden = true;
+        if (doneEl) doneEl.hidden = false;
+        return;
+      }
+      if (labelEl) {
+        labelEl.hidden = false;
+        labelEl.textContent = labelNewYear;
+      }
       if (unitsEl) unitsEl.hidden = false;
-      var diff = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+      if (doneEl) doneEl.hidden = true;
+      var diff = Math.max(0, Math.floor((newYear.getTime() - now.getTime()) / 1000));
       if (units.days) units.days.textContent = String(Math.floor(diff / 86400));
       if (units.hours) units.hours.textContent = pad(Math.floor((diff % 86400) / 3600));
       if (units.minutes) units.minutes.textContent = pad(Math.floor((diff % 3600) / 60));

@@ -101,8 +101,9 @@ while applying a migration.
 
 Holiday timestamps use `Europe/Rome`. The holiday theme runs until 7 January
 2027 00:00, while the New Year fireworks overlay (`assets/js/fireworks.js`)
-runs only on 1 January 2027 from 00:00 through 23:59:59 and removes itself at
-midnight without a reload.
+runs on the landing page only, on 1 January 2027 from 00:00 through 23:59:59,
+and removes itself at midnight without a reload. The landing page countdown
+targets New Year 2027 only.
 
 To preview the fireworks before the real date, set this in `.env`:
 

@@ -1,6 +1,7 @@
-// New Year 2027 fireworks: active on 1 January 2027 (Europe/Rome) from 00:00
-// until 23:59:59. The canvas is decorative, never blocks clicks, pauses in
-// background tabs and removes itself when the day is over without a reload.
+// Landing page New Year 2027 fireworks: active on 1 January 2027 (Europe/Rome)
+// from 00:00 until 23:59:59. The canvas is decorative, never blocks clicks,
+// pauses in background tabs and removes itself when the day is over without a
+// reload.
 (function () {
   'use strict';
 
