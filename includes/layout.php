@@ -1,18 +1,11 @@
 <?php
 require_once(__DIR__ . "/../lib/csrf.php");
 require_once(__DIR__ . "/../lib/consent.php");
-require_once(__DIR__ . "/holiday.php");
 $consentAnalytics = consent_has_analytics();
 $consentDecided = consent_has_decided();
 $pageURI = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
 if (!is_string($pageURI) || $pageURI === '') { $pageURI = '/'; }
 $isIndexPage = $pageURI === '/' || $pageURI === '/index.php';
-$holidayNow = holiday_now();
-$holidayActive = holiday_is_active($holidayNow);
-// Fireworks are a landing-page-only effect. The script is loaded before New
-// Year's Day too, so it can start at midnight without a page reload.
-$fireworksActive = $isIndexPage && holiday_fireworks_is_active($holidayNow);
-$fireworksScript = $isIndexPage && $holidayActive && $holidayNow < holiday_fireworks_end();
 // Chart.js is only needed by the pages that actually render charts. Keeping it
 // out of the other pages avoids a third-party request on every navigation.
 $needsChart = $needsChart ?? in_array($view ?? '', ['home', 'admin', 'game'], true);
@@ -74,9 +67,6 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <meta property="og:site_name" content="<?= $config["platformTitle"] ?>">
 
     <link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_version('assets/css/app.css') ?>">
-    <?php if ($holidayActive): ?>
-    <link rel="stylesheet" href="/assets/css/holiday.css?v=<?= asset_version('assets/css/holiday.css') ?>">
-    <?php endif; ?>
     <script defer src="/assets/ui-kit/dist/ui-kit.min.js?v=<?= asset_version('assets/ui-kit/dist/ui-kit.min.js') ?>"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"></noscript>
@@ -85,15 +75,7 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
     <?php endif; ?>
   </head>
 
-  <body data-holiday-until="<?= holiday_epiphany_end() * 1000 ?>"
-    data-holiday-newyear="<?= holiday_newyear() * 1000 ?>"
-    data-holiday-now-offset="<?= holiday_clock_offset_ms() ?>"<?php if ($isIndexPage): ?>
-    data-fireworks-start="<?= holiday_fireworks_start() * 1000 ?>"
-    data-fireworks-end="<?= holiday_fireworks_end() * 1000 ?>"<?php endif; ?>>
-    <?php if ($fireworksActive): ?>
-    <canvas id="holiday-fireworks" class="ds-fireworks" aria-hidden="true"></canvas>
-    <?php endif; ?>
-    <?php if ($holidayActive) require_once(__DIR__ . "/holiday-banner.php"); ?>
+  <body>
     <?= ui_toast_container() ?>
     <?php require_once(__DIR__ . "/cookie-banner.php"); ?>
     <?php if ($config["maintenance"]) { ?>
@@ -147,12 +129,6 @@ require_once __DIR__ . '/../assets/ui-kit/kit.php';
 
   <script>window.dsConfirmLabel = <?= json_encode(__("admin_confirm_confirm")) ?>;</script>
   <script src="/assets/js/dist/main.min.js?v=<?= asset_version('assets/js/dist/main.min.js') ?>"></script>
-  <?php if ($holidayActive): ?>
-  <script src="/assets/js/holiday.js?v=<?= asset_version('assets/js/holiday.js') ?>"></script>
-  <?php endif; ?>
-  <?php if ($fireworksScript): ?>
-  <script src="/assets/js/fireworks.js?v=<?= asset_version('assets/js/fireworks.js') ?>"></script>
-  <?php endif; ?>
   <script src="/assets/js/dist/support-chat.min.js?v=<?= asset_version('assets/js/dist/support-chat.min.js') ?>"></script>
   <?php if (!empty($GLOBALS['ds_table_filters_used']) || !empty($needsTableFilters)): ?>
   <script src="/assets/js/dist/table-filters.min.js?v=<?= asset_version('assets/js/dist/table-filters.min.js') ?>"></script>

@@ -1,7 +1,6 @@
 <header class="ds-landing-header" role="banner">
   <div class="ds-landing-header__inner">
     <a href="/" title="GMI Cloud - Home" class="ds-landing-header__logo">
-      <?php if (holiday_is_active()): ?><span class="ds-holiday-hat" aria-hidden="true"></span><?php endif; ?>
       <img src="/assets/images/logo-480.webp" srcset="/assets/images/logo-240.webp 240w, /assets/images/logo-480.webp 480w" sizes="202px" alt="GMI Cloud" width="1940" height="368" decoding="async">
     </a>
 
@@ -62,7 +61,6 @@
       </ul>
     </nav>
   </div>
-  <?php if (holiday_is_active()): ?><div class="ds-holiday-garland" aria-hidden="true"></div><?php endif; ?>
 </header>
 <script>
 (function () {
@@ -86,7 +84,6 @@
   <div class="ds-hero__scrim" aria-hidden="true"></div>
   <div class="ds-hero__vignette" aria-hidden="true"></div>
   <div class="ds-hero__grain" aria-hidden="true"></div>
-  <?php if (holiday_is_active()): ?><div class="ds-holiday-garland ds-holiday-garland--hero" aria-hidden="true"></div><?php endif; ?>
 
   <div class="ds-hero__leaderboard" id="hero-leaderboard" aria-hidden="true">
     <div class="ds-hero__leaderboard-title"><i class="fas fa-crown" aria-hidden="true"></i> <?= __('hero_game_top_scores') ?></div>
@@ -199,26 +196,6 @@
     </div>
   </div>
 </div>
-
-<?php if (holiday_is_active()): ?>
-<section id="feste" class="ds-holiday-section" aria-labelledby="holiday-section-title">
-  <div class="ds-container">
-    <h2 id="holiday-section-title" class="ds-section-title ds-section-title--left"><?= __('holiday_section_title') ?></h2>
-    <?php if (holiday_now() < holiday_newyear()): ?>
-    <div class="ds-holiday-countdown" data-holiday-countdown
-      data-label-newyear="<?= htmlspecialchars(__('holiday_countdown_newyear'), ENT_QUOTES, 'UTF-8') ?>">
-      <span class="ds-holiday-countdown__label"><?= __('holiday_countdown_newyear') ?></span>
-      <div class="ds-holiday-countdown__units">
-        <div class="ds-holiday-countdown__unit"><b data-unit="days">0</b><span><?= __('holiday_unit_days') ?></span></div>
-        <div class="ds-holiday-countdown__unit"><b data-unit="hours">00</b><span><?= __('holiday_unit_hours') ?></span></div>
-        <div class="ds-holiday-countdown__unit"><b data-unit="minutes">00</b><span><?= __('holiday_unit_minutes') ?></span></div>
-        <div class="ds-holiday-countdown__unit"><b data-unit="seconds">00</b><span><?= __('holiday_unit_seconds') ?></span></div>
-      </div>
-    </div>
-    <?php endif; ?>
-  </div>
-</section>
-<?php endif; ?>
 
 <div id="come-funziona" class="ds-section">
   <div class="ds-container">

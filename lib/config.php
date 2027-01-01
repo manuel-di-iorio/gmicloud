@@ -16,22 +16,8 @@ if ($playerLoginCallback === '' && $appHost !== '') {
 
 $appEnv = $env['APP_ENV'] ?? 'production';
 
-// Local-only holiday/fireworks preview clock. A value such as
-// "2027-01-01T20:00:00+01:00" (Europe/Rome when no offset is given) makes the
-// holiday theme behave as if it were that date. It is ignored in production.
-$holidaySimulatedNow = null;
-$holidaySimulatedNowRaw = trim((string)($env['HOLIDAY_SIMULATED_NOW'] ?? ''));
-if ($appEnv === 'local' && $holidaySimulatedNowRaw !== '') {
-  try {
-    $holidaySimulatedNow = (new DateTimeImmutable($holidaySimulatedNowRaw, new DateTimeZone('Europe/Rome')))->getTimestamp();
-  } catch (Throwable $e) {
-    $holidaySimulatedNow = null;
-  }
-}
-
 $config = [
   "appEnv" => $appEnv,
-  "holidaySimulatedNow" => $holidaySimulatedNow,
   "dbHost" => $env['DB_HOST'],
   "dbUsername" => $env['DB_USERNAME'],
   "dbPassword" => $env['DB_PASSWORD'],
