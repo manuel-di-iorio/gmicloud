@@ -71,7 +71,7 @@ final class OpenApiSpec
             'api.internal.support.reply' => 'Internal server-to-server endpoint',
             'api.internal.support.status' => 'Internal server-to-server endpoint',
             'api.internal.support.unread' => 'Internal server-to-server endpoint',
-            'api.internal.admin.errors' => 'Internal admin endpoint',
+            'api.internal.admin.calls' => 'Internal admin endpoint',
             'api.internal.games.player-auth' => 'Internal admin endpoint',
             'api.tutorial-progress' => 'Dashboard onboarding helper',
         ];

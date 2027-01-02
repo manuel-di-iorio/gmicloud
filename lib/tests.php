@@ -275,6 +275,103 @@ function listRequest($name, $params, $expectStatus = 200) {
   }
 }
 
+/**
+ * Run independent add-score requests in parallel while staying below the
+ * add_score rate limit. Each chunk clears the rate limit table once; callers
+ * that insert scores concurrently must use distinct player names.
+ */
+function addRequestBatch(array $cases) {
+  global $passed, $failed;
+  foreach (array_chunk($cases, 10) as $chunk) {
+    clearScores();
+    clearRateLimit();
+    $reqs = [];
+    foreach ($chunk as $i => $case) {
+      $method = $case['method'] ?? 'POST';
+      if ($method === 'GET') {
+        $reqs[$i] = [
+          'method' => 'GET',
+          'url' => $case['url'],
+        ];
+      } else {
+        $reqs[$i] = [
+          'method' => 'POST',
+          'url' => $case['url'] ?? addUrl(),
+          'body' => http_build_query($case['data'] ?? []),
+          'headers' => ['Content-type: application/x-www-form-urlencoded'],
+        ];
+      }
+    }
+    $t0 = microtime(true);
+    $results = rawRequestsParallel($reqs);
+    $ms = round((microtime(true) - $t0) * 1000, 0);
+    foreach ($chunk as $i => $case) {
+      $resp = $results[$i] ?? null;
+      $expectStatus = $case['expectStatus'] ?? 200;
+      $name = $case['name'];
+      if ($expectStatus === 200) {
+        if (isset($resp["status"]) && $resp["status"] === 200) {
+          $passed++;
+          echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">" . htmlspecialchars($name) . " <span class=\"detail\">(" . $ms . "ms)</span></span></li>\n";
+        } else {
+          $failed++;
+          echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">" . htmlspecialchars($name) . " <span class=\"detail\">- expected 200, got " . htmlspecialchars(json_encode($resp)) . " (" . $ms . "ms)</span></span></li>\n";
+        }
+      } else {
+        if (!isset($resp["status"]) || $resp["status"] !== 200) {
+          $passed++;
+          echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">" . htmlspecialchars($name) . " <span class=\"detail\">(expected error $expectStatus) (" . $ms . "ms)</span></span></li>\n";
+        } else {
+          $failed++;
+          echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">" . htmlspecialchars($name) . " <span class=\"detail\">- expected error $expectStatus, got 200 (" . $ms . "ms)</span></span></li>\n";
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Run independent list-score requests in parallel. A single rate-limit reset
+ * covers the whole batch (the get_scores limit is 60/minute and batches stay
+ * below that).
+ */
+function listRequestBatch(array $cases) {
+  global $passed, $failed;
+  clearRateLimit("get_scores");
+  foreach (array_chunk($cases, 50) as $chunk) {
+    $reqs = [];
+    foreach ($chunk as $i => $case) {
+      $reqs[$i] = [
+        'method' => 'GET',
+        'url' => listUrl($case['params'] ?? []),
+      ];
+    }
+    $results = rawRequestsParallel($reqs);
+    foreach ($chunk as $i => $case) {
+      $resp = $results[$i] ?? null;
+      $expectStatus = $case['expectStatus'] ?? 200;
+      $name = $case['name'];
+      if ($expectStatus === 200) {
+        if (isset($resp["status"]) && $resp["status"] === 200) {
+          $passed++;
+          echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">" . htmlspecialchars($name) . "</span></li>\n";
+        } else {
+          $failed++;
+          echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">" . htmlspecialchars($name) . " <span class=\"detail\">- expected 200, got " . htmlspecialchars(json_encode($resp)) . "</span></span></li>\n";
+        }
+      } else {
+        if (!isset($resp["status"]) || $resp["status"] !== 200) {
+          $passed++;
+          echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">" . htmlspecialchars($name) . " <span class=\"detail\">(expected error $expectStatus)</span></span></li>\n";
+        } else {
+          $failed++;
+          echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">" . htmlspecialchars($name) . " <span class=\"detail\">- expected error $expectStatus, got 200</span></span></li>\n";
+        }
+      }
+    }
+  }
+}
+
 // =========================================================================
 // ADD TESTS - Happy path
 // =========================================================================
@@ -353,190 +450,214 @@ echo <<<'HTML'
 HTML;
 echo "<section>\n<h2>ADD API &mdash; Happy Path</h2>\n<ul>\n";
 
+$tagLeaderboardId = "secondary";
+$addPlayer = static fn($suffix) => base64_encode("test_" . $suffix);
+$addCases = [];
+
 // 1. Minimal: game + score + player + hash (no leaderboard_id)
-addRequest("add: minimal (game, score, player, hash)", [
+$p = $addPlayer("01");
+$addCases[] = ["name" => "add: minimal (game, score, player, hash)", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
-  "hash" => computeAddHash(),
-]);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 2. With leaderboard_id (numeric, legacy)
-addRequest("add: + leaderboard_id (numeric)", [
+$p = $addPlayer("02");
+$addCases[] = ["name" => "add: + leaderboard_id (numeric)", "data" => [
   "game" => $gameId,
   "leaderboard_id" => $testLbId,
   "score" => $score,
-  "player" => $player,
-  "hash" => computeAddHash([], $testLbId),
-]);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p], $testLbId),
+]];
 
 // 2b. With leaderboardId (numeric, canonical)
-addRequest("add: + leaderboardId (numeric)", [
+$p = $addPlayer("02b");
+$addCases[] = ["name" => "add: + leaderboardId (numeric)", "data" => [
   "game" => $gameId,
   "leaderboardId" => $testLbId,
   "score" => $score,
-  "player" => $player,
-  "hash" => computeAddHash([], $testLbId, null, "leaderboardId"),
-]);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p], $testLbId, null, "leaderboardId"),
+]];
 
 // 3. With leaderboard_id as tag string (old client compat)
-$tagLeaderboardId = "secondary";
-addRequest("add: + leaderboard_id as tag string", [
+$p = $addPlayer("03");
+$addCases[] = ["name" => "add: + leaderboard_id as tag string", "data" => [
   "game" => $gameId,
   "leaderboard_id" => $tagLeaderboardId,
   "score" => $score,
-  "player" => $player,
-  "hash" => computeAddHash([], $tagLeaderboardId),
-]);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p], $tagLeaderboardId),
+]];
 
 // 3b. With leaderboardId as tag string (canonical)
-addRequest("add: + leaderboardId as tag string", [
+$p = $addPlayer("03b");
+$addCases[] = ["name" => "add: + leaderboardId as tag string", "data" => [
   "game" => $gameId,
   "leaderboardId" => $tagLeaderboardId,
   "score" => $score,
-  "player" => $player,
-  "hash" => computeAddHash([], $tagLeaderboardId, null, "leaderboardId"),
-]);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p], $tagLeaderboardId, null, "leaderboardId"),
+]];
 
 // 4. With tags
-addRequest("add: + tags", [
+$p = $addPlayer("04");
+$addCases[] = ["name" => "add: + tags", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "tags" => "secondary",
-  "hash" => computeAddHash([], null, "secondary"),
-]);
+  "hash" => computeAddHash(["player" => $p], null, "secondary"),
+]];
 
 // 5. With leaderboard_id (numeric) + tags
-addRequest("add: + leaderboard_id (numeric) + tags", [
+$p = $addPlayer("05");
+$addCases[] = ["name" => "add: + leaderboard_id (numeric) + tags", "data" => [
   "game" => $gameId,
   "leaderboard_id" => $testLbId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "tags" => "secondary",
-  "hash" => computeAddHash([], $testLbId, "secondary"),
-]);
+  "hash" => computeAddHash(["player" => $p], $testLbId, "secondary"),
+]];
 
 // 6. With sign
-addRequest("add: + sign", [
+$p = $addPlayer("06");
+$addCases[] = ["name" => "add: + sign", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "sign" => "my_signature",
-  "hash" => computeAddHash(),
-]);
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 7. With data
-addRequest("add: + data", [
+$p = $addPlayer("07");
+$addCases[] = ["name" => "add: + data", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "data" => json_encode(["level" => 5, "time" => 120]),
-  "hash" => computeAddHash(),
-]);
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 8. With insertMode = higher (explicit default)
-addRequest("add: + insertMode=higher (explicit default)", [
+$p = $addPlayer("08");
+$addCases[] = ["name" => "add: + insertMode=higher (explicit default)", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "insertMode" => "higher",
-  "hash" => computeAddHash(),
-]);
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 9. With insertMode = lower
-addRequest("add: + insertMode=lower", [
+$p = $addPlayer("09");
+$addCases[] = ["name" => "add: + insertMode=lower", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "insertMode" => "lower",
-  "hash" => computeAddHash(),
-]);
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 10. With insertMode = all (should be treated as "higher")
-addRequest("add: + insertMode=all (treated as higher)", [
+$p = $addPlayer("10");
+$addCases[] = ["name" => "add: + insertMode=all (treated as higher)", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "insertMode" => "all",
-  "hash" => computeAddHash(),
-]);
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 11. With minScore
-addRequest("add: + minScore", [
+$p = $addPlayer("11");
+$addCases[] = ["name" => "add: + minScore", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "minScore" => 10,
-  "hash" => computeAddHash(),
-]);
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 12. With maxScore
-addRequest("add: + maxScore", [
+$p = $addPlayer("12");
+$addCases[] = ["name" => "add: + maxScore", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "maxScore" => 100,
-  "hash" => computeAddHash(),
-]);
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 13. With minScore + maxScore
-addRequest("add: + minScore + maxScore", [
+$p = $addPlayer("13");
+$addCases[] = ["name" => "add: + minScore + maxScore", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "minScore" => 10,
   "maxScore" => 100,
-  "hash" => computeAddHash(),
-]);
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 14. With env = test
-addRequest("add: + env=test", [
+$p = $addPlayer("14");
+$addCases[] = ["name" => "add: + env=test", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "env" => "test",
-  "hash" => computeAddHash(),
-]);
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 15. Score = 0
-addRequest("add: score=0", [
+$p = $addPlayer("15");
+$addCases[] = ["name" => "add: score=0", "data" => [
   "game" => $gameId,
   "score" => 0,
-  "player" => $player,
-  "hash" => computeAddHash(["score" => 0]),
-], 200);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p, "score" => 0]),
+], "expectStatus" => 200];
 
 // 16. Negative score
-addRequest("add: negative score", [
+$p = $addPlayer("16");
+$addCases[] = ["name" => "add: negative score", "data" => [
   "game" => $gameId,
   "score" => -100,
-  "player" => $player,
-  "hash" => computeAddHash(["score" => -100]),
-], 200);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p, "score" => -100]),
+], "expectStatus" => 200];
 
 // 17. Float score
-addRequest("add: float score (99.5)", [
+$p = $addPlayer("17");
+$addCases[] = ["name" => "add: float score (99.5)", "data" => [
   "game" => $gameId,
   "score" => 99.5,
-  "player" => $player,
-  "hash" => computeAddHash(["score" => 99.5]),
-], 200);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p, "score" => 99.5]),
+], "expectStatus" => 200];
 
 // 18. Large score
-addRequest("add: large score (999999999)", [
+$p = $addPlayer("18");
+$addCases[] = ["name" => "add: large score (999999999)", "data" => [
   "game" => $gameId,
   "score" => 999999999,
-  "player" => $player,
-  "hash" => computeAddHash(["score" => 999999999]),
-], 200);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p, "score" => 999999999]),
+], "expectStatus" => 200];
 
 // 19. All optional params combined
-addRequest("add: all optional params combined", [
+$p = $addPlayer("19");
+$addCases[] = ["name" => "add: all optional params combined", "data" => [
   "game" => $gameId,
   "leaderboard_id" => $testLbId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "tags" => "secondary",
   "sign" => "my_sign",
   "data" => '{"key":"value"}',
@@ -544,139 +665,95 @@ addRequest("add: all optional params combined", [
   "minScore" => 10,
   "maxScore" => 200,
   "env" => "test",
-  "hash" => computeAddHash([], $testLbId, "secondary"),
-]);
+  "hash" => computeAddHash(["player" => $p], $testLbId, "secondary"),
+]];
 
 // 20. Different player
-addRequest("add: different player", [
+$p = $addPlayer("20");
+$addCases[] = ["name" => "add: different player", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player2,
-  "hash" => computeAddHash(["player" => $player2]),
-]);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p]),
+]];
 
 // 21. Empty tags (API keeps &tags= in hash because isset($_POST["tags"]) is true)
-$emptyTagsHash = sha1("game=$gameId&tags=&score=$score&player=$player" . $secret);
-addRequest("add: empty tags", [
+$p = $addPlayer("21");
+$emptyTagsHash = sha1("game=$gameId&tags=&score=$score&player=$p" . $secret);
+$addCases[] = ["name" => "add: empty tags", "data" => [
   "game" => $gameId,
   "score" => $score,
-  "player" => $player,
+  "player" => $p,
   "tags" => "",
   "hash" => $emptyTagsHash,
-]);
+]];
 
 // 22. score as string "100"
-addRequest("add: score as string '100'", [
+$p = $addPlayer("22");
+$addCases[] = ["name" => "add: score as string '100'", "data" => [
   "game" => $gameId,
   "score" => "100",
-  "player" => $player,
-  "hash" => computeAddHash(["score" => "100"]),
-]);
+  "player" => $p,
+  "hash" => computeAddHash(["player" => $p, "score" => "100"]),
+]];
+
+addRequestBatch($addCases);
 
 // =========================================================================
 // ADD TESTS - Update behavior (insertMode)
 // =========================================================================
 echo "</ul></section>\n<section>\n<h2>ADD API &mdash; Update Behavior</h2>\n<ul>\n";
 
-// 23. insertMode=higher: first insert high, then try lower (should NOT update)
+// 23-26. insertMode update behavior: distinct players let the two steps run as
+// parallel waves instead of eight sequential requests.
 clearScores();
 clearRateLimit();
-$highScore = 200;
-$resp1 = rawRequest("POST", addUrl(), [
-  "game" => $gameId,
-  "leaderboard_id" => $testLbId,
-  "score" => $highScore,
-  "player" => $player,
-  "hash" => computeAddHash(["score" => $highScore], $testLbId),
-]);
-clearRateLimit();
-$resp2 = rawRequest("POST", addUrl(), [
-  "game" => $gameId,
-  "leaderboard_id" => $testLbId,
-  "score" => 100,
-  "player" => $player,
-  "insertMode" => "higher",
-  "hash" => computeAddHash(["score" => 100], $testLbId),
-]);
-if (isset($resp2["scoreAction"]) && $resp2["scoreAction"] === "nothing") {
-  $passed++; echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">insertMode=higher: lower score does not update</span></li>\n";
-} else {
-  $failed++; echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">insertMode=higher <span class=\"detail\">- expected 'nothing', got " . htmlspecialchars(json_encode($resp2)) . "</span></span></li>\n";
+$updateCases = [
+  ["mode" => "higher", "first" => 200, "second" => 100, "expect" => "nothing", "label" => "insertMode=higher: lower score does not update"],
+  ["mode" => "higher", "first" => 50, "second" => 100, "expect" => "updated", "label" => "insertMode=higher: higher score updates"],
+  ["mode" => "lower", "first" => 200, "second" => 100, "expect" => "updated", "label" => "insertMode=lower: lower score updates"],
+  ["mode" => "lower", "first" => 50, "second" => 100, "expect" => "nothing", "label" => "insertMode=lower: higher score does not update"],
+];
+$firstReqs = [];
+$secondReqs = [];
+foreach ($updateCases as $i => $case) {
+  $p = base64_encode("upd_" . $i);
+  $updateCases[$i]["player"] = $p;
+  $firstReqs[$i] = [
+    'method' => 'POST',
+    'url' => addUrl(),
+    'body' => http_build_query([
+      "game" => $gameId,
+      "leaderboard_id" => $testLbId,
+      "score" => $case["first"],
+      "player" => $p,
+      "hash" => computeAddHash(["player" => $p, "score" => $case["first"]], $testLbId),
+    ]),
+    'headers' => ['Content-type: application/x-www-form-urlencoded'],
+  ];
+  $secondReqs[$i] = [
+    'method' => 'POST',
+    'url' => addUrl(),
+    'body' => http_build_query([
+      "game" => $gameId,
+      "leaderboard_id" => $testLbId,
+      "score" => $case["second"],
+      "player" => $p,
+      "insertMode" => $case["mode"],
+      "hash" => computeAddHash(["player" => $p, "score" => $case["second"]], $testLbId),
+    ]),
+    'headers' => ['Content-type: application/x-www-form-urlencoded'],
+  ];
 }
-
-// 24. insertMode=higher: first insert low, then try higher (should update)
-clearScores();
-clearRateLimit();
-$resp1 = rawRequest("POST", addUrl(), [
-  "game" => $gameId,
-  "leaderboard_id" => $testLbId,
-  "score" => 50,
-  "player" => $player,
-  "hash" => computeAddHash(["score" => 50], $testLbId),
-]);
-clearRateLimit();
-$resp2 = rawRequest("POST", addUrl(), [
-  "game" => $gameId,
-  "leaderboard_id" => $testLbId,
-  "score" => 100,
-  "player" => $player,
-  "insertMode" => "higher",
-  "hash" => computeAddHash(["score" => 100], $testLbId),
-]);
-if (isset($resp2["scoreAction"]) && $resp2["scoreAction"] === "updated") {
-  $passed++; echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">insertMode=higher: higher score updates</span></li>\n";
-} else {
-  $failed++; echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">insertMode=higher <span class=\"detail\">- expected 'updated', got " . htmlspecialchars(json_encode($resp2)) . "</span></span></li>\n";
-}
-
-// 25. insertMode=lower: first insert high, then try lower (should update)
-clearScores();
-clearRateLimit();
-$resp1 = rawRequest("POST", addUrl(), [
-  "game" => $gameId,
-  "leaderboard_id" => $testLbId,
-  "score" => 200,
-  "player" => $player,
-  "hash" => computeAddHash(["score" => 200], $testLbId),
-]);
-clearRateLimit();
-$resp2 = rawRequest("POST", addUrl(), [
-  "game" => $gameId,
-  "leaderboard_id" => $testLbId,
-  "score" => 100,
-  "player" => $player,
-  "insertMode" => "lower",
-  "hash" => computeAddHash(["score" => 100], $testLbId),
-]);
-if (isset($resp2["scoreAction"]) && $resp2["scoreAction"] === "updated") {
-  $passed++; echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">insertMode=lower: lower score updates</span></li>\n";
-} else {
-  $failed++; echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">insertMode=lower <span class=\"detail\">- expected 'updated', got " . htmlspecialchars(json_encode($resp2)) . "</span></span></li>\n";
-}
-
-// 26. insertMode=lower: first insert low, then try higher (should NOT update)
-clearScores();
-clearRateLimit();
-$resp1 = rawRequest("POST", addUrl(), [
-  "game" => $gameId,
-  "leaderboard_id" => $testLbId,
-  "score" => 50,
-  "player" => $player,
-  "hash" => computeAddHash(["score" => 50], $testLbId),
-]);
-clearRateLimit();
-$resp2 = rawRequest("POST", addUrl(), [
-  "game" => $gameId,
-  "leaderboard_id" => $testLbId,
-  "score" => 100,
-  "player" => $player,
-  "insertMode" => "lower",
-  "hash" => computeAddHash(["score" => 100], $testLbId),
-]);
-if (isset($resp2["scoreAction"]) && $resp2["scoreAction"] === "nothing") {
-  $passed++; echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">insertMode=lower: higher score does not update</span></li>\n";
-} else {
-  $failed++; echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">insertMode=lower <span class=\"detail\">- expected 'nothing', got " . htmlspecialchars(json_encode($resp2)) . "</span></span></li>\n";
+rawRequestsParallel($firstReqs);
+$secondResults = rawRequestsParallel($secondReqs);
+foreach ($updateCases as $i => $case) {
+  $resp2 = $secondResults[$i] ?? null;
+  if (isset($resp2["scoreAction"]) && $resp2["scoreAction"] === $case["expect"]) {
+    $passed++; echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">" . htmlspecialchars($case["label"]) . "</span></li>\n";
+  } else {
+    $failed++; echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">insertMode=" . htmlspecialchars($case["mode"]) . " <span class=\"detail\">- expected '" . htmlspecialchars($case["expect"]) . "', got " . htmlspecialchars(json_encode($resp2)) . "</span></span></li>\n";
+  }
 }
 
 // =========================================================================
@@ -684,331 +761,93 @@ if (isset($resp2["scoreAction"]) && $resp2["scoreAction"] === "nothing") {
 // =========================================================================
 echo "</ul></section>\n<section>\n<h2>ADD API &mdash; Error Paths</h2>\n<ul>\n";
 
-// 27. Missing game
-addRequest("add error: missing game", [
-  "score" => $score,
-  "player" => $player,
-  "hash" => "dummy",
-], 400);
-
-// 28. Missing score
-addRequest("add error: missing score", [
-  "game" => $gameId,
-  "player" => $player,
-  "hash" => "dummy",
-], 400);
-
-// 29. Missing hash
-addRequest("add error: missing hash", [
-  "game" => $gameId,
-  "score" => $score,
-  "player" => $player,
-], 400);
-
-// 30. Invalid hash
-addRequest("add error: invalid hash", [
-  "game" => $gameId,
-  "score" => $score,
-  "player" => $player,
-  "hash" => "invalidhash123",
-], 401);
-
-// 31. Invalid insertMode
-addRequest("add error: invalid insertMode", [
-  "game" => $gameId,
-  "score" => $score,
-  "player" => $player,
-  "insertMode" => "invalid",
-  "hash" => computeAddHash(),
-], 400);
-
-// 32. Non-numeric score
-addRequest("add error: non-numeric score", [
-  "game" => $gameId,
-  "score" => "abc",
-  "player" => $player,
-  "hash" => computeAddHash(["score" => "abc"]),
-], 400);
-
-// 33. Player too long (>64 chars)
+// 27-38. Error paths: independent requests in two rate-limit-safe waves.
 $longPlayer = base64_encode(str_repeat("a", 65));
-addRequest("add error: player name too long", [
-  "game" => $gameId,
-  "score" => $score,
-  "player" => $longPlayer,
-  "hash" => computeAddHash(["player" => $longPlayer]),
-], 400);
-
-// 34. Invalid leaderboard_id (numeric but wrong game)
-addRequest("add error: invalid leaderboard_id (wrong game)", [
-  "game" => $gameId,
-  "leaderboard_id" => 99999,
-  "score" => $score,
-  "player" => $player,
-  "hash" => computeAddHash([], 99999),
-], 400);
-
-// 35. Invalid game id (non-existent)
-addRequest("add error: non-existent game", [
-  "game" => 99999,
-  "score" => $score,
-  "player" => $player,
-  "hash" => "dummy",
-], 404);
-
-// 36. GET method not allowed
-$testName = "add error: GET method not allowed";
-$resp = rawRequest("GET", addUrl(["game" => $gameId, "score" => $score]));
-if (!isset($resp["status"]) || $resp["status"] !== 200) {
-  $passed++; echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">" . htmlspecialchars($testName) . " <span class=\"detail\">(expected error)</span></span></li>\n";
-} else {
-  $failed++; echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">" . htmlspecialchars($testName) . " <span class=\"detail\">- expected error, got 200</span></span></li>\n";
-}
-
-// 37. Hash with wrong secret
-addRequest("add error: hash with wrong secret", [
-  "game" => $gameId,
-  "score" => $score,
-  "player" => $player,
-  "hash" => sha1("game=$gameId&score=$score&player=$player" . "wrong_secret"),
-], 401);
-
-// 38. Empty body (POST with no data)
-$testName = "add error: empty POST body";
-$resp = rawRequest("POST", addUrl(), []);
-if (!isset($resp["status"]) || $resp["status"] !== 200) {
-  $passed++; echo "<li class=\"ok\"><span class=\"icon\">&#10003;</span><span class=\"label\">" . htmlspecialchars($testName) . " <span class=\"detail\">(expected error)</span></span></li>\n";
-} else {
-  $failed++; echo "<li class=\"fail\"><span class=\"icon\">&#10007;</span><span class=\"label\">" . htmlspecialchars($testName) . " <span class=\"detail\">- expected error, got 200</span></span></li>\n";
-}
+$addErrorCases = [
+  ["name" => "add error: missing game", "expectStatus" => 400, "data" => [
+    "score" => $score, "player" => $player, "hash" => "dummy",
+  ]],
+  ["name" => "add error: missing score", "expectStatus" => 400, "data" => [
+    "game" => $gameId, "player" => $player, "hash" => "dummy",
+  ]],
+  ["name" => "add error: missing hash", "expectStatus" => 400, "data" => [
+    "game" => $gameId, "score" => $score, "player" => $player,
+  ]],
+  ["name" => "add error: invalid hash", "expectStatus" => 401, "data" => [
+    "game" => $gameId, "score" => $score, "player" => $player, "hash" => "invalidhash123",
+  ]],
+  ["name" => "add error: invalid insertMode", "expectStatus" => 400, "data" => [
+    "game" => $gameId, "score" => $score, "player" => $player,
+    "insertMode" => "invalid", "hash" => computeAddHash(),
+  ]],
+  ["name" => "add error: non-numeric score", "expectStatus" => 400, "data" => [
+    "game" => $gameId, "score" => "abc", "player" => $player,
+    "hash" => computeAddHash(["score" => "abc"]),
+  ]],
+  ["name" => "add error: player name too long", "expectStatus" => 400, "data" => [
+    "game" => $gameId, "score" => $score, "player" => $longPlayer,
+    "hash" => computeAddHash(["player" => $longPlayer]),
+  ]],
+  ["name" => "add error: invalid leaderboard_id (wrong game)", "expectStatus" => 400, "data" => [
+    "game" => $gameId, "leaderboard_id" => 99999, "score" => $score, "player" => $player,
+    "hash" => computeAddHash([], 99999),
+  ]],
+  ["name" => "add error: non-existent game", "expectStatus" => 404, "data" => [
+    "game" => 99999, "score" => $score, "player" => $player, "hash" => "dummy",
+  ]],
+  ["name" => "add error: GET method not allowed", "expectStatus" => 405,
+    "method" => "GET", "url" => addUrl(["game" => $gameId, "score" => $score])],
+  ["name" => "add error: hash with wrong secret", "expectStatus" => 401, "data" => [
+    "game" => $gameId, "score" => $score, "player" => $player,
+    "hash" => sha1("game=$gameId&score=$score&player=$player" . "wrong_secret"),
+  ]],
+  ["name" => "add error: empty POST body", "expectStatus" => 400, "data" => []],
+];
+addRequestBatch($addErrorCases);
 
 // =========================================================================
 // LIST TESTS - Happy path
 // =========================================================================
 echo "</ul></section>\n<section>\n<h2>LIST API &mdash; Happy Path</h2>\n<ul>\n";
 
-// 1. Minimal: game only
-listRequest("list: minimal (game only)", [
-  "game" => $gameId,
-]);
-
-// 2. With leaderboard_id (numeric, legacy)
-listRequest("list: + leaderboard_id (numeric)", [
-  "game" => $gameId,
-  "leaderboard_id" => $testLbId,
-]);
-
-// 2b. With leaderboardId (numeric, canonical)
-listRequest("list: + leaderboardId (numeric)", [
-  "game" => $gameId,
-  "leaderboardId" => $testLbId,
-]);
-
-// 3. With leaderboard_id as tag string (legacy)
-listRequest("list: + leaderboard_id as tag string", [
-  "game" => $gameId,
-  "leaderboard_id" => "secondary",
-]);
-
-// 3b. With leaderboardId as tag string (canonical)
-listRequest("list: + leaderboardId as tag string", [
-  "game" => $gameId,
-  "leaderboardId" => "secondary",
-]);
-
-// 4. With tags
-listRequest("list: + tags", [
-  "game" => $gameId,
-  "tags" => "secondary",
-]);
-
-// 5. With page = 0
-listRequest("list: + page=0", [
-  "game" => $gameId,
-  "page" => 0,
-]);
-
-// 6. With page = 1
-listRequest("list: + page=1", [
-  "game" => $gameId,
-  "page" => 1,
-]);
-
-// 7. With limit = 1
-listRequest("list: + limit=1", [
-  "game" => $gameId,
-  "limit" => 1,
-]);
-
-// 8. With limit = 50
-listRequest("list: + limit=50", [
-  "game" => $gameId,
-  "limit" => 50,
-]);
-
-// 9. With limit = 1000 (max allowed)
-listRequest("list: + limit=1000", [
-  "game" => $gameId,
-  "limit" => 1000,
-]);
-
-// 10. With page + limit
-listRequest("list: + page=2 + limit=5", [
-  "game" => $gameId,
-  "page" => 2,
-  "limit" => 5,
-]);
-
-// 11. With order = ASC
-listRequest("list: + order=ASC", [
-  "game" => $gameId,
-  "order" => "ASC",
-]);
-
-// 12. With order = DESC
-listRequest("list: + order=DESC", [
-  "game" => $gameId,
-  "order" => "DESC",
-]);
-
-// 13. With player (base64 encoded)
-listRequest("list: + player (base64)", [
-  "game" => $gameId,
-  "player" => $player,
-]);
-
-// 14. With includePlayer (base64)
-listRequest("list: + includePlayer", [
-  "game" => $gameId,
-  "includePlayer" => $player,
-]);
-
-// 15. With startTime
-listRequest("list: + startTime", [
-  "game" => $gameId,
-  "startTime" => "2024-01-01",
-]);
-
-// 16. With endTime
-listRequest("list: + endTime", [
-  "game" => $gameId,
-  "endTime" => "2025-12-31",
-]);
-
-// 17. With startTime + endTime
-listRequest("list: + startTime + endTime", [
-  "game" => $gameId,
-  "startTime" => "2024-01-01",
-  "endTime" => "2025-12-31",
-]);
-
-// 18. With env = test
-listRequest("list: + env=test", [
-  "game" => $gameId,
-  "env" => "test",
-]);
-
-// 19. With env = production
-listRequest("list: + env=production", [
-  "game" => $gameId,
-  "env" => "production",
-]);
-
-// 20. With env = all
-listRequest("list: + env=all", [
-  "game" => $gameId,
-  "env" => "all",
-]);
-
-// 21. Multiple params combined
-listRequest("list: combined (page + limit + order + tags)", [
-  "game" => $gameId,
-  "page" => 0,
-  "limit" => 10,
-  "order" => "ASC",
-  "tags" => "secondary",
-]);
-
-// 22. limit = 0
-listRequest("list: limit=0 (edge case)", [
-  "game" => $gameId,
-  "limit" => 0,
-]);
-
-// 23. limit > 1000 (should be clamped to 1000)
-listRequest("list: limit=5000 (clamped to 1000)", [
-  "game" => $gameId,
-  "limit" => 5000,
-]);
-
-// 24. Negative page (should be clamped to 0)
-listRequest("list: page=-1 (clamped to 0)", [
-  "game" => $gameId,
-  "page" => -1,
-]);
-
-// 25. Negative limit (should be clamped to 0)
-listRequest("list: limit=-5 (clamped to 0)", [
-  "game" => $gameId,
-  "limit" => -5,
-]);
-
-// 26. With startTime + endTime + player + order
-listRequest("list: combined (startTime + endTime + player + order)", [
-  "game" => $gameId,
-  "startTime" => "2024-01-01",
-  "endTime" => "2025-12-31",
-  "player" => $player,
-  "order" => "ASC",
-]);
-
-// 27. order case-insensitive ("asc" should work)
-listRequest("list: order=asc (lowercase)", [
-  "game" => $gameId,
-  "order" => "asc",
-]);
-
-// 28. With env + page + limit + order
-listRequest("list: combined (env + page + limit + order)", [
-  "game" => $gameId,
-  "env" => "production",
-  "page" => 0,
-  "limit" => 20,
-  "order" => "DESC",
-]);
-
-// 29. startTime with datetime format
-listRequest("list: startTime with datetime", [
-  "game" => $gameId,
-  "startTime" => "2024-06-15 10:30:00",
-]);
-
-// 30. endTime with datetime format
-listRequest("list: endTime with datetime", [
-  "game" => $gameId,
-  "endTime" => "2025-06-15 23:59:59",
-]);
-
-// 31. includePlayer + player together
-listRequest("list: includePlayer + player together", [
-  "game" => $gameId,
-  "player" => $player,
-  "includePlayer" => $player,
-]);
-
-// 32. leaderboard_id as tag + tags together (tag overrides)
-listRequest("list: leaderboard_id tag + tags (tag overrides)", [
-  "game" => $gameId,
-  "leaderboard_id" => "secondary",
-  "tags" => "primary",
-]);
-
-// 32b. leaderboardId as tag + tags together (tag overrides)
-listRequest("list: leaderboardId tag + tags (tag overrides)", [
-  "game" => $gameId,
-  "leaderboardId" => "secondary",
-  "tags" => "primary",
-]);
+$listCases = [
+  ["name" => "list: minimal (game only)", "params" => ["game" => $gameId]],
+  ["name" => "list: + leaderboard_id (numeric)", "params" => ["game" => $gameId, "leaderboard_id" => $testLbId]],
+  ["name" => "list: + leaderboardId (numeric)", "params" => ["game" => $gameId, "leaderboardId" => $testLbId]],
+  ["name" => "list: + leaderboard_id as tag string", "params" => ["game" => $gameId, "leaderboard_id" => "secondary"]],
+  ["name" => "list: + leaderboardId as tag string", "params" => ["game" => $gameId, "leaderboardId" => "secondary"]],
+  ["name" => "list: + tags", "params" => ["game" => $gameId, "tags" => "secondary"]],
+  ["name" => "list: + page=0", "params" => ["game" => $gameId, "page" => 0]],
+  ["name" => "list: + page=1", "params" => ["game" => $gameId, "page" => 1]],
+  ["name" => "list: + limit=1", "params" => ["game" => $gameId, "limit" => 1]],
+  ["name" => "list: + limit=50", "params" => ["game" => $gameId, "limit" => 50]],
+  ["name" => "list: + limit=1000", "params" => ["game" => $gameId, "limit" => 1000]],
+  ["name" => "list: + page=2 + limit=5", "params" => ["game" => $gameId, "page" => 2, "limit" => 5]],
+  ["name" => "list: + order=ASC", "params" => ["game" => $gameId, "order" => "ASC"]],
+  ["name" => "list: + order=DESC", "params" => ["game" => $gameId, "order" => "DESC"]],
+  ["name" => "list: + player (base64)", "params" => ["game" => $gameId, "player" => $player]],
+  ["name" => "list: + includePlayer", "params" => ["game" => $gameId, "includePlayer" => $player]],
+  ["name" => "list: + startTime", "params" => ["game" => $gameId, "startTime" => "2024-01-01"]],
+  ["name" => "list: + endTime", "params" => ["game" => $gameId, "endTime" => "2025-12-31"]],
+  ["name" => "list: + startTime + endTime", "params" => ["game" => $gameId, "startTime" => "2024-01-01", "endTime" => "2025-12-31"]],
+  ["name" => "list: + env=test", "params" => ["game" => $gameId, "env" => "test"]],
+  ["name" => "list: + env=production", "params" => ["game" => $gameId, "env" => "production"]],
+  ["name" => "list: + env=all", "params" => ["game" => $gameId, "env" => "all"]],
+  ["name" => "list: combined (page + limit + order + tags)", "params" => ["game" => $gameId, "page" => 0, "limit" => 10, "order" => "ASC", "tags" => "secondary"]],
+  ["name" => "list: limit=0 (edge case)", "params" => ["game" => $gameId, "limit" => 0]],
+  ["name" => "list: limit=5000 (clamped to 1000)", "params" => ["game" => $gameId, "limit" => 5000]],
+  ["name" => "list: page=-1 (clamped to 0)", "params" => ["game" => $gameId, "page" => -1]],
+  ["name" => "list: limit=-5 (clamped to 0)", "params" => ["game" => $gameId, "limit" => -5]],
+  ["name" => "list: combined (startTime + endTime + player + order)", "params" => ["game" => $gameId, "startTime" => "2024-01-01", "endTime" => "2025-12-31", "player" => $player, "order" => "ASC"]],
+  ["name" => "list: order=asc (lowercase)", "params" => ["game" => $gameId, "order" => "asc"]],
+  ["name" => "list: combined (env + page + limit + order)", "params" => ["game" => $gameId, "env" => "production", "page" => 0, "limit" => 20, "order" => "DESC"]],
+  ["name" => "list: startTime with datetime", "params" => ["game" => $gameId, "startTime" => "2024-06-15 10:30:00"]],
+  ["name" => "list: endTime with datetime", "params" => ["game" => $gameId, "endTime" => "2025-06-15 23:59:59"]],
+  ["name" => "list: includePlayer + player together", "params" => ["game" => $gameId, "player" => $player, "includePlayer" => $player]],
+  ["name" => "list: leaderboard_id tag + tags (tag overrides)", "params" => ["game" => $gameId, "leaderboard_id" => "secondary", "tags" => "primary"]],
+  ["name" => "list: leaderboardId tag + tags (tag overrides)", "params" => ["game" => $gameId, "leaderboardId" => "secondary", "tags" => "primary"]],
+];
+listRequestBatch($listCases);
 
 // 32c. Private leaderboard hash: canonical name, legacy name and matching rules
 $testLbRow = Leaderboard::getById($testLbId);
@@ -1016,35 +855,36 @@ $testLbWasPrivate = !empty($testLbRow["is_private"]);
 exec_query("UPDATE $dbTableLeaderboards SET is_private = 1 WHERE leaderboard_id = ?", ["i", $testLbId]);
 try {
   clearRateLimit("get_scores");
-  $resp = rawRequest("GET", listUrl([
-    "game" => $gameId,
-    "leaderboardId" => $testLbId,
-    "hash" => sha1("game=$gameId&leaderboardId=$testLbId" . $secret),
-  ]));
+  $privateResults = rawRequestsParallel([
+    ['method' => 'GET', 'url' => listUrl([
+      "game" => $gameId,
+      "leaderboardId" => $testLbId,
+      "hash" => sha1("game=$gameId&leaderboardId=$testLbId" . $secret),
+    ])],
+    ['method' => 'GET', 'url' => listUrl([
+      "game" => $gameId,
+      "leaderboard_id" => $testLbId,
+      "hash" => sha1("game=$gameId&leaderboard_id=$testLbId" . $secret),
+    ])],
+    ['method' => 'GET', 'url' => listUrl([
+      "game" => $gameId,
+      "leaderboardId" => $testLbId,
+      "hash" => sha1("game=$gameId&leaderboard_id=$testLbId" . $secret),
+    ])],
+  ]);
+  $resp = $privateResults[0];
   assertTest(
     "list private hash: leaderboardId signed as leaderboardId",
     isset($resp["status"]) && $resp["status"] === 200,
     "got " . json_encode($resp)
   );
-
-  clearRateLimit("get_scores");
-  $resp = rawRequest("GET", listUrl([
-    "game" => $gameId,
-    "leaderboard_id" => $testLbId,
-    "hash" => sha1("game=$gameId&leaderboard_id=$testLbId" . $secret),
-  ]));
+  $resp = $privateResults[1];
   assertTest(
     "list private hash: legacy leaderboard_id still works",
     isset($resp["status"]) && $resp["status"] === 200,
     "got " . json_encode($resp)
   );
-
-  clearRateLimit("get_scores");
-  $resp = rawRequest("GET", listUrl([
-    "game" => $gameId,
-    "leaderboardId" => $testLbId,
-    "hash" => sha1("game=$gameId&leaderboard_id=$testLbId" . $secret),
-  ]));
+  $resp = $privateResults[2];
   assertTest(
     "list private hash: leaderboardId requires matching canonical signature",
     isset($resp["status"]) && $resp["status"] !== 200 && ($resp["code"] ?? "") === "AuthorizationError",
@@ -1059,38 +899,14 @@ try {
 // =========================================================================
 echo "</ul></section>\n<section>\n<h2>LIST API &mdash; Error Paths</h2>\n<ul>\n";
 
-// 33. Missing game
-listRequest("list error: missing game", [
-], 400);
-
-// 34. Invalid leaderboard_id (numeric, wrong game)
-listRequest("list error: invalid leaderboard_id (wrong game)", [
-  "game" => $gameId,
-  "leaderboard_id" => 99999,
-], 400);
-
-// 34b. Invalid leaderboardId (numeric, wrong game)
-listRequest("list error: invalid leaderboardId (wrong game)", [
-  "game" => $gameId,
-  "leaderboardId" => 99999,
-], 400);
-
-// 35. Invalid startTime (not a valid date)
-listRequest("list error: invalid startTime", [
-  "game" => $gameId,
-  "startTime" => "not-a-date",
-], 400);
-
-// 36. Invalid endTime (not a valid date)
-listRequest("list error: invalid endTime", [
-  "game" => $gameId,
-  "endTime" => "not-a-date",
-], 400);
-
-// 37. Non-existent game
-listRequest("list error: non-existent game", [
-  "game" => 99999,
-], 404);
+listRequestBatch([
+  ["name" => "list error: missing game", "params" => [], "expectStatus" => 400],
+  ["name" => "list error: invalid leaderboard_id (wrong game)", "params" => ["game" => $gameId, "leaderboard_id" => 99999], "expectStatus" => 400],
+  ["name" => "list error: invalid leaderboardId (wrong game)", "params" => ["game" => $gameId, "leaderboardId" => 99999], "expectStatus" => 400],
+  ["name" => "list error: invalid startTime", "params" => ["game" => $gameId, "startTime" => "not-a-date"], "expectStatus" => 400],
+  ["name" => "list error: invalid endTime", "params" => ["game" => $gameId, "endTime" => "not-a-date"], "expectStatus" => 400],
+  ["name" => "list error: non-existent game", "params" => ["game" => 99999], "expectStatus" => 404],
+]);
 
 // 38. POST method not allowed
 $testName = "list error: POST method not allowed";
@@ -1123,8 +939,17 @@ assertTest(
   "got " . json_encode($resp)
 );
 
+// 2-6. Independent login-start/check-session requests in one parallel batch.
+$earlyLoginResults = rawRequestsParallel([
+  'login_get' => ['method' => 'GET', 'url' => playerAuthUrl("login-start.php")],
+  'pending' => ['method' => 'GET', 'url' => playerAuthUrl("check-session.php", ["session" => $sessionToken])],
+  'missing_session' => ['method' => 'GET', 'url' => playerAuthUrl("check-session.php")],
+  'invalid_session' => ['method' => 'GET', 'url' => playerAuthUrl("check-session.php", ["session" => "abc123"])],
+  'post_check_session' => ['method' => 'POST', 'url' => playerAuthUrl("check-session.php", ["session" => $sessionToken])],
+]);
+
 // 2. login-start GET not allowed
-$resp = rawRequest("GET", playerAuthUrl("login-start.php"));
+$resp = $earlyLoginResults['login_get'];
 assertTest(
   "login-start error: GET method not allowed",
   isset($resp["status"]) && $resp["status"] === 405,
@@ -1134,7 +959,7 @@ assertTest(
 // --- check-session (polling, before OAuth completes) ---------------------
 
 // 3. Pending session → logged=false
-$resp = rawRequest("GET", playerAuthUrl("check-session.php", ["session" => $sessionToken]));
+$resp = $earlyLoginResults['pending'];
 assertTest(
   "check-session: pending session returns logged=false",
   isset($resp["logged"]) && $resp["logged"] === false,
@@ -1142,7 +967,7 @@ assertTest(
 );
 
 // 4. Missing session param → 400
-$resp = rawRequest("GET", playerAuthUrl("check-session.php"));
+$resp = $earlyLoginResults['missing_session'];
 assertTest(
   "check-session error: missing session param",
   isset($resp["status"]) && $resp["status"] === 400,
@@ -1150,7 +975,7 @@ assertTest(
 );
 
 // 5. Invalid session token length → 400
-$resp = rawRequest("GET", playerAuthUrl("check-session.php", ["session" => "abc123"]));
+$resp = $earlyLoginResults['invalid_session'];
 assertTest(
   "check-session error: invalid session token length",
   isset($resp["status"]) && $resp["status"] === 400,
@@ -1158,7 +983,7 @@ assertTest(
 );
 
 // 6. POST not allowed → 405
-$resp = rawRequest("POST", playerAuthUrl("check-session.php", ["session" => $sessionToken]));
+$resp = $earlyLoginResults['post_check_session'];
 assertTest(
   "check-session error: POST method not allowed",
   isset($resp["status"]) && $resp["status"] === 405,
@@ -1182,8 +1007,29 @@ assertTest(
   "got " . json_encode($resp)
 );
 
+// Build a valid encrypted token exactly like the server issues it
+$validToken = aes_encrypt(json_encode(["id" => $userId]), true);
+$garbageToken = base64_encode(str_repeat("\x42", 64));
+$ghostToken = aes_encrypt(json_encode(["id" => 99999999]), true);
+
+// 8-16. Independent session/token/logout checks in one parallel batch.
+$loginRequests = [
+  'consumed' => ['method' => 'GET', 'url' => playerAuthUrl("check-session.php", ["session" => $sessionToken])],
+  'valid' => ['method' => 'GET', 'url' => playerAuthUrl("check-token.php", ["token" => $validToken, "game" => $gameId])],
+  'missing_token' => ['method' => 'GET', 'url' => playerAuthUrl("check-token.php", ["game" => $gameId])],
+  'missing_game' => ['method' => 'GET', 'url' => playerAuthUrl("check-token.php", ["token" => $validToken])],
+  'garbage' => ['method' => 'GET', 'url' => playerAuthUrl("check-token.php", ["token" => $garbageToken, "game" => $gameId])],
+  'ghost' => ['method' => 'GET', 'url' => playerAuthUrl("check-token.php", ["token" => $ghostToken, "game" => $gameId])],
+  'post_check_token' => ['method' => 'POST', 'url' => playerAuthUrl("check-token.php", ["token" => $validToken, "game" => $gameId])],
+  'logout' => ['method' => 'POST', 'url' => apiV1Url("player-logout.php")],
+];
+if (!empty($loginToken)) {
+  $loginRequests['issued'] = ['method' => 'GET', 'url' => playerAuthUrl("check-token.php", ["token" => $loginToken, "game" => $gameId])];
+}
+$loginResults = rawRequestsParallel($loginRequests);
+
 // 8. Session is single-use: consumed (deleted) after a successful poll
-$resp = rawRequest("GET", playerAuthUrl("check-session.php", ["session" => $sessionToken]));
+$resp = $loginResults['consumed'];
 assertTest(
   "check-session: session consumed (single-use) after success",
   isset($resp["logged"]) && $resp["logged"] === false,
@@ -1192,11 +1038,8 @@ assertTest(
 
 // --- check-token ---------------------------------------------------------
 
-// Build a valid encrypted token exactly like the server issues it
-$validToken = aes_encrypt(json_encode(["id" => $userId]), true);
-
 // 9. Valid token + game → valid=true
-$resp = rawRequest("GET", playerAuthUrl("check-token.php", ["token" => $validToken, "game" => $gameId]));
+$resp = $loginResults['valid'];
 assertTest(
   "check-token: valid token returns valid=true",
   isset($resp["valid"]) && $resp["valid"] === true
@@ -1206,7 +1049,7 @@ assertTest(
 
 // 10. Token issued by check-session also validates
 if (!empty($loginToken)) {
-  $resp = rawRequest("GET", playerAuthUrl("check-token.php", ["token" => $loginToken, "game" => $gameId]));
+  $resp = $loginResults['issued'];
   assertTest(
     "check-token: token issued by check-session is valid",
     isset($resp["valid"]) && $resp["valid"] === true,
@@ -1217,7 +1060,7 @@ if (!empty($loginToken)) {
 }
 
 // 11. Missing token → 400
-$resp = rawRequest("GET", playerAuthUrl("check-token.php", ["game" => $gameId]));
+$resp = $loginResults['missing_token'];
 assertTest(
   "check-token error: missing token",
   isset($resp["status"]) && $resp["status"] === 400,
@@ -1225,7 +1068,7 @@ assertTest(
 );
 
 // 12. Missing game → 400
-$resp = rawRequest("GET", playerAuthUrl("check-token.php", ["token" => $validToken]));
+$resp = $loginResults['missing_game'];
 assertTest(
   "check-token error: missing game",
   isset($resp["status"]) && $resp["status"] === 400,
@@ -1237,8 +1080,7 @@ assertTest(
 // openssl_decrypt() receives a full-length IV and emits no E_WARNING that would
 // corrupt the JSON output on servers with display_errors=On (e.g. XAMPP dev).
 // The HMAC check still fails → Exception caught → valid=false.
-$garbageToken = base64_encode(str_repeat("\x42", 64));
-$resp = rawRequest("GET", playerAuthUrl("check-token.php", ["token" => $garbageToken, "game" => $gameId]));
+$resp = $loginResults['garbage'];
 assertTest(
   "check-token: garbage token returns valid=false",
   isset($resp["valid"]) && $resp["valid"] === false,
@@ -1246,8 +1088,7 @@ assertTest(
 );
 
 // 14. Token for a non-existent user → valid=false
-$ghostToken = aes_encrypt(json_encode(["id" => 99999999]), true);
-$resp = rawRequest("GET", playerAuthUrl("check-token.php", ["token" => $ghostToken, "game" => $gameId]));
+$resp = $loginResults['ghost'];
 assertTest(
   "check-token: non-existent user returns valid=false",
   isset($resp["valid"]) && $resp["valid"] === false,
@@ -1255,7 +1096,7 @@ assertTest(
 );
 
 // 15. POST not allowed → 405
-$resp = rawRequest("POST", playerAuthUrl("check-token.php", ["token" => $validToken, "game" => $gameId]));
+$resp = $loginResults['post_check_token'];
 assertTest(
   "check-token error: POST method not allowed",
   isset($resp["status"]) && $resp["status"] === 405,
@@ -1265,7 +1106,7 @@ assertTest(
 // --- player-logout -------------------------------------------------------
 
 // 16. player-logout clears the cookie and returns success
-$resp = rawRequest("POST", apiV1Url("player-logout.php"));
+$resp = $loginResults['logout'];
 assertTest(
   "player-logout: returns status 200",
   isset($resp["status"]) && $resp["status"] === 200,
@@ -1466,16 +1307,30 @@ echo "<section>\n<h2>Rate Limit</h2><ul>\n";
 
 clearRateLimit('add_score');
 
-// Send 10 requests sequentially (rate limit requires sequential processing)
-$limitOk = true;
+// Send 10 independent requests in parallel: the per-IP limit is a count in the
+// sliding window, so all 10 are accepted even when they arrive concurrently.
+// Distinct players avoid racing on the same score row.
+clearScores();
+$limitRequests = [];
 for ($i = 0; $i < 10; $i++) {
-  clearScores();
-  $hash = computeAddHash(["score" => 100 + $i], $testLbId);
-  $resp = rawRequest("POST", addUrl(), [
-    "game" => $gameId, "score" => 100 + $i, "player" => $player,
-    "hash" => $hash, "leaderboard_id" => $testLbId
-  ]);
-  if (!isset($resp["status"]) || $resp["status"] !== 200) { $limitOk = false; break; }
+  $limitPlayer = base64_encode("rl_" . $i);
+  $limitRequests[$i] = [
+    'method' => 'POST',
+    'url' => addUrl(),
+    'body' => http_build_query([
+      "game" => $gameId,
+      "score" => 100 + $i,
+      "player" => $limitPlayer,
+      "hash" => computeAddHash(["player" => $limitPlayer, "score" => 100 + $i], $testLbId),
+      "leaderboard_id" => $testLbId,
+    ]),
+    'headers' => ['Content-type: application/x-www-form-urlencoded'],
+  ];
+}
+$limitResults = rawRequestsParallel($limitRequests);
+$limitOk = true;
+foreach ($limitResults as $limitResp) {
+  if (!isset($limitResp["status"]) || $limitResp["status"] !== 200) { $limitOk = false; break; }
 }
 
 assertTest("rate limit: 10 requests within limit → all 200", $limitOk);
@@ -1506,6 +1361,10 @@ clearScores();
 // INSERT SCORE MODAL - direct insert_score() unit tests
 // =========================================================================
 echo "</ul></section>\n<section>\n<h2>INSERT SCORE MODAL &mdash; insert_score() Direct Tests</h2>\n<ul>\n";
+
+// Batch all direct writes in one transaction: these tests only check
+// insert_score() return values and read back their own uncommitted changes.
+$db->begin_transaction();
 
 function modalFetchScore($scoreId) {
   global $dbTableScores;
@@ -1725,6 +1584,7 @@ assertTest(
 );
 
 clearScores();
+$db->commit();
 
 // =========================================================================
 // LEGACY ENDPOINT TESTS - /api/v1/list.php and /api/v1/add.php
@@ -1764,12 +1624,23 @@ assertTest(
   "got " . json_encode($resp)
 );
 
-// 3. Legacy add: invalid hash → 401
-clearScores(); clearRateLimit();
-$resp = rawRequest("POST", legacyAddUrl(), [
-  "game" => $gameId, "score" => $score, "player" => $player,
-  "hash" => "badhash",
+// 3-5. Legacy add error paths (non-mutating) in one parallel batch.
+clearRateLimit();
+$legacyAddErrorResults = rawRequestsParallel([
+  'invalid_hash' => [
+    'method' => 'POST', 'url' => legacyAddUrl(),
+    'body' => http_build_query(["game" => $gameId, "score" => $score, "player" => $player, "hash" => "badhash"]),
+    'headers' => ['Content-type: application/x-www-form-urlencoded'],
+  ],
+  'missing_hash' => [
+    'method' => 'POST', 'url' => legacyAddUrl(),
+    'body' => http_build_query(["game" => $gameId, "score" => $score, "player" => $player]),
+    'headers' => ['Content-type: application/x-www-form-urlencoded'],
+  ],
+  'get_not_allowed' => ['method' => 'GET', 'url' => legacyAddUrl()],
 ]);
+// 3. Legacy add: invalid hash → 401
+$resp = $legacyAddErrorResults['invalid_hash'];
 assertTest(
   "legacy add error: invalid hash → 401",
   isset($resp["status"]) && $resp["status"] === 401,
@@ -1777,10 +1648,7 @@ assertTest(
 );
 
 // 4. Legacy add: missing hash → 400
-clearScores(); clearRateLimit();
-$resp = rawRequest("POST", legacyAddUrl(), [
-  "game" => $gameId, "score" => $score, "player" => $player,
-]);
+$resp = $legacyAddErrorResults['missing_hash'];
 assertTest(
   "legacy add error: missing hash → 400",
   isset($resp["status"]) && $resp["status"] === 400,
@@ -1788,8 +1656,7 @@ assertTest(
 );
 
 // 5. Legacy add: GET method not allowed → error
-clearRateLimit();
-$resp = rawRequest("GET", legacyAddUrl());
+$resp = $legacyAddErrorResults['get_not_allowed'];
 assertTest(
   "legacy add error: GET method not allowed",
   !isset($resp["status"]) || $resp["status"] !== 200,
@@ -1832,9 +1699,14 @@ assertTest(
   "got scores=" . json_encode($resp["scores"] ?? null)
 );
 
-// 9. Legacy list: missing game → 400
+// 9-10. Legacy list error paths in one parallel batch.
 clearRateLimit("get_scores");
-$resp = rawRequest("GET", legacyListUrl());
+$legacyListErrorResults = rawRequestsParallel([
+  'missing_game' => ['method' => 'GET', 'url' => legacyListUrl()],
+  'unknown_game' => ['method' => 'GET', 'url' => legacyListUrl(["game" => 99999])],
+]);
+// 9. Legacy list: missing game → 400
+$resp = $legacyListErrorResults['missing_game'];
 assertTest(
   "legacy list error: missing game → 400",
   isset($resp["status"]) && $resp["status"] === 400,
@@ -1842,8 +1714,7 @@ assertTest(
 );
 
 // 10. Legacy list: non-existent game → 404
-clearRateLimit("get_scores");
-$resp = rawRequest("GET", legacyListUrl(["game" => 99999]));
+$resp = $legacyListErrorResults['unknown_game'];
 assertTest(
   "legacy list error: non-existent game → 404",
   isset($resp["status"]) && $resp["status"] === 404,
@@ -1863,9 +1734,14 @@ function proxyUrl($path, $params = []) {
   return $config["host"] . "/proxy.php?" . $query;
 }
 
-// 1. Proxy list: game param forwarded → 200
+// 1-3. Proxy list variants in one parallel batch.
 clearRateLimit("get_scores");
-$resp = rawRequest("GET", proxyUrl("api/v1/list.php", ["game" => $gameId]));
+$proxyListResults = rawRequestsParallel([
+  'list' => ['method' => 'GET', 'url' => proxyUrl("api/v1/list.php", ["game" => $gameId])],
+  'scores_subpath' => ['method' => 'GET', 'url' => proxyUrl("api/v1/scores/list.php", ["game" => $gameId])],
+]);
+// 1. Proxy list: game param forwarded → 200
+$resp = $proxyListResults['list'];
 assertTest(
   "proxy list: game param forwarded correctly → 200",
   isset($resp["status"]) && $resp["status"] === 200,
@@ -1880,8 +1756,7 @@ assertTest(
 );
 
 // 3. Proxy list via scores/ subpath still works
-clearRateLimit("get_scores");
-$resp = rawRequest("GET", proxyUrl("api/v1/scores/list.php", ["game" => $gameId]));
+$resp = $proxyListResults['scores_subpath'];
 assertTest(
   "proxy list: scores/ subpath also routed correctly → 200",
   isset($resp["status"]) && $resp["status"] === 200,
@@ -1900,9 +1775,15 @@ assertTest(
   "got " . json_encode($resp)
 );
 
-// 5. Proxy add: score inserted via proxy is visible in list
+// 5-7. Proxy list visibility and path validation in one parallel batch.
 clearRateLimit("get_scores");
-$resp = rawRequest("GET", proxyUrl("api/v1/list.php", ["game" => $gameId]));
+$proxyAfterAddResults = rawRequestsParallel([
+  'visible' => ['method' => 'GET', 'url' => proxyUrl("api/v1/list.php", ["game" => $gameId])],
+  'outside_api' => ['method' => 'GET', 'url' => proxyUrl("lib/db.php")],
+  'missing_path' => ['method' => 'GET', 'url' => $config["host"] . "/proxy.php"],
+]);
+// 5. Proxy add: score inserted via proxy is visible in list
+$resp = $proxyAfterAddResults['visible'];
 $found = false;
 if (isset($resp["scores"]) && is_array($resp["scores"])) {
   foreach ($resp["scores"] as $s) {
@@ -1916,7 +1797,7 @@ assertTest(
 );
 
 // 6. Proxy: path outside api/ → 404
-$resp = rawRequest("GET", proxyUrl("lib/db.php"));
+$resp = $proxyAfterAddResults['outside_api'];
 assertTest(
   "proxy: path outside api/ rejected → 404",
   !isset($resp["status"]) || $resp["status"] !== 200,
@@ -1924,7 +1805,7 @@ assertTest(
 );
 
 // 7. Proxy: missing path → 400
-$resp = rawRequest("GET", $config["host"] . "/proxy.php");
+$resp = $proxyAfterAddResults['missing_path'];
 assertTest(
   "proxy: missing path param → 400/404",
   !isset($resp["status"]) || $resp["status"] !== 200,
@@ -1971,6 +1852,66 @@ function apiTokenTestHttp($method, $url, $headers = [], $body = null) {
     'body' => $bodyText,
     'json' => json_decode($bodyText, true),
   ];
+}
+
+/**
+ * Parallel variant of apiTokenTestHttp returning the same response shape,
+ * keyed like the input requests.
+ */
+function apiTokenTestHttpBatch(array $requests) {
+  $mh = curl_multi_init();
+  $handles = [];
+  foreach ($requests as $key => $req) {
+    $method = $req['method'] ?? 'GET';
+    $url = $req['url'];
+    $headers = $req['headers'] ?? [];
+    $body = $req['body'] ?? null;
+    $hdrs = array_merge($headers, ['X-Test-Run: 1']);
+    $ch = curl_init($url);
+    if ($body !== null) {
+      $hdrs[] = 'Content-Type: application/json';
+      curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+    }
+    curl_setopt_array($ch, [
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_CUSTOMREQUEST => $method,
+      CURLOPT_HTTPHEADER => $hdrs,
+      CURLOPT_TIMEOUT => 20,
+      CURLOPT_HEADER => true,
+    ]);
+    curl_multi_add_handle($mh, $ch);
+    $handles[$key] = $ch;
+  }
+  do {
+    $status = curl_multi_exec($mh, $running);
+    if ($running) {
+      curl_multi_select($mh, 1);
+    }
+  } while ($running && $status === CURLM_OK);
+
+  $results = [];
+  foreach ($handles as $key => $ch) {
+    $raw = curl_multi_getcontent($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $headerSize = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+    curl_multi_remove_handle($mh, $ch);
+    curl_close($ch);
+    $headerText = substr((string)$raw, 0, $headerSize);
+    $bodyText = substr((string)$raw, $headerSize);
+    $contentType = '';
+    if (preg_match('/^content-type:\s*(.+)$/mi', $headerText, $m)) {
+      $contentType = trim($m[1]);
+    }
+    $results[$key] = [
+      'status' => $code,
+      'headers' => $headerText,
+      'content_type' => $contentType,
+      'body' => $bodyText,
+      'json' => json_decode($bodyText, true),
+    ];
+  }
+  curl_multi_close($mh);
+  return $results;
 }
 
 function apiTokenTestUrl($path) {
@@ -2025,60 +1966,82 @@ try {
 
   // --- Auth errors ---
   clearRateLimit();
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'));
-  assertTest('api token auth: missing header → 401 AuthenticationRequired', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'AuthenticationRequired', $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Bearer not-a-token']);
-  assertTest('api token auth: malformed header → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Basic dXNlcjpwYXNz']);
-  assertTest('api token auth: non-bearer scheme → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Bearer ' . api_token_generate_raw()]);
-  assertTest('api token auth: unknown token → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
-
   $atRevoked = api_token_create($atUserA, 'at revoked token', ['games:read'], 30);
   ApiToken::revoke((int)$atRevoked['record']['id'], $atUserA);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Bearer ' . $atRevoked['token']]);
-  assertTest('api token auth: revoked token → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
-
   $atExpired = api_token_create($atUserA, 'at expired token', ['games:read'], 30);
   exec_query("UPDATE $dbTableApiTokens SET expires_at = DATE_SUB(NOW(), INTERVAL 1 DAY) WHERE id = ?", ["i", (int)$atExpired['record']['id']]);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Bearer ' . $atExpired['token']]);
+  $authResults = apiTokenTestHttpBatch([
+    'missing' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games')],
+    'malformed' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games'), 'headers' => ['Authorization: Bearer not-a-token']],
+    'basic' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games'), 'headers' => ['Authorization: Basic dXNlcjpwYXNz']],
+    'unknown' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games'), 'headers' => ['Authorization: Bearer ' . api_token_generate_raw()]],
+    'revoked' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games'), 'headers' => ['Authorization: Bearer ' . $atRevoked['token']]],
+    'expired' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games'), 'headers' => ['Authorization: Bearer ' . $atExpired['token']]],
+  ]);
+  $r = $authResults['missing'];
+  assertTest('api token auth: missing header → 401 AuthenticationRequired', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'AuthenticationRequired', $r['body']);
+  $r = $authResults['malformed'];
+  assertTest('api token auth: malformed header → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
+  $r = $authResults['basic'];
+  assertTest('api token auth: non-bearer scheme → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
+  $r = $authResults['unknown'];
+  assertTest('api token auth: unknown token → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
+  $r = $authResults['revoked'];
+  assertTest('api token auth: revoked token → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
+  $r = $authResults['expired'];
   assertTest('api token auth: expired token → 401 InvalidToken', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'InvalidToken', $r['body']);
 
   // --- Read endpoints, scopes, isolation ---
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), $atReadH);
+  $readResults = apiTokenTestHttpBatch([
+    'games' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games'), 'headers' => $atReadH],
+    'game' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA), 'headers' => $atReadH],
+    'games_other' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games'), 'headers' => $atOtherH],
+    'game_other' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA), 'headers' => $atOtherH],
+    'analytics_other' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/analytics'), 'headers' => $atOtherH],
+    'write_scope' => ['method' => 'POST', 'url' => apiTokenTestUrl('/api/v1/games'), 'headers' => $atReadH, 'body' => ['name' => 'Should fail']],
+    'leaderboards' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards'), 'headers' => $atReadH],
+    'leaderboard_detail' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLbA), 'headers' => $atReadH],
+    'analytics' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/analytics'), 'headers' => $atReadH],
+    'scores_no_header' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/scores?game=' . $atGameA . '&leaderboard_id=' . $atLbA)],
+    'scores_owner' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/scores?game=' . $atGameA . '&leaderboard_id=' . $atLbA), 'headers' => $atReadH],
+    'scores_canonical' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/scores'), 'headers' => $atReadH],
+    'scores_non_owner' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/scores?game=' . $atGameA . '&leaderboard_id=' . $atLbA), 'headers' => $atOtherH],
+  ]);
+
+  $r = $readResults['games'];
   $atIds = array_map('intval', array_column($r['json']['games'] ?? [], 'game_id'));
   assertTest('api token: GET /api/v1/games → 200 with own game', $r['status'] === 200 && in_array($atGameA, $atIds, true), $r['body']);
   assertTest('api token: games response never exposes client_secret', strpos($r['body'], 'client_secret') === false && strpos($r['body'], "at_secret_$atSuffix") === false);
 
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA), $atReadH);
+  $r = $readResults['game'];
   assertTest('api token: GET /api/v1/games/{game} → 200 without secret', $r['status'] === 200 && ($r['json']['game']['name'] ?? '') === "AT Game $atSuffix" && strpos($r['body'], 'client_secret') === false, $r['body']);
 
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), $atOtherH);
+  $r = $readResults['games_other'];
   $atOtherIds = array_map('intval', array_column($r['json']['games'] ?? [], 'game_id'));
   assertTest('api token isolation: other user list excludes game', $r['status'] === 200 && !in_array($atGameA, $atOtherIds, true), $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA), $atOtherH);
+  $r = $readResults['game_other'];
   assertTest('api token isolation: other user game detail → 404', $r['status'] === 404, $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/analytics'), $atOtherH);
+  $r = $readResults['analytics_other'];
   assertTest('api token isolation: other user game analytics → 404', $r['status'] === 404, $r['body']);
 
-  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/games'), $atReadH, ['name' => 'Should fail']);
+  $r = $readResults['write_scope'];
   assertTest('api token scope: write scope missing → 403 InsufficientScope', $r['status'] === 403 && ($r['json']['code'] ?? '') === 'InsufficientScope', $r['body']);
 
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards'), $atReadH);
+  $r = $readResults['leaderboards'];
   assertTest('api token: GET leaderboards → 200', $r['status'] === 200 && count($r['json']['leaderboards'] ?? []) === 1, $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLbA), $atReadH);
+  $r = $readResults['leaderboard_detail'];
   assertTest('api token: GET leaderboard detail → 200 private flag', $r['status'] === 200 && ($r['json']['leaderboard']['is_private'] ?? null) === true, $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/analytics'), $atReadH);
+  $r = $readResults['analytics'];
   assertTest('api token: GET analytics → 200', $r['status'] === 200 && isset($r['json']['scores_total'], $r['json']['leaderboards']), $r['body']);
 
   // --- Scores read: Bearer scores:read bypasses player auth and private leaderboard ---
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/scores?game=' . $atGameA . '&leaderboard_id=' . $atLbA));
+  $r = $readResults['scores_no_header'];
   assertTest('scores read: no header on player-auth private game keeps 401', $r['status'] === 401 && ($r['json']['code'] ?? '') === 'AuthenticationRequired', $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/scores?game=' . $atGameA . '&leaderboard_id=' . $atLbA), $atReadH);
+  $r = $readResults['scores_owner'];
   assertTest('scores read: owner Bearer token reads player-auth private leaderboard → 200', $r['status'] === 200 && is_array($r['json']['scores'] ?? null), $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/scores'), $atReadH);
+  $r = $readResults['scores_canonical'];
   assertTest('scores read: canonical /games/{game}/scores with Bearer → 200', $r['status'] === 200 && is_array($r['json']['scores'] ?? null), $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/scores?game=' . $atGameA . '&leaderboard_id=' . $atLbA), $atOtherH);
+  $r = $readResults['scores_non_owner'];
   assertTest('scores read: non-owner Bearer does not bypass player auth → 401', $r['status'] === 401, $r['body']);
 
   // --- Write endpoints ---
@@ -2100,28 +2063,42 @@ try {
   $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards'), $atWriteH, ['name' => "AT LB2 $atSuffix", 'description' => 'second', 'is_private' => false]);
   $atLb2 = (int)($r['json']['leaderboard']['leaderboard_id'] ?? 0);
   assertTest('api token write: create leaderboard → 201', $r['status'] === 201 && $atLb2 > 0, $r['body']);
-  $r = apiTokenTestHttp('PATCH', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLb2), $atWriteH, ['name' => "AT LB2E $atSuffix", 'is_private' => true]);
+  $atLb2Results = apiTokenTestHttpBatch([
+    'patch' => ['method' => 'PATCH', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLb2), 'headers' => $atWriteH, 'body' => ['name' => "AT LB2E $atSuffix", 'is_private' => true]],
+    'delete_wrong' => ['method' => 'DELETE', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLb2), 'headers' => $atWriteH, 'body' => ['confirm' => 'wrong']],
+  ]);
+  $r = $atLb2Results['patch'];
   assertTest('api token write: PATCH leaderboard → 200', $r['status'] === 200 && ($r['json']['leaderboard']['name'] ?? '') === "AT LB2E $atSuffix" && ($r['json']['leaderboard']['is_private'] ?? false) === true, $r['body']);
-  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLb2), $atWriteH, ['confirm' => 'wrong']);
+  $r = $atLb2Results['delete_wrong'];
   assertTest('api token write: DELETE leaderboard wrong confirm → 400', $r['status'] === 400, $r['body']);
   $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLb2), $atWriteH, ['confirm' => "AT LB2E $atSuffix"]);
   assertTest('api token write: DELETE leaderboard with name confirm → 200', $r['status'] === 200, $r['body']);
-  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLbA), $atWriteH, ['confirm' => "AT LB $atSuffix"]);
+  $atOnlyLbResults = apiTokenTestHttpBatch([
+    'owner' => ['method' => 'DELETE', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLbA), 'headers' => $atWriteH, 'body' => ['confirm' => "AT LB $atSuffix"]],
+    'other' => ['method' => 'DELETE', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLbA), 'headers' => $atOtherH, 'body' => ['confirm' => "AT LB $atSuffix"]],
+  ]);
+  $r = $atOnlyLbResults['owner'];
   assertTest('api token write: deleting only leaderboard → 400', $r['status'] === 400, $r['body']);
-  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/leaderboards/' . $atLbA), $atOtherH, ['confirm' => "AT LB $atSuffix"]);
+  $r = $atOnlyLbResults['other'];
   assertTest('api token isolation: other user delete leaderboard → 404', $r['status'] === 404, $r['body']);
 
   $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), $atWriteH, ['player_name' => "ATBan$atSuffix", 'ip' => '203.0.113.7']);
   $atBanId = (int)($r['json']['ban']['ban_id'] ?? 0);
   assertTest('api token write: create ban (players:write) → 201', $r['status'] === 201 && $atBanId > 0, $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), $atWriteH);
-  assertTest('api token write: list bans → 200', $r['status'] === 200 && count($r['json']['bans'] ?? []) >= 1, $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), $atReadH);
-  assertTest('api token read: GET bans with players:read → 200', $r['status'] === 200 && count($r['json']['bans'] ?? []) >= 1, $r['body']);
   $atGamesOnlyToken = api_token_create($atUserA, 'at games only', ['games:read'], 30)['token'];
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), ['Authorization: Bearer ' . $atGamesOnlyToken]);
+  $atBanResults = apiTokenTestHttpBatch([
+    'list_write' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), 'headers' => $atWriteH],
+    'list_read' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), 'headers' => $atReadH],
+    'list_games_only' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), 'headers' => ['Authorization: Bearer ' . $atGamesOnlyToken]],
+    'post_read_only' => ['method' => 'POST', 'url' => apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), 'headers' => $atReadH, 'body' => ['player_name' => "ATBanNoWrite$atSuffix"]],
+  ]);
+  $r = $atBanResults['list_write'];
+  assertTest('api token write: list bans → 200', $r['status'] === 200 && count($r['json']['bans'] ?? []) >= 1, $r['body']);
+  $r = $atBanResults['list_read'];
+  assertTest('api token read: GET bans with players:read → 200', $r['status'] === 200 && count($r['json']['bans'] ?? []) >= 1, $r['body']);
+  $r = $atBanResults['list_games_only'];
   assertTest('api token scope: GET bans without players:read → 403 InsufficientScope', $r['status'] === 403 && ($r['json']['code'] ?? '') === 'InsufficientScope', $r['body']);
-  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans'), $atReadH, ['player_name' => "ATBanNoWrite$atSuffix"]);
+  $r = $atBanResults['post_read_only'];
   assertTest('api token scope: POST bans with read-only token → 403 InsufficientScope', $r['status'] === 403 && ($r['json']['code'] ?? '') === 'InsufficientScope', $r['body']);
   $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/games/' . $atGameA . '/bans/' . $atBanId), $atWriteH, ['confirm' => 'DELETE']);
   assertTest('api token write: delete ban with confirm=DELETE → 200', $r['status'] === 200, $r['body']);
@@ -2146,9 +2123,13 @@ try {
   Game::create($atUserA, "AT Team Game $atSuffix", "at_team_secret_$atSuffix", $atTeamId, false);
   $atTeamGame = (int)$db->insert_id;
   $atGameIds[] = $atTeamGame;
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games/' . $atTeamGame), $atOtherH);
+  $atTeamGameResults = apiTokenTestHttpBatch([
+    'read' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games/' . $atTeamGame), 'headers' => $atOtherH],
+    'write_denied' => ['method' => 'PATCH', 'url' => apiTokenTestUrl('/api/v1/games/' . $atTeamGame), 'headers' => $atOtherH, 'body' => ['name' => 'Member should fail']],
+  ]);
+  $r = $atTeamGameResults['read'];
   assertTest('api token team: member can read team game → 200', $r['status'] === 200, $r['body']);
-  $r = apiTokenTestHttp('PATCH', apiTokenTestUrl('/api/v1/games/' . $atTeamGame), $atOtherH, ['name' => 'Member should fail']);
+  $r = $atTeamGameResults['write_denied'];
   assertTest('api token team: member cannot write team game → 404', $r['status'] === 404, $r['body']);
   exec_query("UPDATE $dbTableTeamMembers SET role = 'admin' WHERE team_id = ? AND user_id = ?", ["ii", $atTeamId, $atUserB]);
   $r = apiTokenTestHttp('PATCH', apiTokenTestUrl('/api/v1/games/' . $atTeamGame), $atOtherH, ['name' => "AT Team Game Renamed $atSuffix"]);
@@ -2156,51 +2137,81 @@ try {
 
   // --- Team management endpoints ---
   clearRateLimit();
-  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/teams'), $atReadH, ['name' => 'No write']);
-  assertTest('api token team api: POST /teams without teams:write → 403 InsufficientScope', $r['status'] === 403 && ($r['json']['code'] ?? '') === 'InsufficientScope', $r['body']);
   $atApiTeamName = "AT API Team $atSuffix";
-  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/teams'), $atWriteH, ['name' => $atApiTeamName]);
+  $atTeamCreateResults = apiTokenTestHttpBatch([
+    'no_write' => ['method' => 'POST', 'url' => apiTokenTestUrl('/api/v1/teams'), 'headers' => $atReadH, 'body' => ['name' => 'No write']],
+    'create' => ['method' => 'POST', 'url' => apiTokenTestUrl('/api/v1/teams'), 'headers' => $atWriteH, 'body' => ['name' => $atApiTeamName]],
+  ]);
+  $r = $atTeamCreateResults['no_write'];
+  assertTest('api token team api: POST /teams without teams:write → 403 InsufficientScope', $r['status'] === 403 && ($r['json']['code'] ?? '') === 'InsufficientScope', $r['body']);
+  $r = $atTeamCreateResults['create'];
   $atApiTeamId = (int)($r['json']['team']['team_id'] ?? 0);
   if ($atApiTeamId > 0) { $atTeamIds[] = $atApiTeamId; }
   assertTest('api token team api: create team → 201 admin with 1 member', $r['status'] === 201 && $atApiTeamId > 0 && ($r['json']['team']['name'] ?? '') === $atApiTeamName && ($r['json']['team']['role'] ?? '') === 'admin' && (int)($r['json']['team']['member_count'] ?? 0) === 1, $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/teams'), $atReadH);
+
+  $atTeamReadResults = apiTokenTestHttpBatch([
+    'list' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/teams'), 'headers' => $atReadH],
+    'own' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), 'headers' => $atReadH],
+    'other' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), 'headers' => $atOtherH],
+    'members' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members'), 'headers' => $atReadH],
+  ]);
+  $r = $atTeamReadResults['list'];
   $atApiTeamIds = array_map('intval', array_column($r['json']['teams'] ?? [], 'team_id'));
   assertTest('api token team api: GET /teams (teams:read) lists own team', $r['status'] === 200 && in_array($atApiTeamId, $atApiTeamIds, true), $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), $atReadH);
+  $r = $atTeamReadResults['own'];
   assertTest('api token team api: GET /teams/{team} → 200', $r['status'] === 200 && ($r['json']['team']['name'] ?? '') === $atApiTeamName && ($r['json']['team']['role'] ?? '') === 'admin', $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), $atOtherH);
+  $r = $atTeamReadResults['other'];
   assertTest('api token team api: non-member GET team → 404', $r['status'] === 404, $r['body']);
+  $r = $atTeamReadResults['members'];
+  assertTest('api token team api: list members → 200', $r['status'] === 200 && count($r['json']['members'] ?? []) === 1 && (int)($r['json']['members'][0]['user_id'] ?? 0) === $atUserA && strpos($r['body'], 'auth_discord_id') === false, $r['body']);
+
   $atApiTeamRenamed = "AT API Team Ren $atSuffix";
   $r = apiTokenTestHttp('PATCH', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), $atWriteH, ['name' => $atApiTeamRenamed]);
   assertTest('api token team api: PATCH /teams/{team} → 200', $r['status'] === 200 && ($r['json']['team']['name'] ?? '') === $atApiTeamRenamed, $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members'), $atReadH);
-  assertTest('api token team api: list members → 200', $r['status'] === 200 && count($r['json']['members'] ?? []) === 1 && (int)($r['json']['members'][0]['user_id'] ?? 0) === $atUserA && strpos($r['body'], 'auth_discord_id') === false, $r['body']);
+
   $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members'), $atWriteH, ['discord_id' => "at_b_$atSuffix", 'role' => 'member']);
   assertTest('api token team api: add member by Discord ID → 201', $r['status'] === 201 && (int)($r['json']['member']['user_id'] ?? 0) === $atUserB && ($r['json']['member']['role'] ?? '') === 'member', $r['body']);
-  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members'), $atWriteH, ['discord_id' => "at_b_$atSuffix"]);
+
+  $atMemberResults = apiTokenTestHttpBatch([
+    'duplicate' => ['method' => 'POST', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members'), 'headers' => $atWriteH, 'body' => ['discord_id' => "at_b_$atSuffix"]],
+    'unknown' => ['method' => 'POST', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members'), 'headers' => $atWriteH, 'body' => ['discord_id' => 'missing_' . $atSuffix]],
+    'list_as_member' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/teams'), 'headers' => $atOtherH],
+    'rename_denied' => ['method' => 'PATCH', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), 'headers' => $atOtherH, 'body' => ['name' => 'Member should fail']],
+    'add_member_denied' => ['method' => 'POST', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members'), 'headers' => $atOtherH, 'body' => ['discord_id' => "at_a_$atSuffix"]],
+    'delete_self' => ['method' => 'DELETE', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members/' . $atUserA), 'headers' => $atWriteH, 'body' => ['confirm' => 'DELETE']],
+    'delete_wrong_confirm' => ['method' => 'DELETE', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members/' . $atUserB), 'headers' => $atWriteH, 'body' => ['confirm' => 'wrong']],
+  ]);
+  $r = $atMemberResults['duplicate'];
   assertTest('api token team api: duplicate member → 400', $r['status'] === 400, $r['body']);
-  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members'), $atWriteH, ['discord_id' => 'missing_' . $atSuffix]);
+  $r = $atMemberResults['unknown'];
   assertTest('api token team api: unknown Discord ID → 404', $r['status'] === 404, $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/teams'), $atOtherH);
+  $r = $atMemberResults['list_as_member'];
   $atMemberRole = '';
   foreach (($r['json']['teams'] ?? []) as $atTeamRow) {
     if ((int)($atTeamRow['team_id'] ?? 0) === $atApiTeamId) { $atMemberRole = (string)($atTeamRow['role'] ?? ''); }
   }
   assertTest('api token team api: member lists team with role member', $r['status'] === 200 && $atMemberRole === 'member', $r['body']);
-  $r = apiTokenTestHttp('PATCH', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), $atOtherH, ['name' => 'Member should fail']);
+  $r = $atMemberResults['rename_denied'];
   assertTest('api token team api: member cannot rename team → 403 AuthorizationError', $r['status'] === 403 && ($r['json']['code'] ?? '') === 'AuthorizationError', $r['body']);
-  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members'), $atOtherH, ['discord_id' => "at_a_$atSuffix"]);
+  $r = $atMemberResults['add_member_denied'];
   assertTest('api token team api: member cannot add members → 403 AuthorizationError', $r['status'] === 403 && ($r['json']['code'] ?? '') === 'AuthorizationError', $r['body']);
-  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members/' . $atUserA), $atWriteH, ['confirm' => 'DELETE']);
+  $r = $atMemberResults['delete_self'];
   assertTest('api token team api: cannot remove yourself → 400', $r['status'] === 400, $r['body']);
-  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members/' . $atUserB), $atWriteH, ['confirm' => 'wrong']);
+  $r = $atMemberResults['delete_wrong_confirm'];
   assertTest('api token team api: remove member wrong confirm → 400', $r['status'] === 400, $r['body']);
+
   $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId . '/members/' . $atUserB), $atWriteH, ['confirm' => 'DELETE']);
   assertTest('api token team api: remove member with confirm=DELETE → 200', $r['status'] === 200 && ($r['json']['message'] ?? '') === 'Team member removed', $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), $atOtherH);
+
+  $atTeamRemovedResults = apiTokenTestHttpBatch([
+    'removed_access' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), 'headers' => $atOtherH],
+    'delete_wrong' => ['method' => 'DELETE', 'url' => apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), 'headers' => $atWriteH, 'body' => ['confirm' => 'wrong']],
+  ]);
+  $r = $atTeamRemovedResults['removed_access'];
   assertTest('api token team api: removed member loses access → 404', $r['status'] === 404, $r['body']);
-  $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), $atWriteH, ['confirm' => 'wrong']);
+  $r = $atTeamRemovedResults['delete_wrong'];
   assertTest('api token team api: delete team wrong confirm → 400', $r['status'] === 400, $r['body']);
+
   $r = apiTokenTestHttp('DELETE', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), $atWriteH, ['confirm' => $atApiTeamRenamed]);
   assertTest('api token team api: delete team with name confirm → 200', $r['status'] === 200, $r['body']);
   $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/teams/' . $atApiTeamId), $atReadH);
@@ -2211,9 +2222,13 @@ try {
   $atRenewedToken = (string)($r['json']['token'] ?? '');
   assertTest('api token renew: returns new gmi_ token once', $r['status'] === 200 && preg_match('/^gmi_[A-Za-z0-9_-]{43}$/', $atRenewedToken) === 1 && $atRenewedToken !== $atReadToken, $r['body']);
   assertTest('api token renew: response never includes token_hash', strpos($r['body'], 'token_hash') === false);
-  $r = apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/tokens/renew'), $atReadH, ['expires_in_days' => 91]);
+  $atRenewResults = apiTokenTestHttpBatch([
+    'too_long' => ['method' => 'POST', 'url' => apiTokenTestUrl('/api/v1/tokens/renew'), 'headers' => $atReadH, 'body' => ['expires_in_days' => 91]],
+    'old_still_valid' => ['method' => 'GET', 'url' => apiTokenTestUrl('/api/v1/games'), 'headers' => $atReadH],
+  ]);
+  $r = $atRenewResults['too_long'];
   assertTest('api token renew: more than 90 days → 400', $r['status'] === 400, $r['body']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), $atReadH);
+  $r = $atRenewResults['old_still_valid'];
   assertTest('api token renew: old token stays valid by default', $r['status'] === 200, $r['body']);
   apiTokenTestHttp('POST', apiTokenTestUrl('/api/v1/tokens/renew'), ['Authorization: Bearer ' . $atRenewedToken], ['revoke_previous' => true]);
   $r = apiTokenTestHttp('GET', apiTokenTestUrl('/api/v1/games'), ['Authorization: Bearer ' . $atRenewedToken]);
@@ -2245,8 +2260,51 @@ try {
   assertTest('api token: tokens deleted by account cascade', (int)($atCascade->fetch_assoc()['c'] ?? 1) === 0);
   $atUserIds = array_values(array_filter($atUserIds, static fn($id) => (int)$id !== $atUserC));
 
-  // --- OpenAPI, Swagger UI, llms.txt, Markdown ---
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/openapi.json'));
+  // --- OpenAPI, Swagger UI, llms.txt, Markdown (all read-only, one parallel batch) ---
+  $atLocalePages = [
+    'quickstart' => [
+      'path' => '/docs/api/agent-quickstart',
+      'headings' => ['it' => 'Il contratto canonico', 'es' => 'El contrato canónico', 'fr' => 'Le contrat canonique', 'de' => 'Der kanonische Vertrag'],
+    ],
+    'authentication' => [
+      'path' => '/docs/api/authentication',
+      'headings' => ['it' => 'Classifiche private', 'es' => 'Clasificaciones privadas', 'fr' => 'Classements privés', 'de' => 'Private Bestenlisten'],
+    ],
+    'tokens' => [
+      'path' => '/docs/api/tokens',
+      'headings' => ['it' => 'Gli scope di scrittura sono potenti', 'es' => 'Los alcances de escritura son potentes', 'fr' => 'sont puissantes', 'de' => 'Schreib-Scopes sind mächtig'],
+    ],
+  ];
+  $atDocsReqs = [
+    'openapi' => ['method' => 'GET', 'url' => apiTokenTestUrl('/openapi.json')],
+    'docs_api' => ['method' => 'GET', 'url' => apiTokenTestUrl('/docs/api')],
+    'swagger_js' => ['method' => 'GET', 'url' => apiTokenTestUrl('/assets/vendor/swagger-ui/swagger-ui-bundle.js')],
+    'llms' => ['method' => 'GET', 'url' => apiTokenTestUrl('/llms.txt')],
+    'llms_full' => ['method' => 'GET', 'url' => apiTokenTestUrl('/llms-full.txt')],
+    'md_quickstart' => ['method' => 'GET', 'url' => apiTokenTestUrl('/docs/api/agent-quickstart.md')],
+    'md_authentication' => ['method' => 'GET', 'url' => apiTokenTestUrl('/docs/api/authentication.md')],
+    'md_tokens' => ['method' => 'GET', 'url' => apiTokenTestUrl('/docs/api/tokens.md')],
+    'md_errors' => ['method' => 'GET', 'url' => apiTokenTestUrl('/docs/api/errors.md')],
+    'page_quickstart' => ['method' => 'GET', 'url' => apiTokenTestUrl('/docs/api/agent-quickstart')],
+    'page_authentication' => ['method' => 'GET', 'url' => apiTokenTestUrl('/docs/api/authentication')],
+    'page_tokens' => ['method' => 'GET', 'url' => apiTokenTestUrl('/docs/api/tokens')],
+    'page_unknown' => ['method' => 'GET', 'url' => apiTokenTestUrl('/docs/api/not-a-guide')],
+    'documentation' => ['method' => 'GET', 'url' => apiTokenTestUrl('/documentation')],
+    'robots' => ['method' => 'GET', 'url' => apiTokenTestUrl('/robots.txt')],
+    'options_games' => ['method' => 'OPTIONS', 'url' => apiTokenTestUrl('/api/v1/games')],
+  ];
+  foreach ($atLocalePages as $pageKey => $pageDef) {
+    foreach (array_keys($pageDef['headings']) as $atLocale) {
+      $atDocsReqs['loc_' . $pageKey . '_' . $atLocale] = [
+        'method' => 'GET',
+        'url' => apiTokenTestUrl($pageDef['path']),
+        'headers' => ['Cookie: lang=' . $atLocale],
+      ];
+    }
+  }
+  $atDocsResults = apiTokenTestHttpBatch($atDocsReqs);
+
+  $r = $atDocsResults['openapi'];
   $atSpec = $r['json'];
   assertTest('openapi.json: 200 application/json', $r['status'] === 200 && stripos($r['content_type'], 'application/json') !== false, $r['content_type']);
   assertTest('openapi.json: OpenAPI 3.1.0 + host server', is_array($atSpec) && ($atSpec['openapi'] ?? '') === '3.1.0' && ($atSpec['servers'][0]['url'] ?? '') === rtrim((string)$config['host'], '/'));
@@ -2264,14 +2322,14 @@ try {
   $atErrors = OpenApiSpec::validate(OpenApiSpec::build((string)$config['host']), $atRoutes, (string)$config['host']);
   assertTest('openapi: validation passes (refs, operationIds, route coverage)', empty($atErrors), implode('; ', array_slice($atErrors, 0, 5)));
 
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api'));
+  $r = $atDocsResults['docs_api'];
   assertTest('swagger UI: /docs/api → 200 HTML self-hosted assets', $r['status'] === 200 && stripos($r['content_type'], 'text/html') !== false && strpos($r['body'], '/assets/vendor/swagger-ui/swagger-ui-bundle.js') !== false && strpos($r['body'], '/openapi.json') !== false, $r['content_type']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/assets/vendor/swagger-ui/swagger-ui-bundle.js'));
+  $r = $atDocsResults['swagger_js'];
   assertTest('swagger UI: self-hosted bundle served', $r['status'] === 200 && strlen($r['body']) > 100000, 'status=' . $r['status']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api'));
+  $r = $atDocsResults['docs_api'];
   assertTest('swagger UI: no CDN dependency in page', stripos($r['body'], 'cdn.jsdelivr') === false && stripos($r['body'], 'unpkg.com') === false);
 
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/llms.txt'));
+  $r = $atDocsResults['llms'];
   $atLlms = $r['body'];
   assertTest('llms.txt: 200 markdown/text', $r['status'] === 200 && (stripos($r['content_type'], 'text/markdown') !== false || stripos($r['content_type'], 'text/plain') !== false), $r['content_type']);
   $atLlmsOk = true;
@@ -2281,48 +2339,42 @@ try {
   assertTest('llms.txt: links to spec, Swagger, full docs, markdown and SDK protocol', $atLlmsOk);
   assertTest('llms.txt: lists players:read and teams scopes', strpos($atLlms, 'players:read') !== false && strpos($atLlms, 'teams:read') !== false && strpos($atLlms, 'teams:write') !== false);
 
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/llms-full.txt'));
+  $r = $atDocsResults['llms_full'];
   assertTest('llms-full.txt: 200 extended concatenated corpus', $r['status'] === 200 && strlen($r['body']) > strlen($atLlms) && strpos($r['body'], '# Authentication') !== false && strpos($r['body'], '# Account API tokens') !== false, 'len=' . strlen($r['body']));
 
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/agent-quickstart.md'));
+  $r = $atDocsResults['md_quickstart'];
   assertTest('docs markdown: agent-quickstart.md → 200 markdown', $r['status'] === 200 && stripos($r['content_type'], 'text/markdown') !== false && strpos($r['body'], 'curl') !== false && strpos($r['body'], 'Python') !== false && strpos($r['body'], 'JavaScript') !== false, $r['content_type']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/authentication.md'));
+  $r = $atDocsResults['md_authentication'];
   assertTest('docs markdown: authentication.md → 200 markdown', $r['status'] === 200 && stripos($r['content_type'], 'text/markdown') !== false && strpos($r['body'], 'SHA-1') !== false && strpos($r['body'], 'Bearer') !== false, $r['content_type']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/tokens.md'));
+  $r = $atDocsResults['md_tokens'];
   assertTest('docs markdown: tokens.md → 200 markdown with scopes', $r['status'] === 200 && stripos($r['content_type'], 'text/markdown') !== false && strpos($r['body'], 'games:read') !== false && strpos($r['body'], 'games:write') !== false && strpos($r['body'], 'players:read') !== false && strpos($r['body'], 'teams:read') !== false, $r['content_type']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/errors.md'));
+  $r = $atDocsResults['md_errors'];
   assertTest('docs markdown: errors.md → 200 markdown', $r['status'] === 200 && stripos($r['content_type'], 'text/markdown') !== false && strpos($r['body'], 'InsufficientScope') !== false, $r['content_type']);
 
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/agent-quickstart'));
+  $r = $atDocsResults['page_quickstart'];
   assertTest('docs page: /docs/api/agent-quickstart → 200 HTML site layout with code blocks', $r['status'] === 200 && stripos($r['content_type'], 'text/html') !== false && strpos($r['body'], 'api-guide-layout') !== false && strpos($r['body'], 'api-guide-code__pre') !== false && strpos($r['body'], '```') === false && strpos($r['body'], 'Authorization: Bearer') !== false && strpos($r['body'], 'href="/docs/api/authentication"') !== false, $r['content_type']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/authentication'));
+  $r = $atDocsResults['page_authentication'];
   assertTest('docs page: /docs/api/authentication → 200 HTML with credential table', $r['status'] === 200 && stripos($r['content_type'], 'text/html') !== false && strpos($r['body'], '<table>') !== false && strpos($r['body'], 'gameHash') !== false && strpos($r['body'], 'Bearer') !== false && strpos($r['body'], '```') === false, $r['content_type']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/tokens'));
+  $r = $atDocsResults['page_tokens'];
   assertTest('docs page: /docs/api/tokens → 200 HTML with scopes table', $r['status'] === 200 && stripos($r['content_type'], 'text/html') !== false && strpos($r['body'], '<table>') !== false && strpos($r['body'], 'games:read') !== false && strpos($r['body'], 'games:write') !== false && strpos($r['body'], '```') === false, $r['content_type']);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/not-a-guide'));
+  $r = $atDocsResults['page_unknown'];
   assertTest('docs page: unknown guide → 404', $r['status'] === 404, 'status=' . $r['status']);
   $atLocaleOk = true;
   $atLocaleDetail = '';
-  foreach (['it' => 'Il contratto canonico', 'es' => 'El contrato canónico', 'fr' => 'Le contrat canonique', 'de' => 'Der kanonische Vertrag'] as $atLocale => $atHeading) {
-    $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/agent-quickstart'), ['Cookie: lang=' . $atLocale]);
-    if ($r['status'] !== 200 || strpos($r['body'], $atHeading) === false) { $atLocaleOk = false; $atLocaleDetail = $atLocale . ' status=' . $r['status']; }
-  }
-  foreach (['it' => 'Classifiche private', 'es' => 'Clasificaciones privadas', 'fr' => 'Classements privés', 'de' => 'Private Bestenlisten'] as $atLocale => $atHeading) {
-    $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/authentication'), ['Cookie: lang=' . $atLocale]);
-    if ($r['status'] !== 200 || strpos($r['body'], $atHeading) === false) { $atLocaleOk = false; $atLocaleDetail = $atLocale . ' status=' . $r['status']; }
-  }
-  foreach (['it' => 'Gli scope di scrittura sono potenti', 'es' => 'Los alcances de escritura son potentes', 'fr' => 'sont puissantes', 'de' => 'Schreib-Scopes sind mächtig'] as $atLocale => $atHeading) {
-    $r = apiTokenTestHttp('GET', apiTokenTestUrl('/docs/api/tokens'), ['Cookie: lang=' . $atLocale]);
-    if ($r['status'] !== 200 || strpos($r['body'], $atHeading) === false) { $atLocaleOk = false; $atLocaleDetail = $atLocale . ' status=' . $r['status']; }
+  foreach ($atLocalePages as $pageKey => $pageDef) {
+    foreach ($pageDef['headings'] as $atLocale => $atHeading) {
+      $r = $atDocsResults['loc_' . $pageKey . '_' . $atLocale];
+      if ($r['status'] !== 200 || strpos($r['body'], $atHeading) === false) { $atLocaleOk = false; $atLocaleDetail = $atLocale . ' status=' . $r['status']; }
+    }
   }
   assertTest('docs page: guides available in it, es, fr and de', $atLocaleOk, $atLocaleDetail);
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/documentation'));
+  $r = $atDocsResults['documentation'];
   assertTest('documentation page: links to human-readable API guides', $r['status'] === 200 && strpos($r['body'], 'href="/docs/api/agent-quickstart"') !== false && strpos($r['body'], 'href="/docs/api/authentication"') !== false && strpos($r['body'], 'href="/docs/api/tokens"') !== false, 'status=' . $r['status']);
 
-  $r = apiTokenTestHttp('GET', apiTokenTestUrl('/robots.txt'));
+  $r = $atDocsResults['robots'];
   assertTest('robots.txt: allows /openapi.json, /docs/, /llms.txt and keeps /api/ disallowed', $r['status'] === 200 && strpos($r['body'], 'Allow: /openapi.json') !== false && strpos($r['body'], 'Allow: /docs/') !== false && strpos($r['body'], 'Allow: /llms.txt') !== false && strpos($r['body'], 'Disallow: /api/') !== false, $r['body']);
 
-  $r = apiTokenTestHttp('OPTIONS', apiTokenTestUrl('/api/v1/games'));
+  $r = $atDocsResults['options_games'];
   assertTest('CORS: OPTIONS allows Authorization header', $r['status'] === 204 && stripos($r['headers'], 'Access-Control-Allow-Headers:') !== false && stripos($r['headers'], 'Authorization') !== false, $r['status'] . ' ' . $r['headers']);
 } finally {
   foreach ($atGameIds as $atGid) {
